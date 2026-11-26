@@ -1,0 +1,8 @@
+entityName: Malacath
+displayName: Малакат
+voiceId: femalecondescending
+ttsOverride: ""
+language: ""
+conversationMode: private
+muted: false
+enabled: false

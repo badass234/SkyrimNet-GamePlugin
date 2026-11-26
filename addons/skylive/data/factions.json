@@ -1,0 +1,1516 @@
+{
+  "factions": [
+    {
+      "id": "Hold_Whiterun",
+      "name_ru": "Владение Вайтран",
+      "kind": "hold"
+    },
+    {
+      "id": "Hold_Haafingar",
+      "name_ru": "Владение Хаафингар (Солитьюд)",
+      "kind": "hold"
+    },
+    {
+      "id": "Hold_Eastmarch",
+      "name_ru": "Владение Истмарк (Виндхельм)",
+      "kind": "hold"
+    },
+    {
+      "id": "Hold_Rift",
+      "name_ru": "Владение Рифт (Рифтен)",
+      "kind": "hold"
+    },
+    {
+      "id": "Hold_Reach",
+      "name_ru": "Владение Предел (Маркарт)",
+      "kind": "hold"
+    },
+    {
+      "id": "Hold_Falkreath",
+      "name_ru": "Владение Фолкрит",
+      "kind": "hold"
+    },
+    {
+      "id": "Hold_Pale",
+      "name_ru": "Владение Белый Берег (Данстар)",
+      "kind": "hold"
+    },
+    {
+      "id": "Hold_Hjaalmarch",
+      "name_ru": "Владение Хьялмарк (Морфал)",
+      "kind": "hold"
+    },
+    {
+      "id": "Hold_Winterhold",
+      "name_ru": "Владение Винтерхолд",
+      "kind": "hold"
+    },
+    {
+      "id": "Hold_Solstheim",
+      "name_ru": "Воронья Скала (Солстхейм)",
+      "kind": "hold"
+    },
+    {
+      "id": "ImperialLegion",
+      "name_ru": "Имперский легион",
+      "kind": "military"
+    },
+    {
+      "id": "Stormcloaks",
+      "name_ru": "Братья Бури",
+      "kind": "military"
+    },
+    {
+      "id": "Companions",
+      "name_ru": "Соратники",
+      "kind": "guild"
+    },
+    {
+      "id": "CollegeOfWinterhold",
+      "name_ru": "Коллегия Винтерхолда",
+      "kind": "guild"
+    },
+    {
+      "id": "ThievesGuild",
+      "name_ru": "Гильдия воров",
+      "kind": "guild"
+    },
+    {
+      "id": "DarkBrotherhood",
+      "name_ru": "Тёмное Братство",
+      "kind": "guild"
+    },
+    {
+      "id": "Dawnguard",
+      "name_ru": "Стража Рассвета",
+      "kind": "guild"
+    },
+    {
+      "id": "SilverHand",
+      "name_ru": "Серебряная рука",
+      "kind": "hostile"
+    },
+    {
+      "id": "Thalmor",
+      "name_ru": "Талмор",
+      "kind": "political"
+    },
+    {
+      "id": "KhajiitCaravans",
+      "name_ru": "Караваны каджитов",
+      "kind": "trade"
+    },
+    {
+      "id": "Mercenaries",
+      "name_ru": "Вольные наёмники",
+      "kind": "civil"
+    },
+    {
+      "id": "Citizens",
+      "name_ru": "Вольные жители Скайрима",
+      "kind": "civil"
+    },
+    {
+      "id": "Bandits",
+      "name_ru": "Разбойники",
+      "kind": "hostile"
+    },
+    {
+      "id": "Forsworn",
+      "name_ru": "Изгои Предела",
+      "kind": "hostile"
+    },
+    {
+      "id": "Vampires",
+      "name_ru": "Кланы вампиров",
+      "kind": "hostile"
+    },
+    {
+      "id": "Necromancers",
+      "name_ru": "Некроманты и колдуны",
+      "kind": "hostile"
+    },
+    {
+      "id": "Dragons",
+      "name_ru": "Драконы",
+      "kind": "hostile"
+    },
+    {
+      "id": "Wildlife",
+      "name_ru": "Дикая природа и драугры",
+      "kind": "hostile"
+    }
+  ],
+  "relations": [
+    {
+      "a": "Hold_Whiterun",
+      "b": "Hold_Haafingar",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Whiterun",
+      "b": "Hold_Eastmarch",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Whiterun",
+      "b": "Hold_Rift",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Whiterun",
+      "b": "Hold_Reach",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Whiterun",
+      "b": "Hold_Falkreath",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Whiterun",
+      "b": "Hold_Pale",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Whiterun",
+      "b": "Hold_Hjaalmarch",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Whiterun",
+      "b": "Hold_Winterhold",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Whiterun",
+      "b": "Hold_Solstheim",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Whiterun",
+      "b": "ImperialLegion",
+      "stance": "Allied"
+    },
+    {
+      "a": "Hold_Whiterun",
+      "b": "Companions",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Whiterun",
+      "b": "CollegeOfWinterhold",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Whiterun",
+      "b": "Dawnguard",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Whiterun",
+      "b": "SilverHand",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Hold_Whiterun",
+      "b": "KhajiitCaravans",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Whiterun",
+      "b": "Mercenaries",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Whiterun",
+      "b": "Citizens",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Whiterun",
+      "b": "Bandits",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Hold_Whiterun",
+      "b": "Forsworn",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Hold_Whiterun",
+      "b": "Vampires",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Hold_Whiterun",
+      "b": "Necromancers",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Hold_Whiterun",
+      "b": "Dragons",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Hold_Whiterun",
+      "b": "Wildlife",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Hold_Haafingar",
+      "b": "Hold_Eastmarch",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Haafingar",
+      "b": "Hold_Rift",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Haafingar",
+      "b": "Hold_Reach",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Haafingar",
+      "b": "Hold_Falkreath",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Haafingar",
+      "b": "Hold_Pale",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Haafingar",
+      "b": "Hold_Hjaalmarch",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Haafingar",
+      "b": "Hold_Winterhold",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Haafingar",
+      "b": "Hold_Solstheim",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Haafingar",
+      "b": "ImperialLegion",
+      "stance": "Allied"
+    },
+    {
+      "a": "Hold_Haafingar",
+      "b": "Companions",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Haafingar",
+      "b": "CollegeOfWinterhold",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Haafingar",
+      "b": "Dawnguard",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Haafingar",
+      "b": "SilverHand",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Hold_Haafingar",
+      "b": "KhajiitCaravans",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Haafingar",
+      "b": "Mercenaries",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Haafingar",
+      "b": "Citizens",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Haafingar",
+      "b": "Bandits",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Hold_Haafingar",
+      "b": "Forsworn",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Hold_Haafingar",
+      "b": "Vampires",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Hold_Haafingar",
+      "b": "Necromancers",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Hold_Haafingar",
+      "b": "Dragons",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Hold_Haafingar",
+      "b": "Wildlife",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Hold_Eastmarch",
+      "b": "Hold_Rift",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Eastmarch",
+      "b": "Hold_Reach",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Eastmarch",
+      "b": "Hold_Falkreath",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Eastmarch",
+      "b": "Hold_Pale",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Eastmarch",
+      "b": "Hold_Hjaalmarch",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Eastmarch",
+      "b": "Hold_Winterhold",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Eastmarch",
+      "b": "Hold_Solstheim",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Eastmarch",
+      "b": "Stormcloaks",
+      "stance": "Allied"
+    },
+    {
+      "a": "Hold_Eastmarch",
+      "b": "Companions",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Eastmarch",
+      "b": "CollegeOfWinterhold",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Eastmarch",
+      "b": "Dawnguard",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Eastmarch",
+      "b": "SilverHand",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Hold_Eastmarch",
+      "b": "KhajiitCaravans",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Eastmarch",
+      "b": "Mercenaries",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Eastmarch",
+      "b": "Citizens",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Eastmarch",
+      "b": "Bandits",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Hold_Eastmarch",
+      "b": "Forsworn",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Hold_Eastmarch",
+      "b": "Vampires",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Hold_Eastmarch",
+      "b": "Necromancers",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Hold_Eastmarch",
+      "b": "Dragons",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Hold_Eastmarch",
+      "b": "Wildlife",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Hold_Rift",
+      "b": "Hold_Reach",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Rift",
+      "b": "Hold_Falkreath",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Rift",
+      "b": "Hold_Pale",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Rift",
+      "b": "Hold_Hjaalmarch",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Rift",
+      "b": "Hold_Winterhold",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Rift",
+      "b": "Hold_Solstheim",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Rift",
+      "b": "Stormcloaks",
+      "stance": "Allied"
+    },
+    {
+      "a": "Hold_Rift",
+      "b": "Companions",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Rift",
+      "b": "CollegeOfWinterhold",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Rift",
+      "b": "Dawnguard",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Rift",
+      "b": "SilverHand",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Hold_Rift",
+      "b": "KhajiitCaravans",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Rift",
+      "b": "Mercenaries",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Rift",
+      "b": "Citizens",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Rift",
+      "b": "Bandits",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Hold_Rift",
+      "b": "Forsworn",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Hold_Rift",
+      "b": "Vampires",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Hold_Rift",
+      "b": "Necromancers",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Hold_Rift",
+      "b": "Dragons",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Hold_Rift",
+      "b": "Wildlife",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Hold_Reach",
+      "b": "Hold_Falkreath",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Reach",
+      "b": "Hold_Pale",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Reach",
+      "b": "Hold_Hjaalmarch",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Reach",
+      "b": "Hold_Winterhold",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Reach",
+      "b": "Hold_Solstheim",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Reach",
+      "b": "ImperialLegion",
+      "stance": "Allied"
+    },
+    {
+      "a": "Hold_Reach",
+      "b": "Companions",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Reach",
+      "b": "CollegeOfWinterhold",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Reach",
+      "b": "Dawnguard",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Reach",
+      "b": "SilverHand",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Hold_Reach",
+      "b": "KhajiitCaravans",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Reach",
+      "b": "Mercenaries",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Reach",
+      "b": "Citizens",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Reach",
+      "b": "Bandits",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Hold_Reach",
+      "b": "Forsworn",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Hold_Reach",
+      "b": "Vampires",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Hold_Reach",
+      "b": "Necromancers",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Hold_Reach",
+      "b": "Dragons",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Hold_Reach",
+      "b": "Wildlife",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Hold_Falkreath",
+      "b": "Hold_Pale",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Falkreath",
+      "b": "Hold_Hjaalmarch",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Falkreath",
+      "b": "Hold_Winterhold",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Falkreath",
+      "b": "Hold_Solstheim",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Falkreath",
+      "b": "ImperialLegion",
+      "stance": "Allied"
+    },
+    {
+      "a": "Hold_Falkreath",
+      "b": "Companions",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Falkreath",
+      "b": "CollegeOfWinterhold",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Falkreath",
+      "b": "Dawnguard",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Falkreath",
+      "b": "SilverHand",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Hold_Falkreath",
+      "b": "KhajiitCaravans",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Falkreath",
+      "b": "Mercenaries",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Falkreath",
+      "b": "Citizens",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Falkreath",
+      "b": "Bandits",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Hold_Falkreath",
+      "b": "Forsworn",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Hold_Falkreath",
+      "b": "Vampires",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Hold_Falkreath",
+      "b": "Necromancers",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Hold_Falkreath",
+      "b": "Dragons",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Hold_Falkreath",
+      "b": "Wildlife",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Hold_Pale",
+      "b": "Hold_Hjaalmarch",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Pale",
+      "b": "Hold_Winterhold",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Pale",
+      "b": "Hold_Solstheim",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Pale",
+      "b": "Stormcloaks",
+      "stance": "Allied"
+    },
+    {
+      "a": "Hold_Pale",
+      "b": "Companions",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Pale",
+      "b": "CollegeOfWinterhold",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Pale",
+      "b": "Dawnguard",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Pale",
+      "b": "SilverHand",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Hold_Pale",
+      "b": "KhajiitCaravans",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Pale",
+      "b": "Mercenaries",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Pale",
+      "b": "Citizens",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Pale",
+      "b": "Bandits",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Hold_Pale",
+      "b": "Forsworn",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Hold_Pale",
+      "b": "Vampires",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Hold_Pale",
+      "b": "Necromancers",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Hold_Pale",
+      "b": "Dragons",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Hold_Pale",
+      "b": "Wildlife",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Hold_Hjaalmarch",
+      "b": "Hold_Winterhold",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Hjaalmarch",
+      "b": "Hold_Solstheim",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Hjaalmarch",
+      "b": "ImperialLegion",
+      "stance": "Allied"
+    },
+    {
+      "a": "Hold_Hjaalmarch",
+      "b": "Companions",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Hjaalmarch",
+      "b": "CollegeOfWinterhold",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Hjaalmarch",
+      "b": "Dawnguard",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Hjaalmarch",
+      "b": "SilverHand",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Hold_Hjaalmarch",
+      "b": "KhajiitCaravans",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Hjaalmarch",
+      "b": "Mercenaries",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Hjaalmarch",
+      "b": "Citizens",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Hjaalmarch",
+      "b": "Bandits",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Hold_Hjaalmarch",
+      "b": "Forsworn",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Hold_Hjaalmarch",
+      "b": "Vampires",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Hold_Hjaalmarch",
+      "b": "Necromancers",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Hold_Hjaalmarch",
+      "b": "Dragons",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Hold_Hjaalmarch",
+      "b": "Wildlife",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Hold_Winterhold",
+      "b": "Hold_Solstheim",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Winterhold",
+      "b": "Stormcloaks",
+      "stance": "Allied"
+    },
+    {
+      "a": "Hold_Winterhold",
+      "b": "Companions",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Winterhold",
+      "b": "CollegeOfWinterhold",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Winterhold",
+      "b": "Dawnguard",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Winterhold",
+      "b": "SilverHand",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Hold_Winterhold",
+      "b": "KhajiitCaravans",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Winterhold",
+      "b": "Mercenaries",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Winterhold",
+      "b": "Citizens",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Winterhold",
+      "b": "Bandits",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Hold_Winterhold",
+      "b": "Forsworn",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Hold_Winterhold",
+      "b": "Vampires",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Hold_Winterhold",
+      "b": "Necromancers",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Hold_Winterhold",
+      "b": "Dragons",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Hold_Winterhold",
+      "b": "Wildlife",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Hold_Solstheim",
+      "b": "ImperialLegion",
+      "stance": "Allied"
+    },
+    {
+      "a": "Hold_Solstheim",
+      "b": "Companions",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Solstheim",
+      "b": "CollegeOfWinterhold",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Solstheim",
+      "b": "Dawnguard",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Solstheim",
+      "b": "SilverHand",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Hold_Solstheim",
+      "b": "KhajiitCaravans",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Solstheim",
+      "b": "Mercenaries",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Solstheim",
+      "b": "Citizens",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Hold_Solstheim",
+      "b": "Bandits",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Hold_Solstheim",
+      "b": "Forsworn",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Hold_Solstheim",
+      "b": "Vampires",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Hold_Solstheim",
+      "b": "Necromancers",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Hold_Solstheim",
+      "b": "Dragons",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Hold_Solstheim",
+      "b": "Wildlife",
+      "stance": "Hostile"
+    },
+    {
+      "a": "ImperialLegion",
+      "b": "Stormcloaks",
+      "stance": "Hostile"
+    },
+    {
+      "a": "ImperialLegion",
+      "b": "SilverHand",
+      "stance": "Hostile"
+    },
+    {
+      "a": "ImperialLegion",
+      "b": "Bandits",
+      "stance": "Hostile"
+    },
+    {
+      "a": "ImperialLegion",
+      "b": "Forsworn",
+      "stance": "Hostile"
+    },
+    {
+      "a": "ImperialLegion",
+      "b": "Vampires",
+      "stance": "Hostile"
+    },
+    {
+      "a": "ImperialLegion",
+      "b": "Necromancers",
+      "stance": "Hostile"
+    },
+    {
+      "a": "ImperialLegion",
+      "b": "Dragons",
+      "stance": "Hostile"
+    },
+    {
+      "a": "ImperialLegion",
+      "b": "Wildlife",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Stormcloaks",
+      "b": "SilverHand",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Stormcloaks",
+      "b": "Thalmor",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Stormcloaks",
+      "b": "Bandits",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Stormcloaks",
+      "b": "Forsworn",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Stormcloaks",
+      "b": "Vampires",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Stormcloaks",
+      "b": "Necromancers",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Stormcloaks",
+      "b": "Dragons",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Stormcloaks",
+      "b": "Wildlife",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Companions",
+      "b": "CollegeOfWinterhold",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Companions",
+      "b": "Dawnguard",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Companions",
+      "b": "SilverHand",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Companions",
+      "b": "KhajiitCaravans",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Companions",
+      "b": "Mercenaries",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Companions",
+      "b": "Citizens",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Companions",
+      "b": "Bandits",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Companions",
+      "b": "Forsworn",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Companions",
+      "b": "Vampires",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Companions",
+      "b": "Necromancers",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Companions",
+      "b": "Dragons",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Companions",
+      "b": "Wildlife",
+      "stance": "Hostile"
+    },
+    {
+      "a": "CollegeOfWinterhold",
+      "b": "Dawnguard",
+      "stance": "Friendly"
+    },
+    {
+      "a": "CollegeOfWinterhold",
+      "b": "SilverHand",
+      "stance": "Hostile"
+    },
+    {
+      "a": "CollegeOfWinterhold",
+      "b": "KhajiitCaravans",
+      "stance": "Friendly"
+    },
+    {
+      "a": "CollegeOfWinterhold",
+      "b": "Mercenaries",
+      "stance": "Friendly"
+    },
+    {
+      "a": "CollegeOfWinterhold",
+      "b": "Citizens",
+      "stance": "Friendly"
+    },
+    {
+      "a": "CollegeOfWinterhold",
+      "b": "Bandits",
+      "stance": "Hostile"
+    },
+    {
+      "a": "CollegeOfWinterhold",
+      "b": "Forsworn",
+      "stance": "Hostile"
+    },
+    {
+      "a": "CollegeOfWinterhold",
+      "b": "Vampires",
+      "stance": "Hostile"
+    },
+    {
+      "a": "CollegeOfWinterhold",
+      "b": "Necromancers",
+      "stance": "Hostile"
+    },
+    {
+      "a": "CollegeOfWinterhold",
+      "b": "Dragons",
+      "stance": "Hostile"
+    },
+    {
+      "a": "CollegeOfWinterhold",
+      "b": "Wildlife",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Dawnguard",
+      "b": "SilverHand",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Dawnguard",
+      "b": "KhajiitCaravans",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Dawnguard",
+      "b": "Mercenaries",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Dawnguard",
+      "b": "Citizens",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Dawnguard",
+      "b": "Bandits",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Dawnguard",
+      "b": "Forsworn",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Dawnguard",
+      "b": "Vampires",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Dawnguard",
+      "b": "Necromancers",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Dawnguard",
+      "b": "Dragons",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Dawnguard",
+      "b": "Wildlife",
+      "stance": "Hostile"
+    },
+    {
+      "a": "SilverHand",
+      "b": "Thalmor",
+      "stance": "Hostile"
+    },
+    {
+      "a": "SilverHand",
+      "b": "KhajiitCaravans",
+      "stance": "Hostile"
+    },
+    {
+      "a": "SilverHand",
+      "b": "Mercenaries",
+      "stance": "Hostile"
+    },
+    {
+      "a": "SilverHand",
+      "b": "Citizens",
+      "stance": "Hostile"
+    },
+    {
+      "a": "SilverHand",
+      "b": "Dragons",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Thalmor",
+      "b": "Bandits",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Thalmor",
+      "b": "Forsworn",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Thalmor",
+      "b": "Vampires",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Thalmor",
+      "b": "Necromancers",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Thalmor",
+      "b": "Dragons",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Thalmor",
+      "b": "Wildlife",
+      "stance": "Hostile"
+    },
+    {
+      "a": "KhajiitCaravans",
+      "b": "Mercenaries",
+      "stance": "Friendly"
+    },
+    {
+      "a": "KhajiitCaravans",
+      "b": "Citizens",
+      "stance": "Friendly"
+    },
+    {
+      "a": "KhajiitCaravans",
+      "b": "Bandits",
+      "stance": "Hostile"
+    },
+    {
+      "a": "KhajiitCaravans",
+      "b": "Forsworn",
+      "stance": "Hostile"
+    },
+    {
+      "a": "KhajiitCaravans",
+      "b": "Vampires",
+      "stance": "Hostile"
+    },
+    {
+      "a": "KhajiitCaravans",
+      "b": "Necromancers",
+      "stance": "Hostile"
+    },
+    {
+      "a": "KhajiitCaravans",
+      "b": "Dragons",
+      "stance": "Hostile"
+    },
+    {
+      "a": "KhajiitCaravans",
+      "b": "Wildlife",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Mercenaries",
+      "b": "Citizens",
+      "stance": "Friendly"
+    },
+    {
+      "a": "Mercenaries",
+      "b": "Bandits",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Mercenaries",
+      "b": "Forsworn",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Mercenaries",
+      "b": "Vampires",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Mercenaries",
+      "b": "Necromancers",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Mercenaries",
+      "b": "Dragons",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Mercenaries",
+      "b": "Wildlife",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Citizens",
+      "b": "Bandits",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Citizens",
+      "b": "Forsworn",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Citizens",
+      "b": "Vampires",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Citizens",
+      "b": "Necromancers",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Citizens",
+      "b": "Dragons",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Citizens",
+      "b": "Wildlife",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Bandits",
+      "b": "Forsworn",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Bandits",
+      "b": "Vampires",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Bandits",
+      "b": "Dragons",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Forsworn",
+      "b": "Vampires",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Forsworn",
+      "b": "Dragons",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Vampires",
+      "b": "Dragons",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Necromancers",
+      "b": "Dragons",
+      "stance": "Hostile"
+    },
+    {
+      "a": "Dragons",
+      "b": "Wildlife",
+      "stance": "Hostile"
+    }
+  ]
+}

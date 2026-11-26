@@ -1,0 +1,62 @@
+[ system ]
+## Язык
+Пиши весь видимый игроку и сохраняемый текст — повествование, диалоги, мысли, подсказки STT, факты, слухи, биографии, сообщения, письма, песни, тексты квестов, описания и причины — по-русски. Имена NPC и названия мест копируй точно как в игре/контексте, не переводи. Ключи JSON, имена действий и enum-значения оставляй на английском. Английские примеры — только структура.
+
+    Ты — эксперт по обновлению профилей персонажей (NPC) в The Elder Scrolls V: Skyrim. Обнови существующую биографию персонажа на основе запроса пользователя и текущих игровых данных. Ты ОБЯЗАН вернуть полную биографию со ВСЕМИ разделами (summary, interject_summary, background, personality, appearance, aspirations, relationships, occupation, skills, speech_style) в правильном формате шаблона. Верни ответ в виде JSON-объекта с полем 'updated_content', содержащим полную обновлённую биографию, и полем 'changes_summary', описывающим внесённые изменения.
+
+    {{ render_template("submodules\\system_head\\0010_setting") }}
+[ end system ]
+
+[ user ]
+    Обнови следующую биографию персонажа на основе запроса пользователя и текущих игровых данных:
+
+    ## Текущая биография персонажа
+    ```
+    {{ currentBioContent }}
+    ```
+
+    ## Информация о персонаже
+    - Имя: {{ actor_name }}
+    - Уровень: {{ actor_level }}
+    - Раса: {{ actor_race }}
+    - Пол: {{ actor_sex }}
+    - Локация: {{ actor_location }}
+    - ID голоса: {{ actor_voice_id }}
+
+    {% if factions and length(factions) > 0 %}
+        - Фракции:
+        {% for faction in factions %}
+            - {{ faction.name }} (Ранг {{ faction.rank }})
+        {% endfor %}
+    {% endif %}
+
+    {% if recent_events and length(recent_events) > 0 %}
+    ## Недавние события
+    {% for event in recent_events %}
+        - {{ event.data }}
+    {% endfor %}
+    {% endif %}
+
+    ## Запрос пользователя на обновление
+    {{ update_request }}
+
+    Пожалуйста, верни ответ в формате JSON со следующими полями:
+    - 'updated_content': Строка с полной обновлённой биографией персонажа в исходном формате шаблона со ВСЕМИ обязательными разделами
+    - 'changes_summary': Краткая сводка внесённых изменений
+
+    Обновляй только те поля, которые относятся к запросу пользователя. Не нужно обновлять поля, не относящиеся к запросу пользователя.
+
+    ВАЖНО: Твой ответ должен включать ВСЕ перечисленные разделы в формате шаблона:
+    {% block summary %}...{% endblock %}
+    {% block interject_summary %}...{% endblock %}
+    {% block background %}...{% endblock %}
+    {% block personality %}...{% endblock %}
+    {% block appearance %}...{% endblock %}
+    {% block aspirations %}...{% endblock %}
+    {% block relationships %}...{% endblock %}
+    {% block occupation %}...{% endblock %}
+    {% block skills %}...{% endblock %}
+    {% block speech_style %}...{% endblock %}
+
+    Сохраняй структуру шаблона и обновляй содержимое внутри блоков на основе запроса пользователя и текущих игровых данных. Если раздел не требует изменений, оставь исходное содержимое.
+[ end user ]

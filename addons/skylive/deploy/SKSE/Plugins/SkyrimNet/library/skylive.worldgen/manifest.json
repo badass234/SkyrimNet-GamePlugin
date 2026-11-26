@@ -1,0 +1,9 @@
+{
+  "id": "skylive.worldgen",
+  "type": "bundle",
+  "title": "SkyLive 10-Year World-Gen Bios",
+  "tagline": "Живые русскоязычные биографии и мигранты по итогам 10-летней симуляции SkyLive.",
+  "author": "skylive",
+  "version": "1.0.0",
+  "min_skyrimnet_version": "0.30.0"
+}

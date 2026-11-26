@@ -1,0 +1,26 @@
+{
+  "commit": "140c808e229dc217fc042f424faf04b3ed967594",
+  "files": {
+    "manifest.json": "d640fd0baacf8c45044bc3fea7745f71484e19a4",
+    "prompts/agent_chat.prompt": "00779b68a83c919249a3596cb65d6700d60b021f",
+    "prompts/agent_knowledge_builder.prompt": "35d5f6a541399e071c6dc7dfd6df1709c0bd084f",
+    "prompts/agent_prompt_helper.prompt": "99826b821601f058cee1053c6d7b22eb4db342d0",
+    "prompts/bard_song_lyrics.prompt": "59adbf00c28a10e2d1b9d2fb2f3483d22fbaca02",
+    "prompts/character_profile_update.prompt": "2b99a84d1bc2c108328165085b560c435445530d",
+    "prompts/dialogue_response.prompt": "040913781edca47492278a6e377650c51182bc86",
+    "prompts/diary_entry.prompt": "17d737c2d15999fc8e8c8b4a23332aff3096a3b4",
+    "prompts/dynamic_bio_update.prompt": "de5de05c07bb93a6174169cad585488ef80d5090",
+    "prompts/gamemaster_action_selector.prompt": "cb061124361e2abfca353939f62849efcac92d71",
+    "prompts/gamemaster_scene_planner.prompt": "0398e4bfcde3fa14252d96915c7e1f256e8d21ec",
+    "prompts/helpers/generate_search_query.prompt": "8661ab5643a7fc85cc175ac47753e6da6df8548b",
+    "prompts/native_action_selector.prompt": "9c20d35479fd093f495d592a80d5080c471b2e12",
+    "prompts/native_action_selector_drilldown.prompt": "5899a26a2767deeb11f4f7fb23342ae1628b3bcf",
+    "prompts/npc_thoughts.prompt": "6d10c0c093c8f44e0aece1884852bbfcd9d85be5",
+    "prompts/player_dialogue.prompt": "b90b8062593017c6014b8dc472e8ca9ad009c5ee",
+    "prompts/player_thoughts.prompt": "f962be320923815bedd0888a94eef81d79bb4172",
+    "prompts/stt_hints.prompt": "944461302554780d75451eccbf13a23940ecc2ee",
+    "prompts/warmup.prompt": "9e48193ed68355f7b264c1c79172b950f5a6ba25"
+  },
+  "installed_at": "2026-11-06T22:11:58Z",
+  "source": "hub"
+}

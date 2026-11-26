@@ -42,7 +42,31 @@ Function Maintenance(skynet_MainController _skynet)
     ResetHotkeyStates()
     InitializeInGameHotkeys()
     InitTestData()
+    InitializeDynamicQuestSystems()
     skynet.Info("Library initialized")
+EndFunction
+
+Function InitializeDynamicQuestSystems()
+    Quest dqController = Game.GetFormFromFile(0x001300, "SkyrimNet.esp") as Quest
+    If !dqController
+        Return
+    EndIf
+    skynet_FollowerConsistency fc = dqController as skynet_FollowerConsistency
+    If fc
+        fc.Maintenance()
+    EndIf
+    skynet_DynamicQuests dq = dqController as skynet_DynamicQuests
+    If dq
+        dq.Maintenance()
+    EndIf
+    skynet_QuestAdapter qa = dqController as skynet_QuestAdapter
+    If qa
+        qa.Maintenance()
+    EndIf
+    skynet_ChoiceOverlay co = dqController as skynet_ChoiceOverlay
+    If co
+        co.Maintenance()
+    EndIf
 EndFunction
 
 Function InitTestData()

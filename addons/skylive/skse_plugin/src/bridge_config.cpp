@@ -1,0 +1,302 @@
+#include "skylive_skse/bridge_config.hpp"
+#include "skylive/json.hpp"
+
+#include <algorithm>
+#include <cctype>
+#include <cmath>
+#include <filesystem>
+#include <format>
+#include <fstream>
+#include <stdexcept>
+#include <string>
+
+namespace skylive::skse {
+
+namespace {
+
+std::string trim(std::string_view sv) {
+    size_t b = 0;
+    while (b < sv.size() && std::isspace(static_cast<unsigned char>(sv[b]))) ++b;
+    size_t e = sv.size();
+    while (e > b && std::isspace(static_cast<unsigned char>(sv[e - 1]))) --e;
+    return std::string(sv.substr(b, e - b));
+}
+
+bool ascii_iequals(std::string_view a, std::string_view b) {
+    if (a.size() != b.size()) return false;
+    for (size_t i = 0; i < a.size(); ++i) {
+        if (std::tolower(static_cast<unsigned char>(a[i])) !=
+            std::tolower(static_cast<unsigned char>(b[i]))) {
+            return false;
+        }
+    }
+    return true;
+}
+
+std::string normalize_plugin_case(std::string_view raw, std::string_view sandbox_plugin) {
+    std::string s = trim(raw);
+    if (ascii_iequals(s, "skylive_sandbox.esp") || ascii_iequals(s, "skylivesandbox.esp")) {
+        return std::string(sandbox_plugin);
+    }
+    if (ascii_iequals(s, "skyrim.esm")) return "Skyrim.esm";
+    if (ascii_iequals(s, "update.esm")) return "Update.esm";
+    if (ascii_iequals(s, "dawnguard.esm")) return "Dawnguard.esm";
+    if (ascii_iequals(s, "hearthfires.esm")) return "HearthFires.esm";
+    if (ascii_iequals(s, "dragonborn.esm")) return "Dragonborn.esm";
+    if (ascii_iequals(s, "3dnpc.esp")) return "3DNPC.esp";
+    if (ascii_iequals(s, "wintersun - faiths of skyrim.esp")) return "Wintersun - Faiths of Skyrim.esp";
+    return s;
+}
+
+std::string derive_patron_hints_from_event_log(std::string_view event_log_path) {
+    if (event_log_path.empty()) {
+        return {};
+    }
+    const std::filesystem::path p(event_log_path);
+    const auto parent = p.parent_path();
+    if (parent.empty()) {
+        return "patron_runtime_hints.json";
+    }
+    return (parent / "patron_runtime_hints.json").string();
+}
+
+uint32_t parse_hex_u32(std::string_view sv) {
+    std::string t = trim(sv);
+    if (t.rfind("0x", 0) == 0 || t.rfind("0X", 0) == 0) {
+        t = t.substr(2);
+    }
+    if (t.empty()) return 0;
+    return static_cast<uint32_t>(std::stoul(t, nullptr, 16)) & 0x00FFFFFFU;
+}
+
+}  // namespace
+
+std::string EngineFormKey::to_string() const {
+    return std::format("{}:{:06X}", plugin, local_id & 0x00FFFFFFU);
+}
+
+bool EngineFormKey::operator==(const EngineFormKey& other) const {
+    return local_id == other.local_id && ascii_iequals(plugin, other.plugin);
+}
+
+EngineFormKey EngineFormKey::parse(std::string_view text, std::string_view sandbox_plugin) {
+    EngineFormKey out;
+    size_t colon = text.find(':');
+    if (colon == std::string_view::npos) {
+        colon = text.find('|');
+    }
+    if (colon == std::string_view::npos) {
+        out.local_id = parse_hex_u32(text);
+        return out;
+    }
+    out.plugin = normalize_plugin_case(text.substr(0, colon), sandbox_plugin);
+    out.local_id = parse_hex_u32(text.substr(colon + 1));
+    return out;
+}
+
+BridgeConfig load_bridge_config_ini(const std::string& ini_path) {
+    BridgeConfig cfg;
+    std::ifstream ifs(ini_path);
+    if (!ifs) {
+        throw std::runtime_error("Cannot open SkyLiveSKSE INI: " + ini_path);
+    }
+    std::string line;
+    while (std::getline(ifs, line)) {
+        auto hash = line.find_first_of(";#");
+        if (hash != std::string::npos) line.resize(hash);
+        std::string s = trim(line);
+        if (s.empty() || s.front() == '[') continue;
+        size_t eq = s.find('=');
+        if (eq == std::string::npos) continue;
+        std::string k = trim(std::string_view(s).substr(0, eq));
+        std::string v = trim(std::string_view(s).substr(eq + 1));
+
+        if (k == "sDataDir") cfg.data_dir = v;
+        else if (k == "sConfigDir") cfg.config_dir = v;
+        else if (k == "sWorldgenSklvPath") cfg.worldgen_sklv_path = v;
+        else if (k == "sSandboxManifestPath") cfg.sandbox_manifest_path = v;
+        else if (k == "sRuntimeEventLogPath") cfg.runtime_event_log_path = v;
+        else if (k == "sLiveStateJsonPath") cfg.live_state_json_path = v;
+        else if (k == "fOnlineRadius") cfg.online_radius = std::stod(v);
+        else if (k == "fOfflineRadius") cfg.offline_radius = std::stod(v);
+        else if (k == "fTimeScale") {
+            const double ts = std::stod(v);
+            if (std::isfinite(ts)) {
+                cfg.time_scale = (ts <= 0.0) ? 0.0 : std::clamp(ts, 1.0, 100.0);
+            }
+        }
+        else if (k == "uMaxMaterializationsPerPump") cfg.max_materializations_per_pump = static_cast<uint32_t>(std::stoul(v));
+        else if (k == "uMaxTicksPerPump") cfg.max_ticks_per_pump = static_cast<uint32_t>(std::stoul(v));
+        else if (k == "uWorkerPollMs") cfg.worker_poll_ms = static_cast<uint32_t>(std::stoul(v));
+        else if (k == "uLiveStateExportIntervalTicks") {
+            cfg.live_state_export_interval_ticks = std::max<uint32_t>(1U, static_cast<uint32_t>(std::stoul(v)));
+        }
+        else if (k == "bEnableHudNotifications") cfg.enable_hud_notifications = (v == "1" || ascii_iequals(v, "true"));
+        else if (k == "bEnableStatueProximity") cfg.enable_statue_proximity = (v == "1" || ascii_iequals(v, "true"));
+        else if (k == "fStatueProximityRadius") {
+            const double r = std::stod(v);
+            if (std::isfinite(r)) {
+                cfg.statue_proximity_radius = std::clamp(r, 35.0, 2048.0);
+            }
+        }
+        else if (k == "fStatueExitRadius") {
+            const double r = std::stod(v);
+            if (std::isfinite(r)) {
+                cfg.statue_exit_radius = std::clamp(r, 35.0, 4096.0);
+            }
+        }
+        else if (k == "sSkyrimNetEntitiesDir") cfg.skyrimnet_entities_dir = v;
+        else if (k == "bEnablePatronVoice") cfg.enable_patron_voice = (v == "1" || ascii_iequals(v, "true"));
+        else if (k == "bAllowInitOnExistingSave") cfg.allow_init_on_existing_save = (v == "1" || ascii_iequals(v, "true"));
+        else if (k == "fPatronSolitudeRadius") {
+            const double r = std::stod(v);
+            if (std::isfinite(r)) {
+                cfg.patron_solitude_radius = std::clamp(r, 100.0, 10000.0);
+            }
+        }
+        else if (k == "fPatronInterruptNpcRadius") {
+            const double r = std::stod(v);
+            if (std::isfinite(r)) {
+                cfg.patron_interrupt_npc_radius = std::clamp(r, 50.0, 10000.0);
+            }
+        }
+        else if (k == "uPatronWhisperMinMinutes") {
+            cfg.patron_whisper_min_minutes = static_cast<uint32_t>(std::stoul(v));
+        }
+        else if (k == "uPatronWhisperMaxMinutes") {
+            cfg.patron_whisper_max_minutes = static_cast<uint32_t>(std::stoul(v));
+        }
+        else if (k == "uPatronAnchorCooldownMinutes") {
+            cfg.patron_anchor_cooldown_minutes = static_cast<uint32_t>(std::stoul(v));
+        }
+        else if (k == "uPatronDialogWindowSeconds") {
+            cfg.patron_dialog_window_seconds = std::max<uint32_t>(1U, static_cast<uint32_t>(std::stoul(v)));
+        }
+        else if (k == "uPatronWintersunGraceSeconds") {
+            cfg.patron_wintersun_grace_seconds = static_cast<uint32_t>(std::stoul(v));
+        }
+        else if (k == "bPatronAnswerSolitudeSpeech") {
+            cfg.patron_answer_solitude_speech = (v == "1" || ascii_iequals(v, "true"));
+        }
+        else if (k == "sPatronEffectNormal") cfg.patron_effect_normal = v;
+        else if (k == "sPatronEffectApostate") cfg.patron_effect_apostate = v;
+        else if (k == "sPatronHintsJsonPath") cfg.patron_hints_json_path = v;
+    }
+    if (cfg.offline_radius <= cfg.online_radius) {
+        cfg.offline_radius = cfg.online_radius * 1.25;
+    }
+    cfg.statue_exit_radius = std::max(cfg.statue_exit_radius, cfg.statue_proximity_radius);
+    cfg.patron_whisper_max_minutes = std::max(cfg.patron_whisper_max_minutes, cfg.patron_whisper_min_minutes);
+    if (cfg.patron_hints_json_path.empty() && !cfg.runtime_event_log_path.empty()) {
+        cfg.patron_hints_json_path = derive_patron_hints_from_event_log(cfg.runtime_event_log_path);
+        cfg.patron_hints_auto_default_ = cfg.patron_hints_json_path;
+    }
+    return cfg;
+}
+
+std::string BridgeConfig::effective_patron_hints_json_path() const {
+    if (!patron_hints_json_path.empty() && patron_hints_json_path != patron_hints_auto_default_) {
+        return patron_hints_json_path;
+    }
+    return derive_patron_hints_from_event_log(runtime_event_log_path);
+}
+
+SandboxManifestData load_sandbox_manifest_json(const std::string& json_path) {
+    JsonValue root = JsonValue::parse_file(json_path);
+    SandboxManifestData m;
+    m.plugin_name = root.get_string("plugin_name", "SkyLiveSandbox.esp");
+
+    if (const auto* hc = root.get("holding_cell"); hc && hc->is_object()) {
+        m.holding_cell_local_id = parse_hex_u32(hc->get_string("form_id", "0x01000950"));
+    }
+    if (const auto* kws = root.get("keywords"); kws && kws->is_object()) {
+        m.package_target_kw_local_id = parse_hex_u32(kws->get_string("SkyLive_PackageTarget", "0x01000971"));
+    }
+    if (const auto* pkgs = root.get("packages"); pkgs && pkgs->is_object()) {
+        m.package_local_ids[static_cast<size_t>(PackageKind::Work)] =
+            parse_hex_u32(pkgs->get_string("SkyLive_Pkg_Work", "0x01000980"));
+        m.package_local_ids[static_cast<size_t>(PackageKind::Patrol)] =
+            parse_hex_u32(pkgs->get_string("SkyLive_Pkg_Patrol", "0x01000981"));
+        m.package_local_ids[static_cast<size_t>(PackageKind::ContractTravel)] =
+            parse_hex_u32(pkgs->get_string("SkyLive_Pkg_ContractTravel", "0x01000982"));
+        m.package_local_ids[static_cast<size_t>(PackageKind::TavernRest)] =
+            parse_hex_u32(pkgs->get_string("SkyLive_Pkg_TavernRest", "0x01000983"));
+        m.package_local_ids[static_cast<size_t>(PackageKind::AttackTarget)] =
+            parse_hex_u32(pkgs->get_string("SkyLive_Pkg_AttackTarget", "0x01000984"));
+        m.package_local_ids[static_cast<size_t>(PackageKind::FleeToSafety)] =
+            parse_hex_u32(pkgs->get_string("SkyLive_Pkg_FleeToSafety", "0x01000985"));
+    }
+    if (const auto* slots = root.get("migrant_slots"); slots && slots->is_array()) {
+        const auto& arr = slots->as_array();
+        m.migrant_ref_local_ids.resize(arr.size(), 0U);
+        for (const auto& entry : arr) {
+            int64_t sid = entry.get_int("slot_id", -1);
+            if (sid >= 0 && static_cast<size_t>(sid) < m.migrant_ref_local_ids.size()) {
+                m.migrant_ref_local_ids[static_cast<size_t>(sid)] =
+                    parse_hex_u32(entry.get_string("ref_fid", "0"));
+            }
+        }
+    }
+    if (const auto* dlc = root.get("runtime_dlc_quests_to_stop"); dlc && dlc->is_array()) {
+        for (const auto& item : dlc->as_array()) {
+            DlcQuestStopTarget t;
+            t.edid = item.get_string("edid");
+            t.form_key = EngineFormKey::parse(item.get_string("form_key"), m.plugin_name);
+            if (!t.form_key.empty()) {
+                m.runtime_dlc_quests_to_stop.push_back(std::move(t));
+            }
+        }
+    }
+    if (const auto* doors = root.get("runtime_unlock_doors"); doors && doors->is_object()) {
+        if (const auto* targets = doors->get("stage4_targets"); targets && targets->is_array()) {
+            for (const auto& t : targets->as_array()) {
+                std::string s = t.as_string();
+                if (!s.empty()) m.runtime_unlock_doors.push_back(std::move(s));
+            }
+        }
+    }
+    if (const auto* res = root.get("resident_replacements"); res && res->is_array()) {
+        const auto& arr = res->as_array();
+        m.resident_replacements.reserve(arr.size());
+        auto parse_nested = [&](const JsonValue& parent, std::string_view key) -> EngineFormKey {
+            if (const auto* sub = parent.get(key); sub && sub->is_object()) {
+                return EngineFormKey::parse(sub->get_string("form_key"), m.plugin_name);
+            }
+            return {};
+        };
+        for (const auto& entry : arr) {
+            if (!entry.is_object()) continue;
+            ResidentReplacementSpec spec;
+            spec.resident_index = static_cast<uint32_t>(
+                std::max<int64_t>(0, entry.get_int("resident_index", 0))
+            );
+            spec.stock_npc = parse_nested(entry, "stock_npc");
+            spec.stock_achr = parse_nested(entry, "stock_achr");
+            spec.new_npc = parse_nested(entry, "new_npc");
+            spec.new_achr = parse_nested(entry, "new_achr");
+            spec.new_name_ru = entry.get_string("new_name_ru");
+            spec.is_child = entry.get_bool("is_child", false);
+            if (!spec.stock_achr.empty() && !spec.new_achr.empty()) {
+                m.resident_replacements.push_back(std::move(spec));
+            }
+        }
+    }
+    if (const auto* ban = root.get("banish_stock_refs"); ban && ban->is_array()) {
+        const auto& arr = ban->as_array();
+        m.banish_stock_refs.reserve(arr.size());
+        for (const auto& item : arr) {
+            EngineFormKey fk;
+            if (item.is_object()) {
+                fk = EngineFormKey::parse(item.get_string("form_key"), m.plugin_name);
+            } else if (item.is_string()) {
+                fk = EngineFormKey::parse(item.as_string(), m.plugin_name);
+            }
+            if (!fk.empty()) {
+                m.banish_stock_refs.push_back(std::move(fk));
+            }
+        }
+    }
+    return m;
+}
+
+}  // namespace skylive::skse

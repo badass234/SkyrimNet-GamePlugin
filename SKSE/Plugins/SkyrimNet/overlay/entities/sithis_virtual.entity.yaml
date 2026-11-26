@@ -1,0 +1,8 @@
+entityName: Sithis
+displayName: Ситис
+voiceId: femalecondescending
+ttsOverride: ""
+language: ""
+conversationMode: private
+muted: false
+enabled: false

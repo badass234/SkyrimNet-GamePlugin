@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkyrimNet • Диалог</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="root" class="mw-viewport hidden">
+    <div class="mw-frame" role="dialog" aria-modal="true">
+    <header class="mw-header">
+      <div class="mw-title-wrap">
+        <div class="mw-title-row">
+          <h1 id="npc-name" class="mw-npc-name">Собеседник</h1>
+          <button id="voice-badge" class="mw-voice-badge state-idle" type="button" title="Удерживай F4 или нажми, чтобы говорить голосом">🎙 Говори голосом (F4)</button>
+        </div>
+        <div id="npc-meta" class="mw-npc-meta">Скайрим • Свободная сцена</div>
+      </div>
+
+      <div class="mw-header-actions">
+        <div class="mw-scale-group" role="group" aria-label="Масштаб интерфейса">
+          <button id="scale-down" class="mw-scale-btn" type="button" title="Уменьшить масштаб (Ctrl+-)">A−</button>
+          <button id="scale-reset" class="mw-scale-val" type="button" title="Сбросить масштаб до 100% (Ctrl+0)">100%</button>
+          <button id="scale-up" class="mw-scale-btn" type="button" title="Увеличить масштаб (Ctrl++)">A+</button>
+        </div>
+        <button id="conflict-toggle" class="mw-icon-btn" type="button" title="Показать / скрыть конфликтные опции">⚡</button>
+        <button id="classic-btn" class="mw-text-btn" type="button" title="Переключиться на стандартный интерфейс (F9)">Ванильный вид</button>
+        <button id="close-btn" class="mw-icon-btn close" type="button" title="Закрыть диалог (Esc / Tab)">✕</button>
+      </div>
+    </header>
+
+    <main class="mw-body">
+      <section class="mw-log-pane">
+        <div class="mw-section-cap">
+          <span>Живой диалог</span>
+          <span id="status-hint" class="mw-status-hint">Кликай теги или говори голосом</span>
+        </div>
+        <div id="transcript-log" class="mw-transcript-log"></div>
+        <form id="custom-form" class="mw-input-bar">
+          <input
+            id="custom-input"
+            class="mw-input"
+            type="text"
+            maxlength="240"
+            placeholder="Написать реплику или сказать в микрофон (F4)..."
+            autocomplete="off"
+          />
+          <button id="send-btn" class="mw-send-btn" type="submit">Сказать</button>
+        </form>
+      </section>
+
+      <aside class="mw-topics-pane">
+        <div class="mw-vanilla-block">
+          <div class="mw-section-cap">
+            <span>Стандартные темы</span>
+            <span class="mw-cap-sub">квесты и торговля</span>
+          </div>
+          <div id="vanilla-topics" class="mw-vanilla-list"></div>
+        </div>
+
+        <div class="mw-tags-block">
+          <div id="category-tabs" class="mw-tabs">
+            <button class="mw-tab active" data-cat="say" type="button">Сказать <span id="cnt-say" class="mw-cnt">0</span></button>
+            <button class="mw-tab" data-cat="learn" type="button">Узнать <span id="cnt-learn" class="mw-cnt">0</span></button>
+            <button class="mw-tab" data-cat="rumors" type="button">Слухи <span id="cnt-rumors" class="mw-cnt">0</span></button>
+            <button class="mw-tab" data-cat="work" type="button">Работа <span id="cnt-work" class="mw-cnt">0</span></button>
+            <button class="mw-tab conflict-tab hidden" data-cat="conflict" type="button">Конфликт <span id="cnt-conflict" class="mw-cnt">0</span></button>
+          </div>
+
+          <div id="tag-chips" class="mw-tag-chips"></div>
+          <div id="tag-cards" class="mw-tag-cards"></div>
+        </div>
+      </aside>
+    </main>
+    </div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "name": "skylive-skse",
+  "version-string": "1.0.0",
+  "description": "SkyLive Living World SKSE64 CommonLibSSE-NG plugin",
+  "dependencies": [
+    "commonlibsse-ng",
+    "spdlog"
+  ]
+}

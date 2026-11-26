@@ -1,0 +1,8 @@
+entityName: Dibella
+displayName: Дибелла
+voiceId: femalecondescending
+ttsOverride: ""
+language: ""
+conversationMode: private
+muted: false
+enabled: false

@@ -1,0 +1,8 @@
+entityName: Player Thoughts
+displayName: Player Thoughts
+voiceId: malekhajiit
+ttsOverride: ""
+language: ""
+conversationMode: system
+muted: false
+enabled: true

@@ -1,0 +1,8 @@
+entityName: Akatosh
+displayName: Акатош
+voiceId: femalecondescending
+ttsOverride: ""
+language: ""
+conversationMode: private
+muted: false
+enabled: false

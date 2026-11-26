@@ -1,0 +1,8 @@
+entityName: Hermaeus Mora
+displayName: Хермеус Мора
+voiceId: femalecondescending
+ttsOverride: ""
+language: ""
+conversationMode: private
+muted: false
+enabled: false

@@ -12,15 +12,15 @@ Function DisplayWheel() global
 
     ; Build with explicit slot indices (UIWheelMenu has 8 fixed wedges, 0-7).
     ; Slots 0-4 keep the original layout so existing muscle memory holds; slot 5
-    ; is left as a gap and Open Dashboard sits at slot 6 (past Utilities) so the
-    ; new entry doesn't shove the original cluster around.
+    ; is the scene-comment action and Open Dashboard sits at slot 6 (past
+    ; Utilities) so the new entry doesn't shove the original cluster around.
     UIMenuBase wheelMenu = uiextensions.GetMenu("UIWheelMenu")
     wheelMenu = skynet_WheelMenu.SetWheelEntry(wheelMenu, 0, "Text Input", "Text Input")
     wheelMenu = skynet_WheelMenu.SetWheelEntry(wheelMenu, 1, "Think to Self", "Think to Self")
     wheelMenu = skynet_WheelMenu.SetWheelEntry(wheelMenu, 2, "Auto Roleplay", "Auto Roleplay")
     wheelMenu = skynet_WheelMenu.SetWheelEntry(wheelMenu, 3, "Toggle Whisper Mode", "Toggle Whisper Mode")
     wheelMenu = skynet_WheelMenu.SetWheelEntry(wheelMenu, 4, "Utilities", "Utilities Menu")
-    wheelMenu = skynet_WheelMenu.SetWheelEntry(wheelMenu, 5, "", "", false)
+    wheelMenu = skynet_WheelMenu.SetWheelEntry(wheelMenu, 5, "Comment on this", "Comment on this")
     wheelMenu = skynet_WheelMenu.SetWheelEntry(wheelMenu, 6, "Open Dashboard", "Open Dashboard")
     wheelMenu = skynet_WheelMenu.SetWheelEntry(wheelMenu, 7, "", "", false)
 
@@ -41,12 +41,66 @@ Function DisplayWheel() global
     elseif result == 4
         ; Utilities submenu
         skynet_WheelMenu.DisplayUtilities()
+    elseif result == 5
+        ; Player comments aloud on what the crosshair is pointing at
+        skynet_WheelMenu.CommentOnScene()
     elseif result == 6
         ; Toggle the in-game dashboard. Note: UIExtensions menus generally don't
         ; render in VR, so the bindable "Open Dashboard" Papyrus hotkey is the
         ; real VR path — this wheel entry is the convenience path for flatrim.
         SkyrimNetApi.TriggerToggleDashboard()
     endif
+
+EndFunction
+
+; The player stops and comments aloud on what is in front of them. The
+; short-lived event is what points the dialogue model at the crosshair target;
+; TriggerPlayerDialogue then speaks the line and lets nearby NPCs react to it.
+Function CommentOnScene() global
+
+    Actor playerRef = Game.GetPlayer()
+    If !playerRef
+        Return
+    EndIf
+
+    ObjectReference focusRef = Game.GetCurrentCrosshairRef()
+    Actor focusActor = None
+    String focusName = ""
+
+    If focusRef
+        focusActor = focusRef as Actor
+        focusName = focusRef.GetDisplayName()
+        If focusName == ""
+            Form baseForm = focusRef.GetBaseObject()
+            If baseForm
+                focusName = baseForm.GetName()
+            EndIf
+        EndIf
+    EndIf
+
+    String sceneLine = "The player has stopped and aimed their gaze directly at the object in front of the crosshair."
+    If focusName != ""
+        If focusActor
+            sceneLine = "The player has stopped and is looking directly at " + focusName + "."
+        Else
+            sceneLine = "The player has stopped and is examining in detail " + focusName + "."
+        EndIf
+    EndIf
+
+    Location currentLoc = playerRef.GetCurrentLocation()
+    If currentLoc
+        String locName = currentLoc.GetName()
+        If locName != ""
+            sceneLine += " Location: " + locName + "."
+        EndIf
+    EndIf
+
+    sceneLine += " The player wants to comment in detail on what is directly in the crosshair (focusing primarily on that object and its concrete visual details; only occasionally and with lower priority mentioning something else within 2-3 meters around them), aloud, in first person, in character."
+
+    SkyrimNetApi.TriggerCaptureCrosshairReleased(0.1)
+    Utility.Wait(2.5)
+    SkyrimNetApi.RegisterShortLivedEvent("wheel_scene_comment", "custom_action", sceneLine, sceneLine, 8000, playerRef, focusActor)
+    SkyrimNetApi.TriggerPlayerDialogue()
 
 EndFunction
 

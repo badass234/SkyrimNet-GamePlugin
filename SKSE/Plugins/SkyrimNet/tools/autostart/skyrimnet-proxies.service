@@ -1,0 +1,14 @@
+[Unit]
+Description=SkyrimNet Cloud STT (9001) and Pre-TTS Entity Guardrail (9002) Proxies
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+Environment="SKYRIM_DIR=%h/.local/share/Steam/steamapps/common/Skyrim Special Edition"
+ExecStart=/bin/bash "%h/.local/share/Steam/steamapps/common/Skyrim Special Edition/Data/SKSE/Plugins/SkyrimNet/tools/autostart/launch_with_skyrim.sh" --foreground
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target

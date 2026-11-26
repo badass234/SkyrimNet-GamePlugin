@@ -49,3 +49,27 @@ Build_Config_Local.ps1
 SKSE/Plugins/SkyrimNet/library/
 SKSE/Plugins/SkyrimNet/overlay/
 SKSE/Plugins/SkyrimNet/saves/
+
+# Custom addons, compiled deliverables & SkyLive deployment
+!/Scripts/
+/Scripts/*
+!/Scripts/skynet_*.pex
+!SKSE/Plugins/SkyrimNetDynamicDialogue.dll
+!SKSE/Plugins/SkyrimNet/overlay/
+SKSE/Plugins/SkyrimNet/overlay/*
+!SKSE/Plugins/SkyrimNet/overlay/entities/
+SKSE/Plugins/SkyrimNet/overlay/entities/*
+!SKSE/Plugins/SkyrimNet/overlay/entities/*.entity.yaml
+!addons/skylive/deploy/SKSE/Plugins/SkyLiveSKSE.dll
+
+addons/skylive/build/
+addons/skylive/build-win64/
+addons/skylive/output/
+**/__pycache__/
+*.pyc
+*.db
+*.bak*
+*.tmp
+*.sklv
+OpenRouter.yaml
+Providers.yaml

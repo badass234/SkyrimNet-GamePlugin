@@ -1,0 +1,15 @@
+{% if render_mode == "full" or render_mode == "action" %}
+{% if not is_player(actorUUID) %}
+{% set nearby_locks = dq_nearby_locks(actorUUID) %}
+{% if nearby_locks and length(nearby_locks) > 0 %}
+## Запертые двери и контейнеры поблизости
+Замки рядом с {{ decnpc(actorUUID).name }} (ключей от них может не быть в обычном инвентаре — при передаче ключа или отпирании замка выбирай действие `UnlockOrGiveKey` в категории `Items`, а не `GiveItem`):
+{{ nearby_locks }}
+{% endif %}
+{% set active_dqs = dq_active_quests(actorUUID) %}
+{% if active_dqs and length(active_dqs) > 0 %}
+## Активные динамические поручения
+{{ active_dqs }}
+{% endif %}
+{% endif %}
+{% endif %}

@@ -1,0 +1,102 @@
+# SkyLive Simulation Configuration
+# Units: distance in Creation Engine units (~70028 units ≈ 1 km), time in minutes/hours/days.
+
+calendar:
+  tick_minutes: 15
+  ticks_per_hour: 4
+  hours_per_day: 24
+  days_per_month: 30
+  months_per_year: 12
+  start_year: 201
+  start_month: 8
+  start_day: 17
+
+movement:
+  foot_speed_per_tick: 1950.0
+  caravan_speed_per_tick: 1550.0
+  patrol_speed_per_tick: 2150.0
+  carriage_speed_per_tick: 2950.0
+  dragon_speed_per_tick: 5200.0
+  ferry_speed_per_tick: 4200.0
+
+economy:
+  daily_food_per_person: 1
+  daily_food_per_troop: 1
+  inn_heal_cost_gold: 15
+  inn_heal_hp_per_day: 45
+  borrow_threshold_gold: 12
+  loan_amount_gold: 75
+  gear_upgrade_cost_t2: 90
+  gear_upgrade_cost_t3: 240
+  gear_upgrade_cost_t4: 550
+  gear_upgrade_cost_t5: 1100
+  caravan_profit_per_unit: 8
+  caravan_dispatch_interval_hours: 18
+  carriage_base_fare_gold: 24
+  carriage_daily_upkeep_gold: 2
+  carriage_trip_forage_gold: 5
+  carriage_tavern_spend_gold: 8
+  mercenary_daily_upkeep_gold: 3
+  mercenary_carouse_base_gold: 12
+  wealth_tax_threshold_gold: 260
+  wealth_tax_rate: 0.06
+  guard_daily_wage_gold: 2
+  garrison_recruit_cost_gold: 25
+
+combat:
+  max_rounds: 6
+  max_npc_level: 65
+  ranged_opening_multiplier: 0.45
+  fort_defense_bonus: 0.35
+  city_defense_bonus: 0.45
+  village_defense_bonus: 0.20
+  armor_mitigation_per_tier: 0.08
+  base_hit_damage: 9.0
+  damage_per_level: 1.65
+  dragon_aoe_multiplier: 3.20
+  named_lethality_chance: 0.34
+  civilian_shelter_leak_chance: 0.14
+  pursuit_casualty_chance: 0.22
+  base_retreat_hp_ratio: 0.30
+  coward_retreat_hp_ratio: 0.45
+  brave_retreat_hp_ratio: 0.18
+  xp_gain_per_victory: 1
+  xp_per_combat_base: 28
+  xp_per_enemy_level: 5
+  xp_per_contract_difficulty: 40
+
+ecology:
+  raid_check_interval_hours: 12
+  bandit_raid_chance_per_check: 0.14
+  forsworn_raid_chance_per_check: 0.14
+  vampire_raid_chance_per_check: 0.08
+  bandit_level_min: 5
+  bandit_level_max: 15
+  guard_level_min: 15
+  guard_level_max: 30
+  dragon_level: 65
+  dragon_raid_interval_days: 90
+  max_active_raiding_parties: 14
+  lair_respawn_min_days: 28
+  lair_respawn_max_days: 46
+  dragon_roost_respawn_min_days: 75
+  dragon_roost_respawn_max_days: 120
+  hold_garrison_regen_days: 7
+  max_open_tasks: 48
+  task_expiry_days: 21
+  bidding_interval_hours: 4
+
+migration:
+  migrant_pool_size: 300
+  migration_day_of_month: 1
+  min_monthly_inflow: 0
+  max_monthly_inflow: 35
+  initial_migrant_gold_min: 22
+  initial_migrant_gold_max: 68
+  migrant_level_min: 1
+  migrant_level_max: 3
+
+rumors:
+  max_rumors_per_terrain: 14
+  rumor_ttl_days: 45
+  min_importance_for_chronicle: 2

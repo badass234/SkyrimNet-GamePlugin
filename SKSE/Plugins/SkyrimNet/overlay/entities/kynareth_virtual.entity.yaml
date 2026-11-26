@@ -1,0 +1,8 @@
+entityName: Kynareth
+displayName: Кинарет
+voiceId: femalecondescending
+ttsOverride: ""
+language: ""
+conversationMode: private
+muted: false
+enabled: false

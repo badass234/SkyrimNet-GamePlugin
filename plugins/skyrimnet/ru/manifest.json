@@ -1,0 +1,10 @@
+{
+  "id": "skyrimnet.ru",
+  "type": "bundle",
+  "title": "SkyrimNet Russian Language Layer",
+  "tagline": "Russian output rule for SkyrimNet top-level prompts",
+  "description": "Local Russian language layer. Overrides top-level SkyrimNet prompts with a Russian output rule; base bios and submodules remain available. Disable by renaming this folder.",
+  "author": "local",
+  "version": "1.0.0",
+  "min_skyrimnet_version": "0.30.0"
+}

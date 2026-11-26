@@ -1,0 +1,8 @@
+entityName: Talos
+displayName: Талос
+voiceId: femalecondescending
+ttsOverride: ""
+language: ""
+conversationMode: private
+muted: false
+enabled: false

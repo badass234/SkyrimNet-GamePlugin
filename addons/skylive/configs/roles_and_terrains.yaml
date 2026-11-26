@@ -1,0 +1,192 @@
+# SmartTerrain profiles, daily output, garrisons, and role slots
+
+terrains:
+  City:
+    daily_food: 4
+    daily_goods: 8
+    daily_tax_gold: 65
+    garrison_cap: 14
+    garrison_tier: 3
+    defense_bonus: 0.45
+    slots:
+      jarl_ruler: 1
+      steward: 1
+      guard_captain: 1
+      court_mage: 1
+      blacksmith: 1
+      innkeeper: 1
+      merchant: 2
+      priest: 1
+      bard: 1
+      guard: 6
+      mercenary: 4
+      adventurer: 4
+      carriage_driver: 1
+      citizen: 6
+
+  Town:
+    daily_food: 6
+    daily_goods: 5
+    daily_tax_gold: 30
+    garrison_cap: 8
+    garrison_tier: 2
+    defense_bonus: 0.25
+    slots:
+      innkeeper: 1
+      blacksmith: 1
+      merchant: 1
+      guard: 3
+      mercenary: 2
+      adventurer: 2
+      farmer: 2
+      citizen: 4
+
+  Village:
+    daily_food: 8
+    daily_goods: 3
+    daily_tax_gold: 16
+    garrison_cap: 5
+    garrison_tier: 2
+    defense_bonus: 0.20
+    slots:
+      innkeeper: 1
+      merchant: 1
+      guard: 2
+      farmer: 3
+      citizen: 3
+
+  Inn:
+    daily_food: 3
+    daily_goods: 2
+    daily_tax_gold: 12
+    garrison_cap: 2
+    garrison_tier: 2
+    defense_bonus: 0.15
+    slots:
+      innkeeper: 1
+      bard: 1
+      mercenary: 2
+      adventurer: 2
+      guard: 1
+
+  Farm:
+    daily_food: 16
+    daily_goods: 2
+    daily_tax_gold: 10
+    garrison_cap: 2
+    garrison_tier: 1
+    defense_bonus: 0.05
+    slots:
+      farmer: 4
+      citizen: 2
+
+  Mine:
+    daily_food: 1
+    daily_goods: 14
+    daily_tax_gold: 24
+    garrison_cap: 3
+    garrison_tier: 2
+    defense_bonus: 0.10
+    slots:
+      miner: 5
+      blacksmith: 1
+      guard: 2
+
+  Fort:
+    daily_food: 2
+    daily_goods: 2
+    daily_tax_gold: 14
+    garrison_cap: 10
+    garrison_tier: 3
+    defense_bonus: 0.35
+    slots:
+      guard_captain: 1
+      guard: 6
+      mercenary: 2
+
+  BorderPort:
+    daily_food: 4
+    daily_goods: 6
+    daily_tax_gold: 20
+    garrison_cap: 6
+    garrison_tier: 2
+    defense_bonus: 0.25
+    slots:
+      guard_captain: 1
+      merchant: 1
+      guard: 4
+      mercenary: 2
+      adventurer: 1
+      carriage_driver: 1
+
+  BanditCamp:
+    daily_food: 1
+    daily_goods: 3
+    daily_tax_gold: 8
+    garrison_cap: 7
+    garrison_tier: 2
+    defense_bonus: 0.15
+    slots:
+      bandit_chief: 1
+      bandit: 6
+
+  ForswornCamp:
+    daily_food: 2
+    daily_goods: 2
+    daily_tax_gold: 6
+    garrison_cap: 8
+    garrison_tier: 2
+    defense_bonus: 0.20
+    slots:
+      bandit_chief: 1
+      bandit: 6
+
+  NordicRuin:
+    daily_food: 0
+    daily_goods: 3
+    daily_tax_gold: 10
+    garrison_cap: 7
+    garrison_tier: 2
+    defense_bonus: 0.25
+    slots:
+      adventurer: 2
+
+  DwarvenRuin:
+    daily_food: 0
+    daily_goods: 5
+    daily_tax_gold: 14
+    garrison_cap: 8
+    garrison_tier: 3
+    defense_bonus: 0.30
+    slots:
+      adventurer: 2
+
+  VampireLair:
+    daily_food: 0
+    daily_goods: 3
+    daily_tax_gold: 12
+    garrison_cap: 6
+    garrison_tier: 3
+    defense_bonus: 0.20
+    slots:
+      necromancer: 2
+
+  DragonLair:
+    daily_food: 0
+    daily_goods: 4
+    daily_tax_gold: 25
+    garrison_cap: 1
+    garrison_tier: 5
+    defense_bonus: 0.30
+    slots: {}
+
+  Landmark:
+    daily_food: 2
+    daily_goods: 2
+    daily_tax_gold: 8
+    garrison_cap: 3
+    garrison_tier: 2
+    defense_bonus: 0.10
+    slots:
+      guard: 2
+      citizen: 2
