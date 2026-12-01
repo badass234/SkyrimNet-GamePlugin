@@ -1,0 +1,29 @@
+{#- SkyLive LoreObject Owner=npc:skyrim.esm:0x01990F Gen=0 -#}
+
+{% block summary %}{{ render_template("obj\\npc_summary", {"id":"npc:skyrim.esm:0x01990F"}) }} На 17 Последнего зерна, 4Э 211, 08:00 числится погибшей: пала 11 Второго зерна, 4Э 207 (причина: Автоматоны руин: {{ render_template("obj\\ref", {"id":"loc:3dnpc.esp:0x2B266C"}) }}).{% endblock %}
+
+{% block interject_summary %}{{ render_template("obj\\ref", {"id":"npc:skyrim.esm:0x01990F","tense":"past"}) }} охотно вступает в разговор, когда речь заходит о событиях в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A56"}) }}», делах фракции «{{ render_template("obj\\ref", {"id":"fact:skylive:Mercenaries"}) }}», опасностях на дорогах, контрактах и наградах, а также о заметных переменах последних лет в Скайриме.{% endblock %}
+
+{% block background %}За минувшее десятилетие (до 17 Последнего зерна, 4Э 211, 08:00) {{ render_template("obj\\ref", {"id":"npc:skyrim.esm:0x01990F","tense":"past"}) }} прожила неспокойные годы гражданских перемен и нападений чудовищ, закрепившись за локацией «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A56"}) }}» ({{ render_template("obj\\ref", {"id":"fact:skylive:Mercenaries"}) }}). Ключевые вехи биографии по хроникам: [28 Первого зерна, 4Э 207] Выполнил(а) контракт «Торговая доставка: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x019282"}) }} — {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A52"}) }}» и получил(а) 95 зол.; [30 Первого зерна, 4Э 207] Выполнил(а) контракт «Торговая доставка: {{ render_template("obj\\ref", {"id":"loc:dragonborn.esm:0x0143B9"}) }} — {{ render_template("obj\\ref", {"id":"loc:dragonborn.esm:0x0143BA"}) }}» и получил(а) 95 зол.; [11 Руки дождя, 4Э 207] Выполнил(а) контракт «Торговая доставка: {{ render_template("obj\\ref", {"id":"loc:dragonborn.esm:0x0143BC"}) }} — {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A47"}) }}» и получил(а) 95 зол.; [16 Руки дождя, 4Э 207] Выполнил(а) контракт «Торговая доставка: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A5A"}) }} — {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x076F3A"}) }}» и получил(а) 95 зол.; [22 Руки дождя, 4Э 207] Выполнил(а) контракт «Торговая доставка: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A4C"}) }} — {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x076F3A"}) }}» и получил(а) 95 зол.; [30 Руки дождя, 4Э 207] Выполнил(а) контракт «Торговая доставка: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A58"}) }} — {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A5A"}) }}» и получил(а) 95 зол.; [7 Второго зерна, 4Э 207] Выполнил(а) контракт «Торговая доставка: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A57"}) }} — {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A55"}) }}» и получил(а) 95 зол.; [10 Второго зерна, 4Э 207] Выполнил(а) контракт «Зачистка логова: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x0B712C"}) }}» и получил(а) 180 зол.. На счету {{ render_template("obj\\ref", {"id":"npc:skyrim.esm:0x01990F","tense":"past"}) }}: выполненных мировых контрактов — 241, автономных экспедиций — 301, подтверждённых побед в боях — 0. Жизненный путь оборвался 11 Второго зерна, 4Э 207: Автоматоны руин: {{ render_template("obj\\ref", {"id":"loc:3dnpc.esp:0x2B266C"}) }}.{% endblock %}
+
+{% block personality %}Закалённый, решительный и привыкший рассчитывать на сталь и выдержку характер. {{ render_template("obj\\ref", {"id":"npc:skyrim.esm:0x01990F","tense":"past"}) }} уважает тех, кто держит слово в трудный час. Ценит твёрдый расчёт и приберегает заработанное (150 зол. в кошеле). В разговоре опирается на собственный опыт жизни в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A56"}) }}».{% endblock %}
+
+{% block appearance %}{{ render_template("obj\\ref", {"id":"npc:skyrim.esm:0x01990F","tense":"past"}) }} выглядит как типичная бретонка зрелого склада, со следами жизни под северным небом Скайрима; носитель основательной экипировки высокого разбора. Во взгляде читается привычка внимательно оценивать собеседника.{% endblock %}
+
+{% block aspirations %}- Упрочить своё положение в локации «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A56"}) }}» и пережить неспокойные времена в Скайриме
+- Браться за прибыльные контракты владения и исследовать опасные руины без напрасного риска
+- Преумножить уже заработанную славу (текущая известность: 6900){% endblock %}
+
+{% block relationships %}
+{{ render_template("obj\\rel", {"relation":"должник","tense":"past","to":"npc:skyrim.esm:0x0136B6"}) }}
+{{ render_template("obj\\rel", {"relation":"должник","tense":"past","to":"npc:skyrim.esm:0x013661"}) }}
+{{ render_template("obj\\rel", {"relation":"должник","tense":"past","to":"npc:skyrim.esm:0x013627"}) }}
+{% endblock %}
+
+{% block occupation %}{{ render_template("obj\\npc_occupation", {"id":"npc:skyrim.esm:0x01990F"}) }}{% endblock %}
+
+{% block skills %}- Мастерство в деле «авантюрист» (общий уровень подготовки: 42, снаряжение ранга 4)
+- Тактический бой на трактах, владение оружием и оценка угроз в развалинах
+- Осведомлённость о свежих слухах: «{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x0008AB"}) }} завершил(а) контракт «Торговая доставка: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x019282"}) }} — {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A58"}) }}» (награда 95 зол.)»{% endblock %}
+
+{% block speech_style %}Держится уверенно и веско, как человек, видевший немало схваток и дальних дорог. Говорит живо и хвастливо, но за байками прячется трезвый расчёт и память о паре смертельных ошибок. В речи — бретонская осторожность, суеверия и память о магии в крови. В разговоре опирается на дела «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A56"}) }}» и то, что слышал на дорогах. Пример реплики: «Руины? Плата вперёд. И если я не вернусь к закату — считай, что тебе повезло».{% endblock %}

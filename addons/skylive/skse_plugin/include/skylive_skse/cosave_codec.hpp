@@ -36,6 +36,7 @@ struct PatronPersistState {
     double last_whisper_game_days = 0.0;
     uint64_t whispers_delivered = 0;
     uint64_t next_whisper_delay_sec = 0;
+    double whisper_elapsed_sec = 0.0;
 };
 
 class ICosaveWriter {

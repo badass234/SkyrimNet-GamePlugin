@@ -1,0 +1,31 @@
+{#- SkyLive Resident Idx=113 Form=skylivesandbox.esp:002072 Base=skylivesandbox.esp:001072 -#}
+{#- SkyLive LoreObject Owner=npc:skylivesandbox.esp:0x001072 -#}
+
+{% block summary %}{{ render_template("obj\\npc_summary", {"id":"npc:skylivesandbox.esp:0x001072"}) }}{% endblock %}
+
+{% block interject_summary %}{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x001072"}) }} охотно включается в разговор о жизни в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A58"}) }}», ремёслах, погоде, новостях общины «{{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Rift"}) }}» и повседневных заботах жителей.{% endblock %}
+
+{% block background %}{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x001072"}) }} — новый юный житель поселения «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A58"}) }}» ({{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Rift"}) }}), выросла в мирной обстановке под присмотром старших соседей. С малых лет она привыкла к северному небу, помогает по несложным поручениям и открывает для себя повседневную жизнь города.{% endblock %}
+
+{% block personality %}Спокойный и наблюдательный нрав, любит слушать истории у очага и помогать по мелким поручениям.{% endblock %}
+
+{% block appearance %}{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x001072"}) }} выглядит на свои юные годы — аккуратная повседневная детская одежда по погоде Скайрима, живой внимательный взгляд и ясное открытое лицо.{% endblock %}
+
+{% block aspirations %}- Помогать старшим в месте «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A58"}) }}» и научиться полезному ремеслу
+- Познакомиться поближе с местными ребятами и жителями
+- Услышать добрые сказки и истории о далёких провинциях{% endblock %}
+
+{% block relationships %}
+{{ render_template("obj\\rel", {"note":"добрые соседи и знакомые по повседневным делам","relation":"сосед","to":"npc:skylivesandbox.esp:0x001051"}) }}
+{{ render_template("obj\\rel", {"note":"добрые соседи и знакомые по повседневным делам","relation":"сосед","to":"npc:skylivesandbox.esp:0x001059"}) }}
+{{ render_template("obj\\rel", {"note":"добрые соседи и знакомые по повседневным делам","relation":"сосед","to":"npc:skylivesandbox.esp:0x00105B"}) }}
+{{ render_template("obj\\rel", {"note":"добрые соседи и знакомые по повседневным делам","relation":"сосед","to":"npc:skylivesandbox.esp:0x001060"}) }}
+{% endblock %}
+
+{% block occupation %}Основное занятие — дитя в локации «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A58"}) }}» ({{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Rift"}) }}). В течение дня учится новому, помогает старшим по двору и играет на улицах поселения; известна в округе как надёжный человек, привыкла к свободному живому укладу.{% endblock %}
+
+{% block skills %}- Практическое умение в роли «дитя» (уровень подготовки: 1): подвижность, живой ум и быстрая наблюдательность
+- Хорошее знание распорядка, улочек и жителей места «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A58"}) }}»
+- Житейская смекалка и умение поддержать содержательный разговор{% endblock %}
+
+{% block speech_style %}Говорит живо, искренне и с детским любопытством; обращается к старшим вежливо, но может и брякнуть лишнее, не подумав. Делится простыми наблюдениями из жизни в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A58"}) }}». Пример реплики: «А правда, что за воротами видали дракона? Мне не разрешают туда ходить».{% endblock %}

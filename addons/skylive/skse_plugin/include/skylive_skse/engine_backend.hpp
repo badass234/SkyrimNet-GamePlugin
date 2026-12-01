@@ -56,6 +56,7 @@ struct MaterializeNpcCommand {
     double x = 0.0;
     double y = 0.0;
     bool on_solstheim = false;
+    uint32_t retry_count = 0;
 };
 
 struct DematerializeNpcCommand {
@@ -99,6 +100,7 @@ struct PlayerContextSnapshot {
     bool is_female = false;
     uint16_t level = 1;
     std::string cell_edid;
+    std::string worldspace_edid;
     std::string location_edid;
     std::string location_ru;
     bool in_interior = false;
@@ -106,6 +108,7 @@ struct PlayerContextSnapshot {
     bool in_lal_prison = false;
     bool in_combat = false;
     bool blocking_menu_open = false;
+    bool dialogue_menu_open = false;
     bool race_menu_open = false;
     bool message_box_open = false;
     uint32_t nearby_npcs_solitude = 0;
@@ -198,6 +201,16 @@ public:
         (void)active_swaps;
         return 0;
     }
+    virtual uint32_t sanitize_world_and_holding_actors(
+        const std::vector<ResidentSwapCommand>& active_swaps,
+        const std::vector<EngineFormKey>& active_migrant_refs,
+        bool force_full_sweep
+    ) {
+        (void)active_swaps;
+        (void)active_migrant_refs;
+        (void)force_full_sweep;
+        return 0;
+    }
     virtual void configure_patron_radii(double solitude_radius, double interrupt_radius) {
         (void)solitude_radius;
         (void)interrupt_radius;
@@ -224,6 +237,16 @@ public:
         (void)voice_effect_id;
         (void)cue_ru;
         return false;
+    }
+    virtual bool rescue_player_from_holding_cell() {
+        return false;
+    }
+    virtual bool clear_virtual_npc_voice_effect(const std::string& entity_name) {
+        (void)entity_name;
+        return false;
+    }
+    virtual uint32_t process_deferred_pre_deceased() {
+        return 0;
     }
 };
 

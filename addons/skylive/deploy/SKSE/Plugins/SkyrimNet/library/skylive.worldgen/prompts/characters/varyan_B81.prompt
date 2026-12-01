@@ -1,0 +1,29 @@
+{#- SkyLive LoreObject Owner=npc:3dnpc.esp:0x1D8B81 Gen=0 -#}
+
+{% block summary %}{{ render_template("obj\\npc_summary", {"id":"npc:3dnpc.esp:0x1D8B81"}) }} На 17 Последнего зерна, 4Э 211, 08:00 числится погибшим: пал 21 Огня очага, 4Э 201 (причина: Ковен: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x019290"}) }}).{% endblock %}
+
+{% block interject_summary %}{{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x1D8B81","tense":"past"}) }} охотно вступает в разговор, когда речь заходит о событиях в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A56"}) }}», делах фракции «{{ render_template("obj\\ref", {"id":"fact:skylive:Mercenaries"}) }}», опасностях на дорогах, контрактах и наградах, а также о заметных переменах последних лет в Скайриме.{% endblock %}
+
+{% block background %}За минувшее десятилетие (до 17 Последнего зерна, 4Э 211, 08:00) {{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x1D8B81","tense":"past"}) }} прожил неспокойные годы гражданских перемен и нападений чудовищ, закрепившись за локацией «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A56"}) }}» ({{ render_template("obj\\ref", {"id":"fact:skylive:Mercenaries"}) }}). Ключевые вехи биографии по хроникам: [3 Огня очага, 4Э 201] Продал(а) трофеи из экспедиции в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A56"}) }}» на 33 зол.; [5 Огня очага, 4Э 201] Исследовал(а) урочище «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x0E66A0"}) }}» и собрал(а) находки; [5 Огня очага, 4Э 201] Продал(а) трофеи из экспедиции в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A56"}) }}» на 27 зол.; [7 Огня очага, 4Э 201] Исследовал(а) «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018EEE"}) }}» и добыл(а) древние трофеи; [7 Огня очага, 4Э 201] Продал(а) трофеи из экспедиции в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A56"}) }}» на 33 зол.; [10 Огня очага, 4Э 201] Выполнил(а) контракт «Зачистка логова: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x01929B"}) }}» и получил(а) 60 зол.; [12 Огня очага, 4Э 201] Едва выжил(а) в бою против «Шайка: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x019286"}) }}»; [19 Огня очага, 4Э 201] Занял(а) 90 зол. у {{ render_template("obj\\ref", {"id":"npc:skyrim.esm:0x0136B6","tense":"past"}) }}. На счету {{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x1D8B81","tense":"past"}) }}: выполненных мировых контрактов — 1, автономных экспедиций — 7, подтверждённых побед в боях — 0. Жизненный путь оборвался 21 Огня очага, 4Э 201: Ковен: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x019290"}) }}.{% endblock %}
+
+{% block personality %}Закалённый, решительный и привыкший рассчитывать на сталь и выдержку характер. {{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x1D8B81","tense":"past"}) }} уважает тех, кто держит слово в трудный час. Испытывает тревогу из-за долга (90 зол. перед {{ render_template("obj\\ref", {"id":"npc:skyrim.esm:0x0136B6","tense":"past"}) }}) и ищет способ расплатиться. В разговоре опирается на собственный опыт жизни в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A56"}) }}».{% endblock %}
+
+{% block appearance %}{{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x1D8B81","tense":"past"}) }} выглядит как типичный данмер зрелого склада, со следами жизни под северным небом Скайрима; одет в добротное укреплённое снаряжение, удобное для дальних переходов. Во взгляде читается привычка внимательно оценивать собеседника.{% endblock %}
+
+{% block aspirations %}- Упрочить своё положение в локации «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A56"}) }}» и пережить неспокойные времена в Скайриме
+- Закрыть долг в 90 зол. перед {{ render_template("obj\\ref", {"id":"npc:skyrim.esm:0x0136B6","tense":"past"}) }}
+- Браться за прибыльные контракты владения и исследовать опасные руины без напрасного риска
+- Заслужить доброе имя среди горожан и путников{% endblock %}
+
+{% block relationships %}
+{{ render_template("obj\\rel", {"relation":"должник","tense":"past","to":"npc:skyrim.esm:0x0136B6"}) }}
+{{ render_template("obj\\rel", {"relation":"связь","tense":"past","to":"npc:skyrim.esm:0x0136B6"}) }} — кредитор, которому {{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x1D8B81","tense":"past"}) }} должен 90 зол.
+{% endblock %}
+
+{% block occupation %}{{ render_template("obj\\npc_occupation", {"id":"npc:3dnpc.esp:0x1D8B81"}) }}{% endblock %}
+
+{% block skills %}- Мастерство в деле «авантюрист» (общий уровень подготовки: 4, снаряжение ранга 2)
+- Тактический бой на трактах, владение оружием и оценка угроз в развалинах
+- Осведомлённость о свежих слухах: «{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x0008AB"}) }} завершил(а) контракт «Торговая доставка: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x019282"}) }} — {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A58"}) }}» (награда 95 зол.)»{% endblock %}
+
+{% block speech_style %}Говорит живо и хвастливо, но за байками прячется трезвый расчёт и память о паре смертельных ошибок. В речи — данмерская гордость и горечь, сдержанная надменность и память о Морровинде. В разговоре опирается на дела «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A56"}) }}» и то, что слышал на дорогах. Пример реплики: «Руины? Плата вперёд. И если я не вернусь к закату — считай, что тебе повезло».{% endblock %}

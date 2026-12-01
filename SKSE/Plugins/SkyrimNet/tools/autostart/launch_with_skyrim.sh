@@ -45,15 +45,45 @@ _wait_health() {
 
 STARTED_PIDS=()
 
+_pid_matches() {
+  local pid="$1"
+  local pat="$2"
+  [[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null && tr '\0' ' ' < "/proc/${pid}/cmdline" 2>/dev/null | grep -q "$pat"
+}
+
+_stop_stale_foreground_services() {
+  local pat
+  for pat in \
+    "$TOOLS_DIR/cloud-stt-proxy/" \
+    "$TOOLS_DIR/entity-guardrail-proxy/proxy.py" \
+    "skylive_skyrimnet_bridge.py"
+  do
+    pkill -TERM -f "$pat" 2>/dev/null || true
+  done
+  sleep 0.4
+  for pat in \
+    "$TOOLS_DIR/cloud-stt-proxy/" \
+    "$TOOLS_DIR/entity-guardrail-proxy/proxy.py" \
+    "skylive_skyrimnet_bridge.py"
+  do
+    pkill -KILL -f "$pat" 2>/dev/null || true
+  done
+}
+
 _start_proxies() {
+  local force_fresh="${1:-0}"
   local stt_script="$TOOLS_DIR/cloud-stt-proxy/run_stt_proxy.sh"
   local guard_script="$TOOLS_DIR/entity-guardrail-proxy/run_guardrail_proxy.sh"
   local bridge_script="$TOOLS_DIR/skylive-bridge/run_skylive_bridge.sh"
   local bridge_pid_file="$LOG_DIR/skylive-bridge.pid"
 
+  if [[ "$force_fresh" -eq 1 ]]; then
+    _stop_stale_foreground_services
+  fi
+
   if [[ -x "$stt_script" ]]; then
-    if ! _port_healthy "$STT_PORT"; then
-      nohup bash "$stt_script" > "$LOG_DIR/cloud-stt-proxy.log" 2>&1 &
+    if [[ "$force_fresh" -eq 1 ]] || ! _port_healthy "$STT_PORT"; then
+      bash "$stt_script" > "$LOG_DIR/cloud-stt-proxy.log" 2>&1 &
       STARTED_PIDS+=($!)
       _wait_health "cloud-stt-proxy" "$STT_PORT" || true
     fi
@@ -62,8 +92,8 @@ _start_proxies() {
   fi
 
   if [[ -x "$guard_script" ]]; then
-    if ! _port_healthy "$GUARD_PORT"; then
-      nohup bash "$guard_script" > "$LOG_DIR/entity-guardrail-proxy.log" 2>&1 &
+    if [[ "$force_fresh" -eq 1 ]] || ! _port_healthy "$GUARD_PORT"; then
+      bash "$guard_script" > "$LOG_DIR/entity-guardrail-proxy.log" 2>&1 &
       STARTED_PIDS+=($!)
       _wait_health "entity-guardrail-proxy" "$GUARD_PORT" || true
     fi
@@ -73,15 +103,15 @@ _start_proxies() {
 
   if [[ -x "$bridge_script" ]]; then
     local bridge_running=0
-    if [[ -f "$bridge_pid_file" ]]; then
+    if [[ "$force_fresh" -eq 0 && -f "$bridge_pid_file" ]]; then
       local existing_pid
       existing_pid="$(cat "$bridge_pid_file" 2>/dev/null || true)"
-      if [[ -n "$existing_pid" ]] && kill -0 "$existing_pid" 2>/dev/null; then
+      if _pid_matches "$existing_pid" "skylive_skyrimnet_bridge.py"; then
         bridge_running=1
       fi
     fi
     if [[ "$bridge_running" -eq 0 ]]; then
-      nohup bash "$bridge_script" > "$LOG_DIR/skylive-bridge.log" 2>&1 &
+      bash "$bridge_script" > "$LOG_DIR/skylive-bridge.log" 2>&1 &
       local bpid=$!
       echo "$bpid" > "$bridge_pid_file"
       STARTED_PIDS+=("$bpid")
@@ -96,12 +126,13 @@ if [[ "${1:-}" == "--foreground" ]]; then
     for pid in "${STARTED_PIDS[@]}"; do
       kill "$pid" 2>/dev/null || true
     done
+    rm -f "$LOG_DIR/skylive-bridge.pid"
   }
   trap _cleanup EXIT INT TERM
-  _start_proxies
+  _start_proxies 1
   if [[ ${#STARTED_PIDS[@]} -eq 0 ]]; then
-    echo "[skyrimnet-autostart] Proxies already running externally; nothing to supervise." >&2
-    exit 0
+    echo "[skyrimnet-autostart] ERROR: no proxy/bridge scripts could be started." >&2
+    exit 1
   fi
   rc=0
   wait -n "${STARTED_PIDS[@]}" || rc=$?

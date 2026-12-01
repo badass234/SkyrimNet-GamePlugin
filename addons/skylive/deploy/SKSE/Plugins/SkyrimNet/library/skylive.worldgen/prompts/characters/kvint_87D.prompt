@@ -1,0 +1,28 @@
+{#- SkyLive Migrant Slot=124 Gen=6 Form=skylive_sandbox.esp:00087d -#}
+{#- SkyLive LoreObject Owner=npc:skylivesandbox.esp:0x00087D Gen=6 -#}
+
+{% block summary %}{{ render_template("obj\\npc_summary", {"id":"npc:skylivesandbox.esp:0x00087D"}) }} Переселенец из региона «Брума, Сиродил» (искатель заработка и наёмничьих контрактов), прибыл в Скайрим и обосновался в локации «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A56"}) }}».{% endblock %}
+
+{% block interject_summary %}{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x00087D"}) }} охотно вступает в разговор, когда речь заходит о событиях в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A56"}) }}», делах фракции «{{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Whiterun"}) }}», опасностях на дорогах, контрактах и наградах, а также о заметных переменах последних лет в Скайриме.{% endblock %}
+
+{% block background %}За минувшее десятилетие (до 17 Последнего зерна, 4Э 211, 08:00) {{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x00087D"}) }} прожил неспокойные годы гражданских перемен и нападений чудовищ, закрепившись за локацией «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A56"}) }}» ({{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Whiterun"}) }}). Родом не из Скайрима: путь привёл его из региона «Брума, Сиродил» (искатель заработка и наёмничьих контрактов; слот мигранта #124, поколение 6). Ключевые вехи биографии по хроникам: [5 Последнего зерна, 4Э 211] Продал(а) трофеи из экспедиции в «{{ render_template("obj\\ref", {"id":"loc:hearthfires.esm:0x00308A"}) }}» на 54 зол.; [7 Последнего зерна, 4Э 211] Исследовал(а) урочище «{{ render_template("obj\\ref", {"id":"loc:hearthfires.esm:0x005209"}) }}» и собрал(а) находки; [7 Последнего зерна, 4Э 211] Продал(а) трофеи из экспедиции в «{{ render_template("obj\\ref", {"id":"loc:hearthfires.esm:0x00308A"}) }}» на 45 зол.; [8 Последнего зерна, 4Э 211] Исследовал(а) урочище «{{ render_template("obj\\ref", {"id":"loc:hearthfires.esm:0x00520A"}) }}» и собрал(а) находки; [11 Последнего зерна, 4Э 211] Исследовал(а) урочище «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x0E9DA7"}) }}» и собрал(а) находки; [12 Последнего зерна, 4Э 211] Продал(а) трофеи из экспедиции в «{{ render_template("obj\\ref", {"id":"loc:hearthfires.esm:0x00308A"}) }}» на 81 зол.; [15 Последнего зерна, 4Э 211] Исследовал(а) урочище «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x0192BB"}) }}» и собрал(а) находки; [17 Последнего зерна, 4Э 211] Продал(а) трофеи из экспедиции в «{{ render_template("obj\\ref", {"id":"loc:hearthfires.esm:0x00308A"}) }}» на 63 зол.. На счету {{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x00087D"}) }}: выполненных мировых контрактов — 0, автономных экспедиций — 171, подтверждённых побед в боях — 0.{% endblock %}
+
+{% block personality %}Закалённый, решительный и привыкший рассчитывать на сталь и выдержку характер. {{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x00087D"}) }} уважает тех, кто держит слово в трудный час. Ценит твёрдый расчёт и приберегает заработанное (565 зол. в кошеле). В разговоре опирается на собственный опыт жизни в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A56"}) }}».{% endblock %}
+
+{% block appearance %}{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x00087D"}) }} выглядит как типичный имперец зрелого склада, со следами жизни под северным небом Скайрима; носитель основательной экипировки высокого разбора. Во взгляде читается привычка внимательно оценивать собеседника.{% endblock %}
+
+{% block aspirations %}- Упрочить своё положение в локации «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A56"}) }}» и пережить неспокойные времена в Скайриме
+- Браться за прибыльные контракты владения и исследовать опасные руины без напрасного риска
+- Преумножить уже заработанную славу (текущая известность: 1026){% endblock %}
+
+{% block relationships %}
+- Жители «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A56"}) }}» и община «{{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Whiterun"}) }}»: деловые и соседские связи
+{% endblock %}
+
+{% block occupation %}{{ render_template("obj\\npc_occupation", {"id":"npc:skylivesandbox.esp:0x00087D"}) }}{% endblock %}
+
+{% block skills %}- Мастерство в деле «авантюрист» (общий уровень подготовки: 16, снаряжение ранга 4)
+- Тактический бой на трактах, владение оружием и оценка угроз в развалинах
+- Осведомлённость о свежих слухах: «{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x0008AB"}) }} завершил(а) контракт «Торговая доставка: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x019282"}) }} — {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A58"}) }}» (награда 95 зол.)»{% endblock %}
+
+{% block speech_style %}Говорит живо и хвастливо, но за байками прячется трезвый расчёт и память о паре смертельных ошибок. В речи — имперская расчётливость: закон, деньги и умение говорить с кем угодно. В разговоре опирается на дела «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A56"}) }}» и то, что слышал на дорогах. Пример реплики: «Руины? Плата вперёд. И если я не вернусь к закату — считай, что тебе повезло».{% endblock %}

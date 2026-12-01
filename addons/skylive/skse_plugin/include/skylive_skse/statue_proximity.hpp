@@ -149,6 +149,7 @@ private:
     std::unordered_set<std::string> pending_disable_keys_;
     std::unordered_set<std::string> pending_enable_keys_;
     std::unordered_set<std::string> enable_exhausted_keys_;
+    std::unordered_map<std::string, uint32_t> disable_backoff_pumps_;
     std::unordered_map<std::string, InFlightToggle> in_flight_;
     std::unordered_map<std::string, uint32_t> retry_counts_;
 };

@@ -1,0 +1,27 @@
+{#- SkyLive LoreObject Owner=npc:skyrim.esm:0x020040 Gen=0 -#}
+
+{% block summary %}{{ render_template("obj\\npc_summary", {"id":"npc:skyrim.esm:0x020040"}) }} На 17 Последнего зерна, 4Э 211, 08:00 числится погибшим: пал 18 Последнего зерна, 4Э 204 (причина: Дракон с вершины «{{ render_template("obj\\ref", {"id":"loc:dragonborn.esm:0x019D2B"}) }}»).{% endblock %}
+
+{% block interject_summary %}{{ render_template("obj\\ref", {"id":"npc:skyrim.esm:0x020040","tense":"past"}) }} охотно вступает в разговор, когда речь заходит о событиях в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x0192A1"}) }}», делах фракции «{{ render_template("obj\\ref", {"id":"fact:skylive:Mercenaries"}) }}», опасностях на дорогах, контрактах и наградах, а также о заметных переменах последних лет в Скайриме.{% endblock %}
+
+{% block background %}За минувшее десятилетие (до 17 Последнего зерна, 4Э 211, 08:00) {{ render_template("obj\\ref", {"id":"npc:skyrim.esm:0x020040","tense":"past"}) }} прожил неспокойные годы гражданских перемен и нападений чудовищ, закрепившись за локацией «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x0192A1"}) }}» ({{ render_template("obj\\ref", {"id":"fact:skylive:Mercenaries"}) }}). Ключевые вехи биографии по хроникам: [21 Высокого солнца, 4Э 204] Выполнил(а) контракт «Патрулирование дорог: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A56"}) }} — {{ render_template("obj\\ref", {"id":"loc:dragonborn.esm:0x0143BB"}) }}» и получил(а) 47 зол.; [26 Высокого солнца, 4Э 204] Выполнил(а) контракт «Торговая доставка: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x076F3A"}) }} — {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A59"}) }}» и получил(а) 47 зол.; [1 Последнего зерна, 4Э 204] Выполнил(а) контракт «Патрулирование дорог: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A51"}) }} — {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x019429"}) }}» и получил(а) 47 зол.; [5 Последнего зерна, 4Э 204] Выполнил(а) контракт «Патрулирование дорог: {{ render_template("obj\\ref", {"id":"loc:hearthfires.esm:0x00308A"}) }} — {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A58"}) }}» и получил(а) 47 зол.; [7 Последнего зерна, 4Э 204] Добыл(а) трофейное снаряжение 4-го ранга; [8 Последнего зерна, 4Э 204] Выполнил(а) контракт «Зачистка логова: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x047825"}) }}» и получил(а) 90 зол.; [9 Последнего зерна, 4Э 204] Едва выжил(а) в бою против «Драугры руин: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x0192AA"}) }}»; [13 Последнего зерна, 4Э 204] Выполнил(а) контракт «Торговая доставка: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A4D"}) }} — {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A49"}) }}» и получил(а) 95 зол.. На счету {{ render_template("obj\\ref", {"id":"npc:skyrim.esm:0x020040","tense":"past"}) }}: выполненных мировых контрактов — 26, автономных экспедиций — 0, подтверждённых побед в боях — 0. Жизненный путь оборвался 18 Последнего зерна, 4Э 204: Дракон с вершины «{{ render_template("obj\\ref", {"id":"loc:dragonborn.esm:0x019D2B"}) }}».{% endblock %}
+
+{% block personality %}Закалённый, решительный и привыкший рассчитывать на сталь и выдержку характер. {{ render_template("obj\\ref", {"id":"npc:skyrim.esm:0x020040","tense":"past"}) }} уважает тех, кто держит слово в трудный час. Ценит твёрдый расчёт и приберегает заработанное (134 зол. в кошеле). В разговоре опирается на собственный опыт жизни в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x0192A1"}) }}».{% endblock %}
+
+{% block appearance %}{{ render_template("obj\\ref", {"id":"npc:skyrim.esm:0x020040","tense":"past"}) }} выглядит как типичный аргонианин зрелого склада, со следами жизни под северным небом Скайрима; носитель основательной экипировки высокого разбора. Во взгляде читается привычка внимательно оценивать собеседника.{% endblock %}
+
+{% block aspirations %}- Упрочить своё положение в локации «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x0192A1"}) }}» и пережить неспокойные времена в Скайриме
+- Браться за прибыльные контракты владения и исследовать опасные руины без напрасного риска
+- Преумножить уже заработанную славу (текущая известность: 474){% endblock %}
+
+{% block relationships %}
+{{ render_template("obj\\rel", {"relation":"должник","tense":"past","to":"npc:skyrim.esm:0x013B76"}) }}
+{% endblock %}
+
+{% block occupation %}{{ render_template("obj\\npc_occupation", {"id":"npc:skyrim.esm:0x020040"}) }}{% endblock %}
+
+{% block skills %}- Мастерство в деле «наёмник» (общий уровень подготовки: 7, снаряжение ранга 4)
+- Тактический бой на трактах, владение оружием и оценка угроз в развалинах
+- Осведомлённость о свежих слухах: «{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x000873"}) }} завершил(а) контракт «Торговая доставка: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A4C"}) }} — {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x076F3A"}) }}» (награда 95 зол.)»{% endblock %}
+
+{% block speech_style %}Держится уверенно и веско, как человек, видевший немало схваток и дальних дорог. Говорит о плате, ранах и дележе добычи; романтики не признаёт, но и в грязь лицом не падает. В речи — аргонианская ровность: ирония, привычка к чужой холодности и тяжёлому труду. В разговоре опирается на дела «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x0192A1"}) }}» и то, что слышал на дорогах. Пример реплики: «Сначала задаток. Потом я рискну шеей — и то, если цена будет честной».{% endblock %}

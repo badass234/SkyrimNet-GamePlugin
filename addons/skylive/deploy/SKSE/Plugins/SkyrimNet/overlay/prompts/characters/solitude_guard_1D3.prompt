@@ -1,0 +1,32 @@
+{#- SkyLive LoreObject Owner=npc:3dnpc.esp:0x1E8C58 -#}
+
+{% block summary %}Стражник {{ render_template("obj\\ref", {"case":"gen","id":"loc:skyrim.esm:0x018A5A"}) }} is a [DESCRIPTION]. [Add personality and role summary here].{% endblock %}
+
+{% block interject_summary %}Стражник {{ render_template("obj\\ref", {"case":"gen","id":"loc:skyrim.esm:0x018A5A"}) }} interjects when: [list conversation triggers and topics they care about].{% endblock %}
+
+{% block background %}[Provide the character's backstory, history, and background information here.]{% endblock %}
+
+{% block personality %}[Describe the character's personality traits, motivations, quirks, and behavioral patterns.]{% endblock %}
+
+{% block appearance %}[Describe the character's physical appearance, clothing, and distinguishing features.]{% endblock %}
+
+{% block aspirations %}
+- [Goal 1]
+- [Goal 2]
+- [Goal 3]
+{% endblock %}
+
+{% block relationships %}
+- [Relationship 1]: [Description]
+- [Relationship 2]: [Description]
+{% endblock %}
+
+{% block occupation %}[Describe what the character does for work or their role in society.]{% endblock %}
+
+{% block skills %}
+- [Skill 1]
+- [Skill 2] 
+- [Skill 3]
+{% endblock %}
+
+{% block speech_style %}[Describe how this character speaks, their accent, vocabulary, tone, and typical expressions.]{% endblock %}

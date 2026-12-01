@@ -1,0 +1,29 @@
+{#- SkyLive LoreObject Owner=npc:3dnpc.esp:0x0EF4A6 Gen=0 -#}
+
+{% block summary %}{{ render_template("obj\\npc_summary", {"id":"npc:3dnpc.esp:0x0EF4A6"}) }} На 17 Последнего зерна, 4Э 211, 08:00 числится погибшей: пала 7 Начала морозов, 4Э 201 (причина: Набег изгоев из «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x019190"}) }}»).{% endblock %}
+
+{% block interject_summary %}{{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x0EF4A6","tense":"past"}) }} охотно вступает в разговор, когда речь заходит о событиях в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x019197"}) }}», делах фракции «Вольные жители Скайрима», опасностях на дорогах, контрактах и наградах, а также о заметных переменах последних лет в Скайриме.{% endblock %}
+
+{% block background %}За минувшее десятилетие (до 17 Последнего зерна, 4Э 211, 08:00) {{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x0EF4A6","tense":"past"}) }} прожила неспокойные годы гражданских перемен и нападений чудовищ, закрепившись за локацией «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x019197"}) }}» (Вольные жители Скайрима). Ключевые вехи биографии по хроникам: [24 Огня очага, 4Э 201] Исследовал(а) урочище «{{ render_template("obj\\ref", {"id":"loc:hearthfires.esm:0x005209"}) }}» и собрал(а) находки; [25 Огня очага, 4Э 201] Продал(а) трофеи из экспедиции в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018C8C"}) }}» на 62 зол.; [27 Огня очага, 4Э 201] Исследовал(а) урочище «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x0F5BA2"}) }}» и собрал(а) находки; [27 Огня очага, 4Э 201] Продал(а) трофеи из экспедиции в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018C8C"}) }}» на 45 зол.; [30 Огня очага, 4Э 201] Исследовал(а) урочище «{{ render_template("obj\\ref", {"id":"loc:hearthfires.esm:0x00520A"}) }}» и собрал(а) находки; [1 Начала морозов, 4Э 201] Продал(а) трофеи из экспедиции в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018C8C"}) }}» на 81 зол.; [2 Начала морозов, 4Э 201] Исследовал(а) урочище «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x0D5676"}) }}» и собрал(а) находки; [5 Начала морозов, 4Э 201] Исследовал(а) урочище «{{ render_template("obj\\ref", {"id":"loc:hearthfires.esm:0x005209"}) }}» и собрал(а) находки. На счету {{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x0EF4A6","tense":"past"}) }}: выполненных мировых контрактов — 0, автономных экспедиций — 19, подтверждённых побед в боях — 0. Жизненный путь оборвался 7 Начала морозов, 4Э 201: Набег изгоев из «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x019190"}) }}».{% endblock %}
+
+{% block personality %}Закалённый, решительный и привыкший рассчитывать на сталь и выдержку характер. {{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x0EF4A6","tense":"past"}) }} уважает тех, кто держит слово в трудный час. К золоту относится бережливо, помня о ценах на еду и кров. В разговоре опирается на собственный опыт жизни в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x019197"}) }}».{% endblock %}
+
+{% block appearance %}{{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x0EF4A6","tense":"past"}) }} выглядит как типичная бретонка зрелого склада, со следами жизни под северным небом Скайрима; одета в добротное укреплённое снаряжение, удобное для дальних переходов. Во взгляде читается привычка внимательно оценивать собеседника.{% endblock %}
+
+{% block aspirations %}- Упрочить своё положение в локации «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x019197"}) }}» и пережить неспокойные времена в Скайриме
+- Браться за прибыльные контракты владения и исследовать опасные руины без напрасного риска
+- Заслужить доброе имя среди горожан и путников{% endblock %}
+
+{% block relationships %}
+{{ render_template("obj\\rel", {"relation":"близкий друг","to":"npc:3dnpc.esp:0x052FE7"}) }}
+{{ render_template("obj\\rel", {"relation":"близкий друг","tense":"past","to":"npc:skyrim.esm:0x01347F"}) }}
+{{ render_template("obj\\rel", {"relation":"близкий друг","tense":"past","to":"npc:skyrim.esm:0x01347B"}) }}
+{% endblock %}
+
+{% block occupation %}{{ render_template("obj\\npc_occupation", {"id":"npc:3dnpc.esp:0x0EF4A6"}) }}{% endblock %}
+
+{% block skills %}- Мастерство в деле «авантюрист» (общий уровень подготовки: 13, снаряжение ранга 2)
+- Тактический бой на трактах, владение оружием и оценка угроз в развалинах
+- Осведомлённость о свежих слухах: «{{ render_template("obj\\ref", {"case":"pre","id":"npc:skylivesandbox.esp:0x000890"}) }} завершил(а) контракт «Зачистка логова: {{ render_template("obj\\ref", {"id":"loc:dragonborn.esm:0x0142C2"}) }}» (награда 180 зол.)»{% endblock %}
+
+{% block speech_style %}Говорит живо и хвастливо, но за байками прячется трезвый расчёт и память о паре смертельных ошибок. В речи — бретонская осторожность, суеверия и память о магии в крови. В разговоре опирается на дела «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x019197"}) }}» и то, что слышал на дорогах. Пример реплики: «Руины? Плата вперёд. И если я не вернусь к закату — считай, что тебе повезло».{% endblock %}

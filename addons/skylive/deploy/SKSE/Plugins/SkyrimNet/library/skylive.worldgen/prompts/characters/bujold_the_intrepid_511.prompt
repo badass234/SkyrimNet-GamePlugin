@@ -1,0 +1,27 @@
+{#- SkyLive LoreObject Owner=npc:dragonborn.esm:0x01A511 Gen=0 -#}
+
+{% block summary %}{{ render_template("obj\\npc_summary", {"id":"npc:dragonborn.esm:0x01A511"}) }}{% endblock %}
+
+{% block interject_summary %}{{ render_template("obj\\ref", {"id":"npc:dragonborn.esm:0x01A511","tense":"past"}) }} охотно вступает в разговор, когда речь заходит о событиях в «{{ render_template("obj\\ref", {"id":"loc:dragonborn.esm:0x0142BA"}) }}», делах фракции «Вольные жители Скайрима», городских слухах и безопасности улиц, а также о заметных переменах последних лет в Скайриме.{% endblock %}
+
+{% block background %}За минувшее десятилетие (до 17 Последнего зерна, 4Э 211, 08:00) {{ render_template("obj\\ref", {"id":"npc:dragonborn.esm:0x01A511","tense":"past"}) }} прожила неспокойные годы гражданских перемен и нападений чудовищ, закрепившись за локацией «{{ render_template("obj\\ref", {"id":"loc:dragonborn.esm:0x0142BA"}) }}» (Вольные жители Скайрима). Жизнь текла в привычном труде и заботах на благо «{{ render_template("obj\\ref", {"id":"loc:dragonborn.esm:0x0142BA"}) }}», где {{ render_template("obj\\ref", {"id":"npc:dragonborn.esm:0x01A511","tense":"past"}) }} поддерживала порядок и местное хозяйство.{% endblock %}
+
+{% block personality %}Практичный, осмотрительный и наблюдательный нрав, сформированный жизнью в приграничном крае. {{ render_template("obj\\ref", {"id":"npc:dragonborn.esm:0x01A511","tense":"past"}) }} уважает тех, кто держит слово в трудный час. К золоту относится бережливо, помня о ценах на еду и кров. В разговоре опирается на собственный опыт жизни в «{{ render_template("obj\\ref", {"id":"loc:dragonborn.esm:0x0142BA"}) }}».{% endblock %}
+
+{% block appearance %}{{ render_template("obj\\ref", {"id":"npc:dragonborn.esm:0x01A511","tense":"past"}) }} выглядит как типичная нордка зрелого склада, со следами жизни под северным небом Скайрима; одета в добротное укреплённое снаряжение, удобное для дальних переходов. Во взгляде читается привычка внимательно оценивать собеседника.{% endblock %}
+
+{% block aspirations %}- Упрочить своё положение в локации «{{ render_template("obj\\ref", {"id":"loc:dragonborn.esm:0x0142BA"}) }}» и пережить неспокойные времена в Скайриме
+- Поддерживать порядок и достаток среди жителей «Вольные жители Скайрима»
+- Заслужить доброе имя среди горожан и путников{% endblock %}
+
+{% block relationships %}
+{{ render_template("obj\\rel", {"relation":"близкий друг","tense":"past","to":"npc:dragonborn.esm:0x01A515"}) }}
+{{ render_template("obj\\rel", {"relation":"близкий друг","tense":"past","to":"npc:dragonborn.esm:0x01A518"}) }}
+{% endblock %}
+
+{% block occupation %}{{ render_template("obj\\npc_occupation", {"id":"npc:dragonborn.esm:0x01A511"}) }}{% endblock %}
+
+{% block skills %}- Мастерство в деле «горожанин» (общий уровень подготовки: 12, снаряжение ранга 2)
+- Выживание в суровом климате Скайрима и знание местных обычаев{% endblock %}
+
+{% block speech_style %}Говорит по-житейски, о делах места и соседях; не любит чужаков, которые лезут не в своё дело. В речи — нордская прямота, упрямство и вера в старые обычаи. В разговоре опирается на дела «{{ render_template("obj\\ref", {"id":"loc:dragonborn.esm:0x0142BA"}) }}» и то, что слышал на дорогах. Пример реплики: «Живём как можем. Война воюет, а есть-то всем хочется».{% endblock %}

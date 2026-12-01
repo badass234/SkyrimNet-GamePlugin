@@ -1,0 +1,27 @@
+{#- SkyLive LoreObject Owner=npc:skyrim.esm:0x0B9980 Gen=0 -#}
+
+{% block summary %}{{ render_template("obj\\npc_summary", {"id":"npc:skyrim.esm:0x0B9980"}) }} На 17 Последнего зерна, 4Э 211, 08:00 числится погибшим: пал 21 Огня очага, 4Э 201 (причина: Отряд изгоев: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x0192C4"}) }}).{% endblock %}
+
+{% block interject_summary %}{{ render_template("obj\\ref", {"id":"npc:skyrim.esm:0x0B9980","tense":"past"}) }} охотно вступает в разговор, когда речь заходит о событиях в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A58"}) }}», делах фракции «{{ render_template("obj\\ref", {"id":"fact:skylive:Mercenaries"}) }}», опасностях на дорогах, контрактах и наградах, а также о заметных переменах последних лет в Скайриме.{% endblock %}
+
+{% block background %}За минувшее десятилетие (до 17 Последнего зерна, 4Э 211, 08:00) {{ render_template("obj\\ref", {"id":"npc:skyrim.esm:0x0B9980","tense":"past"}) }} прожил неспокойные годы гражданских перемен и нападений чудовищ, закрепившись за локацией «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A58"}) }}» ({{ render_template("obj\\ref", {"id":"fact:skylive:Mercenaries"}) }}). Ключевые вехи биографии по хроникам: [20 Последнего зерна, 4Э 201] Едва выжил(а) в бою против «Драугры руин: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x0EF54C"}) }}»; [28 Последнего зерна, 4Э 201] Выполнил(а) контракт «Зачистка логова: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x01928A"}) }}» и получил(а) 90 зол.; [3 Огня очага, 4Э 201] Выполнил(а) контракт «{{ render_template("obj\\ref", {"id":"dyn:quest:wt_22359"}) }}» и получил(а) 90 зол.; [8 Огня очага, 4Э 201] Едва выжил(а) в бою против «Драугры руин: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x019192"}) }}»; [12 Огня очага, 4Э 201] Едва выжил(а) в бою против «Шайка: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x047825"}) }}». На счету {{ render_template("obj\\ref", {"id":"npc:skyrim.esm:0x0B9980","tense":"past"}) }}: выполненных мировых контрактов — 2, автономных экспедиций — 0, подтверждённых побед в боях — 0. Жизненный путь оборвался 21 Огня очага, 4Э 201: Отряд изгоев: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x0192C4"}) }}.{% endblock %}
+
+{% block personality %}Закалённый, решительный и привыкший рассчитывать на сталь и выдержку характер. {{ render_template("obj\\ref", {"id":"npc:skyrim.esm:0x0B9980","tense":"past"}) }} уважает тех, кто держит слово в трудный час. К золоту относится бережливо, помня о ценах на еду и кров. В разговоре опирается на собственный опыт жизни в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A58"}) }}».{% endblock %}
+
+{% block appearance %}{{ render_template("obj\\ref", {"id":"npc:skyrim.esm:0x0B9980","tense":"past"}) }} выглядит как типичный имперец зрелого склада, со следами жизни под северным небом Скайрима; одет в добротное укреплённое снаряжение, удобное для дальних переходов. Во взгляде читается привычка внимательно оценивать собеседника.{% endblock %}
+
+{% block aspirations %}- Упрочить своё положение в локации «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A58"}) }}» и пережить неспокойные времена в Скайриме
+- Браться за прибыльные контракты владения и исследовать опасные руины без напрасного риска
+- Заслужить доброе имя среди горожан и путников{% endblock %}
+
+{% block relationships %}
+- Жители «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A58"}) }}» и община «{{ render_template("obj\\ref", {"id":"fact:skylive:Mercenaries"}) }}»: деловые и соседские связи
+{% endblock %}
+
+{% block occupation %}{{ render_template("obj\\npc_occupation", {"id":"npc:skyrim.esm:0x0B9980"}) }}{% endblock %}
+
+{% block skills %}- Мастерство в деле «наёмник» (общий уровень подготовки: 12, снаряжение ранга 2)
+- Тактический бой на трактах, владение оружием и оценка угроз в развалинах
+- Осведомлённость о свежих слухах: «{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x0008AB"}) }} завершил(а) контракт «Торговая доставка: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x019282"}) }} — {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A4C"}) }}» (награда 95 зол.)»{% endblock %}
+
+{% block speech_style %}Говорит о плате, ранах и дележе добычи; романтики не признаёт, но и в грязь лицом не падает. В речи — имперская расчётливость: закон, деньги и умение говорить с кем угодно. В разговоре опирается на дела «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A58"}) }}» и то, что слышал на дорогах. Пример реплики: «Сначала задаток. Потом я рискну шеей — и то, если цена будет честной».{% endblock %}

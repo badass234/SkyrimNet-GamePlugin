@@ -56,7 +56,20 @@ def render_deployment_ini() -> str:
         "bEnableStatueProximity=1\n"
         "fStatueProximityRadius=140.0\n"
         "fStatueExitRadius=175.0\n"
-        "sSkyrimNetEntitiesDir=Data/SKSE/Plugins/SkyrimNet/overlay/entities\n"
+        "sSkyrimNetEntitiesDir=Data/SKSE/Plugins/SkyrimNet/overlay/entities\n\n"
+        "[PatronVoice]\n"
+        "bEnablePatronVoice=1\n"
+        "bAllowInitOnExistingSave=1\n"
+        "fPatronSolitudeRadius=1600.0\n"
+        "fPatronInterruptNpcRadius=850.0\n"
+        "uPatronWhisperMinMinutes=25\n"
+        "uPatronWhisperMaxMinutes=45\n"
+        "uPatronAnchorCooldownMinutes=12\n"
+        "uPatronDialogWindowSeconds=90\n"
+        "uPatronWintersunGraceSeconds=20\n"
+        "bPatronAnswerSolitudeSpeech=1\n"
+        "sPatronEffectNormal=player_thought_effect\n"
+        "sPatronEffectApostate=ghost\n"
     )
 
 
@@ -77,6 +90,7 @@ ARGS=(
   --world-graph "${WORLD_GRAPH:-$SKYRIM_DIR/src/skylive/data/world_graph.json}"
   --graph-db "${GRAPH_DB:-$STAGE_DIR/entity_graph_skylive.db}"
   --fallback-graph-db "$SKYRIM_DIR/src/skylive/output/stage2/entity_graph_skylive.db"
+  --sandbox-manifest "${SANDBOX_MANIFEST:-$SKYRIM_DIR/Data/SKSE/Plugins/SkyLive/skylive_sandbox_manifest.json}"
   --watch
   --interval "$INTERVAL"
 )
@@ -175,6 +189,38 @@ def package_mod_bundle(
     (dst_skse_plugins / "SkyLiveSKSE.ini").write_text(
         render_deployment_ini(), encoding="utf-8", newline="\n"
     )
+
+    repo_root = TOOLS_DIR.parent.parent.parent
+    dll_cands = [
+        repo_root / "src" / "skylive" / "build-win64" / "skse_plugin" / "SkyLiveSKSE.dll",
+        repo_root / "Data" / "SKSE" / "Plugins" / "SkyLiveSKSE.dll",
+    ]
+    for dll_src in dll_cands:
+        if dll_src.is_file():
+            shutil.copy2(dll_src, dst_skse_plugins / "SkyLiveSKSE.dll")
+            break
+
+    sight_psc = repo_root / "Data" / "Source" / "scripts" / "SkyLiveSight.psc"
+    sight_pex = repo_root / "Data" / "scripts" / "SkyLiveSight.pex"
+    if sight_psc.is_file():
+        (dst_data / "Source" / "scripts").mkdir(parents=True, exist_ok=True)
+        shutil.copy2(sight_psc, dst_data / "Source" / "scripts" / "SkyLiveSight.psc")
+    if sight_pex.is_file():
+        (dst_data / "scripts").mkdir(parents=True, exist_ok=True)
+        shutil.copy2(sight_pex, dst_data / "scripts" / "SkyLiveSight.pex")
+
+    plugin_cfg_src = repo_root / "Data" / "SKSE" / "Plugins" / "SkyrimNet" / "config" / "plugins" / "SkyLive"
+    if plugin_cfg_src.is_dir():
+        plugin_cfg_dst = dst_skse_plugins / "SkyrimNet" / "config" / "plugins" / "SkyLive"
+        plugin_cfg_dst.mkdir(parents=True, exist_ok=True)
+        for fname in ("manifest.yaml", "settings.yaml"):
+            fp = plugin_cfg_src / fname
+            if fp.is_file():
+                shutil.copy2(fp, plugin_cfg_dst / fname)
+
+    autostart_src = repo_root / "Data" / "SKSE" / "Plugins" / "SkyrimNet" / "tools" / "autostart"
+    if autostart_src.is_dir():
+        shutil.copytree(autostart_src, dst_skse_plugins / "SkyrimNet" / "tools" / "autostart", dirs_exist_ok=True)
 
     shutil.copytree(configs_dir, dst_skylive / "configs")
     shutil.copytree(data_dir, dst_skylive / "data")

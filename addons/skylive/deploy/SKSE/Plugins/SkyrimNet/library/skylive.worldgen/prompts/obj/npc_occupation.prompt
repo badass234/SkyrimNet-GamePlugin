@@ -1,0 +1,16 @@
+{%- if exists("id") and isString(id) and id != "" -%}
+{%- set _dyn = read_json("SkyLive/world/dynamic.json") -%}
+{%- set _npcs = read_json("SkyLive/world/npcs.json") -%}
+{%- set _found = false -%}
+{%- set _o = {} -%}
+{%- if isObject(_dyn) and existsIn(_dyn, id) -%}
+  {%- set _o = at(_dyn, id) -%}{%- set _found = true -%}
+{%- elif isObject(_npcs) and existsIn(_npcs, id) -%}
+  {%- set _o = at(_npcs, id) -%}{%- set _found = true -%}
+{%- endif -%}
+{%- if _found and isObject(_o) and existsIn(_o, "name") -%}
+  {%- set _role = "житель" -%}
+  {%- if existsIn(_o, "occupation") and isString(_o.occupation) and _o.occupation != "" -%}{%- set _role = _o.occupation -%}{%- endif -%}Основная роль ({{ render_template("obj\\ref", {"id": id}) }}) — {{ _role }}{%- if existsIn(_o, "location_id") and isString(_o.location_id) and _o.location_id != "" %} в локации {{ render_template("obj\\ref", {"id": _o.location_id}) }}{%- endif %}{%- if existsIn(_o, "faction_id") and isString(_o.faction_id) and _o.faction_id != "" %} под покровительством фракции {{ render_template("obj\\ref", {"id": _o.faction_id}) }}{%- endif %}.{%- if existsIn(_o, "current_location_id") and isString(_o.current_location_id) and _o.current_location_id != "" %} Текущее местонахождение — {{ render_template("obj\\ref", {"id": _o.current_location_id}) }}{%- elif existsIn(_o, "location_id") and isString(_o.location_id) and _o.location_id != "" %} Текущее местонахождение — {{ render_template("obj\\ref", {"id": _o.location_id}) }}{%- endif %}{%- if existsIn(_o, "gold") and isNumber(_o.gold) and _o.gold > 0 %}, располагает капиталом около {{ _o.gold }} зол{%- endif %}{%- if existsIn(_o, "status") and (_o.status == "past" or _o.status == "dead") and existsIn(_o, "replaced_by_id") and isString(_o.replaced_by_id) and _o.replaced_by_id != "" %} (прежняя должность 4Э 201; в 4Э 211 её исполняет {{ render_template("obj\\ref", {"id": _o.replaced_by_id}) }}){%- endif %}.
+{%- else -%}<npc id="{{ id }}" status="unknown"/>
+{%- endif -%}
+{%- endif -%}

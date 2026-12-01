@@ -137,7 +137,11 @@ class SkyLiveDestinyTestSuite(unittest.TestCase):
         self.assertEqual(skylive_destiny_gen.canonical_deity_key("HermaMora"), "hermaeus_mora")
 
         cfg = skylive_destiny_gen.resolve_llm_config()
-        self.assertEqual(cfg["model"], "mistralai/mistral-medium-3-5")
+        if skylive_destiny_gen.DEFAULT_OPENROUTER_YAML.is_file():
+            self.assertTrue(cfg["model"])
+            self.assertNotIn("://127.0.0.1", cfg["api_url"])
+        else:
+            self.assertEqual(cfg["model"], "mistralai/mistral-medium-3-5")
         self.assertEqual(cfg["api_url"], "https://openrouter.ai/api/v1/chat/completions")
 
         cfg_ovr = skylive_destiny_gen.resolve_llm_config(model_override="custom/test-model")
@@ -763,6 +767,111 @@ class SkyLiveDestinyTestSuite(unittest.TestCase):
             self.assertIn(1, updated["progression"]["unlocked_chapters"])
             self.assertEqual(len(updated["reweave_history"]), 1)
             self.assertNotEqual(updated["chapters"][1]["anchor_npcs"][0]["form_key"], ch2_npc["form_key"])
+
+    def test_09_save_switch_on_load_and_new_game_reset(self) -> None:
+        """Verify new_game clears stale destiny prompts/hints and on_load switches saves without player_destiny_init."""
+        with tempfile.TemporaryDirectory() as td:
+            env = _stage_env(Path(td))
+            common_kw: dict[str, Any] = dict(
+                event_log_path=env["event_log"],
+                live_state_path=env["live_state"],
+                snapshot_path=SNAPSHOT_PATH,
+                world_graph_path=WORLD_GRAPH_PATH,
+                stage_dir=env["stage_dir"],
+                graph_db_path=env["graph_db"],
+                fallback_graph_db_path=STAGE2_DIR / "entity_graph_skylive.db",
+                skyrimnet_db_path=env["sn_db"],
+                sandbox_manifest_path=SANDBOX_MANIFEST_PATH,
+                allow_live_data=False,
+                offline_destiny=True,
+                destiny_async=False,
+            )
+
+            # Initialize save_A (Azura) then save_B (Mara) across separate bridge ticks
+            init_a = _sample_init_event(save_id="save_A", deity_key="azura", patron_origin="chosen", faith_state="faithful")
+            env["event_log"].write_text(json.dumps(init_a, ensure_ascii=False) + "\n", encoding="utf-8")
+            skylive_skyrimnet_bridge.run_bridge_once(**common_kw)
+
+            init_b = dict(_sample_init_event(save_id="save_B", deity_key="mara", patron_origin="chosen", faith_state="faithful"), seq=2)
+            with env["event_log"].open("a", encoding="utf-8") as f:
+                f.write(json.dumps(init_b, ensure_ascii=False) + "\n")
+            skylive_skyrimnet_bridge.run_bridge_once(**common_kw)
+
+            sub_dir = env["bundle_dir"] / "prompts" / "submodules" / "character_bio"
+            hints_b = json.loads(env["hints_json"].read_text(encoding="utf-8"))
+            self.assertEqual(hints_b["destiny_save_id"], "save_B")
+            self.assertEqual(hints_b["patron_deity_key"], "mara")
+            self.assertIn("Мара", (sub_dir / "0138_skylive_patron_voice.prompt").read_text(encoding="utf-8"))
+
+            # Case 1: world_boot(new_game) without player_destiny_init must clear stale 0137..0139 & hints
+            wb_new = {"seq": 3, "event": "world_boot", "mode": "new_game", "tick": 345600, "date_ru": "17 Последнего зерна, 4Э 211, 08:00"}
+            with env["event_log"].open("a", encoding="utf-8") as f:
+                f.write(json.dumps(wb_new, ensure_ascii=False) + "\n")
+            res_ng = skylive_skyrimnet_bridge.run_bridge_once(**common_kw)
+            self.assertEqual(res_ng["destiny"]["active_save_id"], "")
+            hints_ng = json.loads(env["hints_json"].read_text(encoding="utf-8"))
+            self.assertFalse(hints_ng["dossier_ready"])
+            self.assertEqual(hints_ng["destiny_save_id"], "")
+            for fname in ("0137_skylive_player_destiny.prompt", "0138_skylive_patron_voice.prompt", "0139_skylive_destiny_world_echoes.prompt"):
+                txt = (sub_dir / fname).read_text(encoding="utf-8")
+                _check_inja_syntax_safety(txt)
+                self.assertNotIn("Мара", txt)
+                self.assertNotIn("Скрытая судьба", txt)
+
+            # Case 2: on_load restores PTRN for save_A (world_boot load + patron_state_update, NO player_destiny_init)
+            wb_load_a = {"seq": 4, "event": "world_boot", "mode": "load", "tick": 346000, "date_ru": "18 Последнего зерна, 4Э 211, 09:00"}
+            upd_a = {
+                "seq": 5,
+                "event": "patron_state_update",
+                "destiny_save_id": "save_A",
+                "patron_deity_key": "azura",
+                "patron_entity_name": "Azura",
+                "patron_display_name_ru": "Азура",
+                "faith_state": "faithful",
+                "rival_deity_key": "",
+                "rival_display_name_ru": "",
+                "ever_betrayed": False,
+                "favor_pct": 50.0,
+                "tick": 346001,
+                "date_ru": "18 Последнего зерна, 4Э 211, 09:00",
+            }
+            with env["event_log"].open("a", encoding="utf-8") as f:
+                f.write(json.dumps(wb_load_a, ensure_ascii=False) + "\n")
+                f.write(json.dumps(upd_a, ensure_ascii=False) + "\n")
+            res_a = skylive_skyrimnet_bridge.run_bridge_once(**common_kw)
+            self.assertEqual(res_a["destiny"]["active_save_id"], "save_A")
+            self.assertTrue(res_a["destiny"]["dossier_ready"])
+            hints_a = json.loads(env["hints_json"].read_text(encoding="utf-8"))
+            self.assertTrue(hints_a["dossier_ready"])
+            self.assertEqual(hints_a["destiny_save_id"], "save_A")
+            self.assertEqual(hints_a["patron_deity_key"], "azura")
+            self.assertIn("Азура", (sub_dir / "0138_skylive_patron_voice.prompt").read_text(encoding="utf-8"))
+
+            # Case 3: direct save switch save_A -> save_B via player_location_probe without player_destiny_init
+            wb_load_b = {"seq": 6, "event": "world_boot", "mode": "load", "tick": 347000, "date_ru": "19 Последнего зерна, 4Э 211, 10:00"}
+            probe_b = {
+                "seq": 7,
+                "event": "player_location_probe",
+                "destiny_save_id": "save_B",
+                "cell_edid": "WhiterunBanneredMare",
+                "location_edid": "WhiterunLocation",
+                "location_ru": "Вайтран",
+                "terrain_id": "WhiterunLocation",
+                "is_interior": True,
+                "is_dungeon": False,
+                "player_level": 4,
+                "tick": 347001,
+            }
+            with env["event_log"].open("a", encoding="utf-8") as f:
+                f.write(json.dumps(wb_load_b, ensure_ascii=False) + "\n")
+                f.write(json.dumps(probe_b, ensure_ascii=False) + "\n")
+            res_b = skylive_skyrimnet_bridge.run_bridge_once(**common_kw)
+            self.assertEqual(res_b["destiny"]["active_save_id"], "save_B")
+            hints_b2 = json.loads(env["hints_json"].read_text(encoding="utf-8"))
+            self.assertTrue(hints_b2["dossier_ready"])
+            self.assertEqual(hints_b2["destiny_save_id"], "save_B")
+            self.assertEqual(hints_b2["patron_deity_key"], "mara")
+            self.assertIn("Мара", (sub_dir / "0138_skylive_patron_voice.prompt").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,54 @@
+{%- if exists("id") and isString(id) and id != "" -%}
+{%- set _dyn = read_json("SkyLive/world/dynamic.json") -%}
+{%- set _npcs = read_json("SkyLive/world/npcs.json") -%}
+{%- set _locs = read_json("SkyLive/world/locs.json") -%}
+{%- set _facts = read_json("SkyLive/world/factions.json") -%}
+{%- set _found = false -%}
+{%- set _o = {} -%}
+{%- if isObject(_dyn) and existsIn(_dyn, id) -%}
+  {%- set _o = at(_dyn, id) -%}{%- set _found = true -%}
+{%- elif isObject(_npcs) and existsIn(_npcs, id) -%}
+  {%- set _o = at(_npcs, id) -%}{%- set _found = true -%}
+{%- endif -%}
+{%- if _found and isObject(_o) and existsIn(_o, "name") -%}
+  {%- set _race = "" -%}
+  {%- if existsIn(_o, "race_ru") and isString(_o.race_ru) and _o.race_ru != "" -%}{%- set _race = _o.race_ru -%}{%- elif existsIn(_o, "race") and isString(_o.race) -%}{%- set _race = _o.race -%}{%- endif -%}
+  {%- set _role = "" -%}
+  {%- if existsIn(_o, "occupation") and isString(_o.occupation) -%}{%- set _role = _o.occupation -%}{%- endif -%}
+  {%- set _lvl = 0 -%}
+  {%- if existsIn(_o, "level") and isNumber(_o.level) -%}{%- set _lvl = _o.level -%}{%- endif -%}
+  {%- set _st = "active" -%}
+  {%- if existsIn(_o, "status") and isString(_o.status) and _o.status != "" -%}{%- set _st = _o.status -%}{%- endif -%}
+  {%- set _loc_id = "" -%}
+  {%- set _loc_name = "" -%}
+  {%- if existsIn(_o, "location_id") and isString(_o.location_id) and _o.location_id != "" -%}
+    {%- set _loc_id = _o.location_id -%}
+    {%- if isObject(_locs) and existsIn(_locs, _loc_id) -%}
+      {%- set _lo = at(_locs, _loc_id) -%}
+      {%- if isObject(_lo) and existsIn(_lo, "name") -%}{%- set _loc_name = _lo.name -%}{%- endif -%}
+    {%- endif -%}
+  {%- endif -%}
+  {%- set _fact_id = "" -%}
+  {%- set _fact_name = "" -%}
+  {%- if existsIn(_o, "faction_id") and isString(_o.faction_id) and _o.faction_id != "" -%}
+    {%- set _fact_id = _o.faction_id -%}
+    {%- if isObject(_facts) and existsIn(_facts, _fact_id) -%}
+      {%- set _fo = at(_facts, _fact_id) -%}
+      {%- if isObject(_fo) and existsIn(_fo, "name") -%}{%- set _fact_name = _fo.name -%}{%- endif -%}
+    {%- endif -%}
+  {%- endif -%}
+  {%- set _rep_id = "" -%}
+  {%- set _rep_name = "" -%}
+  {%- if existsIn(_o, "replaced_by_id") and isString(_o.replaced_by_id) and _o.replaced_by_id != "" -%}
+    {%- set _rep_id = _o.replaced_by_id -%}
+    {%- if isObject(_dyn) and existsIn(_dyn, _rep_id) -%}
+      {%- set _ro = at(_dyn, _rep_id) -%}
+      {%- if isObject(_ro) and existsIn(_ro, "name") -%}{%- set _rep_name = _ro.name -%}{%- endif -%}
+    {%- elif isObject(_npcs) and existsIn(_npcs, _rep_id) -%}
+      {%- set _ro = at(_npcs, _rep_id) -%}
+      {%- if isObject(_ro) and existsIn(_ro, "name") -%}{%- set _rep_name = _ro.name -%}{%- endif -%}
+    {%- endif -%}
+  {%- endif -%}<npc id="{{ id }}" name="{{ _o.name }}"{%- if _race != "" %} race="{{ _race }}"{%- endif %}{%- if _role != "" %} role="{{ _role }}"{%- endif %}{%- if _lvl > 0 %} level="{{ _lvl }}"{%- endif %}{%- if _loc_id != "" %} loc="{{ _loc_id }}"{%- if _loc_name != "" %} loc_name="{{ _loc_name }}"{%- endif %}{%- endif %}{%- if _fact_id != "" %} faction="{{ _fact_id }}"{%- if _fact_name != "" %} faction_name="{{ _fact_name }}"{%- endif %}{%- endif %} status="{{ _st }}"{%- if _rep_id != "" %} replaced_by="{{ _rep_id }}"{%- if _rep_name != "" %} replaced_name="{{ _rep_name }}"{%- endif %}{%- endif %}/> {{ render_template("obj\\ref", {"id": id}) }}{%- if _race != "" %} — {{ _race }}{%- endif %}{%- if _role != "" or _lvl > 0 %} ({%- if _role != "" %}{{ _role }}{%- endif %}{%- if _role != "" and _lvl > 0 %}, {% endif %}{%- if _lvl > 0 %}{{ _lvl }}-й уровень{%- endif %}){%- endif %}{%- if _loc_id != "" %}, локация {{ render_template("obj\\ref", {"id": _loc_id}) }}{%- endif %}{%- if _fact_id != "" %}, фракция {{ render_template("obj\\ref", {"id": _fact_id}) }}{%- endif %}{%- if _st == "past" and _rep_id != "" %}. Историческое лицо времён 4Э 201; к 4Э 211 обязанности перешли к {{ render_template("obj\\ref", {"id": _rep_id}) }}.{%- elif _st == "dead" and _rep_id != "" %}. Погиб(ла); к 4Э 211 обязанности перешли к {{ render_template("obj\\ref", {"id": _rep_id}) }}.{%- elif _st == "dead" %}. Погиб(ла) в хрониках 4Э 211.{%- elif _st == "past" %}. Историческое лицо времён 4Э 201.{%- else %}.{%- endif %}
+{%- else -%}<npc id="{{ id }}" status="unknown"/>
+{%- endif -%}
+{%- endif -%}

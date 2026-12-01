@@ -1,0 +1,18 @@
+{%- if exists("id") and isString(id) and id != "" -%}
+{%- set _dyn = read_json("SkyLive/world/dynamic.json") -%}
+{%- set _quests = read_json("SkyLive/world/quests.json") -%}
+{%- set _npcs = read_json("SkyLive/world/npcs.json") -%}
+{%- set _locs = read_json("SkyLive/world/locs.json") -%}
+{%- set _found = false -%}
+{%- set _q = {} -%}
+{%- if isObject(_dyn) and existsIn(_dyn, id) -%}
+  {%- set _q = at(_dyn, id) -%}{%- set _found = true -%}
+{%- elif isObject(_quests) and existsIn(_quests, id) -%}
+  {%- set _q = at(_quests, id) -%}{%- set _found = true -%}
+{%- endif -%}
+{%- if _found and isObject(_q) and existsIn(_q, "name") -%}
+  {%- set _st = "Open" -%}
+  {%- if existsIn(_q, "status") and isString(_q.status) and _q.status != "" -%}{%- set _st = _q.status -%}{%- endif -%}<quest id="{{ id }}" title="{{ _q.name }}" status="{{ _st }}"{%- if existsIn(_q, "giver_id") and isString(_q.giver_id) and _q.giver_id != "" %}{%- set _gname = "" %}{%- if isObject(_npcs) and existsIn(_npcs, _q.giver_id) %}{%- set _go = at(_npcs, _q.giver_id) %}{%- if isObject(_go) and existsIn(_go, "name") %}{%- set _gname = _go.name %}{%- endif %}{%- endif %} giver="{{ _q.giver_id }}"{%- if _gname != "" %} giver_name="{{ _gname }}"{%- endif %}{%- endif %}{%- if existsIn(_q, "target_npc_id") and isString(_q.target_npc_id) and _q.target_npc_id != "" %}{%- set _tnid = _q.target_npc_id %}{%- set _tname = "" %}{%- if isObject(_npcs) and existsIn(_npcs, _tnid) %}{%- set _to = at(_npcs, _tnid) %}{%- if isObject(_to) and existsIn(_to, "replaced_by_id") and isString(_to.replaced_by_id) and _to.replaced_by_id != "" %}{%- set _tnid = _to.replaced_by_id %}{%- if existsIn(_npcs, _tnid) %}{%- set _to = at(_npcs, _tnid) %}{%- endif %}{%- endif %}{%- if isObject(_to) and existsIn(_to, "name") %}{%- set _tname = _to.name %}{%- endif %}{%- endif %} target_npc="{{ _tnid }}"{%- if _tname != "" %} target_npc_name="{{ _tname }}"{%- endif %}{%- endif %}{%- if existsIn(_q, "target_loc_id") and isString(_q.target_loc_id) and _q.target_loc_id != "" %}{%- set _tlid = _q.target_loc_id %}{%- set _tlname = "" %}{%- if isObject(_locs) and existsIn(_locs, _tlid) %}{%- set _lo = at(_locs, _tlid) %}{%- if isObject(_lo) and existsIn(_lo, "name") %}{%- set _tlname = _lo.name %}{%- endif %}{%- endif %} target_loc="{{ _tlid }}"{%- if _tlname != "" %} target_loc_name="{{ _tlname }}"{%- endif %}{%- endif %}{%- if existsIn(_q, "item_ids") and isArray(_q.item_ids) and length(_q.item_ids) > 0 %} items="{{ join(_q.item_ids, ",") }}"{%- endif %}{%- if existsIn(_q, "reward_gold") and isNumber(_q.reward_gold) and _q.reward_gold > 0 %} reward_gold="{{ _q.reward_gold }}"{%- endif %}/>
+{%- else -%}<quest id="{{ id }}" status="unknown"/>
+{%- endif -%}
+{%- endif -%}

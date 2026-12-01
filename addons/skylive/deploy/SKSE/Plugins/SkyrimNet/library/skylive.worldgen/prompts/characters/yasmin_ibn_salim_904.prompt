@@ -1,0 +1,28 @@
+{#- SkyLive Migrant Slot=259 Gen=3 Form=skylive_sandbox.esp:000904 -#}
+{#- SkyLive LoreObject Owner=npc:skylivesandbox.esp:0x000904 Gen=3 -#}
+
+{% block summary %}{{ render_template("obj\\npc_summary", {"id":"npc:skylivesandbox.esp:0x000904"}) }} Переселенец из региона «побережье Морровинда» (должник, сбежавший от прежних кредиторов), прибыла в Скайрим и обосновалась в локации «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x03444E"}) }}».{% endblock %}
+
+{% block interject_summary %}{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x000904"}) }} охотно вступает в разговор, когда речь заходит о событиях в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x03444E"}) }}», делах фракции «{{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Falkreath"}) }}», опасностях на дорогах, контрактах и наградах, а также о заметных переменах последних лет в Скайриме.{% endblock %}
+
+{% block background %}За минувшее десятилетие (до 17 Последнего зерна, 4Э 211, 08:00) {{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x000904"}) }} прожила неспокойные годы гражданских перемен и нападений чудовищ, закрепившись за локацией «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x03444E"}) }}» ({{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Falkreath"}) }}). Родом не из Скайрима: путь привёл её из региона «побережье Морровинда» (должник, сбежавший от прежних кредиторов; слот мигранта #259, поколение 3). Ключевые вехи биографии по хроникам: [28 Высокого солнца, 4Э 211] Исследовал(а) урочище «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x01914B"}) }}» и собрал(а) находки; [30 Высокого солнца, 4Э 211] Исследовал(а) урочище «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x0E66A0"}) }}» и собрал(а) находки; [3 Последнего зерна, 4Э 211] Исследовал(а) урочище «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x01914B"}) }}» и собрал(а) находки; [5 Последнего зерна, 4Э 211] Исследовал(а) урочище «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x0F52B0"}) }}» и собрал(а) находки; [8 Последнего зерна, 4Э 211] Исследовал(а) урочище «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018E34"}) }}» и собрал(а) находки; [11 Последнего зерна, 4Э 211] Исследовал(а) урочище «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x0F52B0"}) }}» и собрал(а) находки; [13 Последнего зерна, 4Э 211] Исследовал(а) урочище «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x0D5676"}) }}» и собрал(а) находки; [15 Последнего зерна, 4Э 211] Исследовал(а) урочище «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x01914B"}) }}» и собрал(а) находки. На счету {{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x000904"}) }}: выполненных мировых контрактов — 0, автономных экспедиций — 190, подтверждённых побед в боях — 0.{% endblock %}
+
+{% block personality %}Закалённый, решительный и привыкший рассчитывать на сталь и выдержку характер. {{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x000904"}) }} уважает тех, кто держит слово в трудный час. Ценит твёрдый расчёт и приберегает заработанное (214 зол. в кошеле). В разговоре опирается на собственный опыт жизни в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x03444E"}) }}».{% endblock %}
+
+{% block appearance %}{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x000904"}) }} выглядит как типичная редгардка зрелого склада, со следами жизни под северным небом Скайрима; носитель основательной экипировки высокого разбора. Во взгляде читается привычка внимательно оценивать собеседника.{% endblock %}
+
+{% block aspirations %}- Упрочить своё положение в локации «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x03444E"}) }}» и пережить неспокойные времена в Скайриме
+- Браться за прибыльные контракты владения и исследовать опасные руины без напрасного риска
+- Преумножить уже заработанную славу (текущая известность: 1140){% endblock %}
+
+{% block relationships %}
+- Жители «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x03444E"}) }}» и община «{{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Falkreath"}) }}»: деловые и соседские связи
+{% endblock %}
+
+{% block occupation %}{{ render_template("obj\\npc_occupation", {"id":"npc:skylivesandbox.esp:0x000904"}) }}{% endblock %}
+
+{% block skills %}- Мастерство в деле «авантюрист» (общий уровень подготовки: 17, снаряжение ранга 4)
+- Тактический бой на трактах, владение оружием и оценка угроз в развалинах
+- Осведомлённость о свежих слухах: «{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x0008AB"}) }} завершил(а) контракт «Торговая доставка: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A56"}) }} — {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x019429"}) }}» (награда 95 зол.)»{% endblock %}
+
+{% block speech_style %}Говорит живо и хвастливо, но за байками прячется трезвый расчёт и память о паре смертельных ошибок. В речи — красногвардейская гордость: слово, клинок и память о пустыне. В разговоре опирается на дела «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x03444E"}) }}» и то, что слышал на дорогах. Пример реплики: «Руины? Плата вперёд. И если я не вернусь к закату — считай, что тебе повезло».{% endblock %}

@@ -1,0 +1,27 @@
+{#- SkyLive LoreObject Owner=npc:3dnpc.esp:0x05F780 Gen=0 -#}
+
+{% block summary %}{{ render_template("obj\\npc_summary", {"id":"npc:3dnpc.esp:0x05F780"}) }} На 17 Последнего зерна, 4Э 211, 08:00 числится погибшим: пал 4 Второго зерна, 4Э 203 (причина: Шайка: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x01915C"}) }}).{% endblock %}
+
+{% block interject_summary %}{{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x05F780","tense":"past"}) }} охотно вступает в разговор, когда речь заходит о событиях в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x01916F"}) }}», делах фракции «{{ render_template("obj\\ref", {"id":"fact:skylive:Mercenaries"}) }}», опасностях на дорогах, контрактах и наградах, а также о заметных переменах последних лет в Скайриме.{% endblock %}
+
+{% block background %}За минувшее десятилетие (до 17 Последнего зерна, 4Э 211, 08:00) {{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x05F780","tense":"past"}) }} прожил неспокойные годы гражданских перемен и нападений чудовищ, закрепившись за локацией «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x01916F"}) }}» ({{ render_template("obj\\ref", {"id":"fact:skylive:Mercenaries"}) }}). Ключевые вехи биографии по хроникам: [5 Руки дождя, 4Э 203] Выполнил(а) контракт «Зачистка логова: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x01916F"}) }}» и получил(а) 180 зол.; [10 Руки дождя, 4Э 203] Выполнил(а) контракт «Зачистка логова: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x019151"}) }}» и получил(а) 90 зол.; [10 Руки дождя, 4Э 203] Исследовал(а) урочище «{{ render_template("obj\\ref", {"id":"loc:hearthfires.esm:0x00520A"}) }}» и собрал(а) находки; [10 Руки дождя, 4Э 203] Продал(а) трофеи из экспедиции в «{{ render_template("obj\\ref", {"id":"loc:hearthfires.esm:0x00308A"}) }}» на 45 зол.; [12 Руки дождя, 4Э 203] Исследовал(а) урочище «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x0E66A0"}) }}» и собрал(а) находки; [14 Руки дождя, 4Э 203] Продал(а) трофеи из экспедиции в «{{ render_template("obj\\ref", {"id":"loc:hearthfires.esm:0x00308A"}) }}» на 90 зол.; [22 Руки дождя, 4Э 203] Исследовал(а) урочище «{{ render_template("obj\\ref", {"id":"loc:hearthfires.esm:0x005209"}) }}» и собрал(а) находки; [1 Второго зерна, 4Э 203] Исследовал(а) урочище «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x0192BB"}) }}» и собрал(а) находки. На счету {{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x05F780","tense":"past"}) }}: выполненных мировых контрактов — 2, автономных экспедиций — 212, подтверждённых побед в боях — 0. Жизненный путь оборвался 4 Второго зерна, 4Э 203: Шайка: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x01915C"}) }}.{% endblock %}
+
+{% block personality %}Закалённый, решительный и привыкший рассчитывать на сталь и выдержку характер. {{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x05F780","tense":"past"}) }} уважает тех, кто держит слово в трудный час. К золоту относится бережливо, помня о ценах на еду и кров. В разговоре опирается на собственный опыт жизни в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x01916F"}) }}».{% endblock %}
+
+{% block appearance %}{{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x05F780","tense":"past"}) }} выглядит как типичный орсимер зрелого склада, со следами жизни под северным небом Скайрима; выделяется качественной сталью и добротной бронёй опытного мастера. Во взгляде читается привычка внимательно оценивать собеседника.{% endblock %}
+
+{% block aspirations %}- Упрочить своё положение в локации «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x01916F"}) }}» и пережить неспокойные времена в Скайриме
+- Браться за прибыльные контракты владения и исследовать опасные руины без напрасного риска
+- Преумножить уже заработанную славу (текущая известность: 1326){% endblock %}
+
+{% block relationships %}
+{{ render_template("obj\\rel", {"relation":"близкий друг","tense":"past","to":"npc:3dnpc.esp:0x05F77C"}) }}
+{{ render_template("obj\\rel", {"relation":"должник","tense":"past","to":"npc:skyrim.esm:0x01347F"}) }}
+{% endblock %}
+
+{% block occupation %}{{ render_template("obj\\npc_occupation", {"id":"npc:3dnpc.esp:0x05F780"}) }}{% endblock %}
+
+{% block skills %}- Мастерство в деле «авантюрист» (общий уровень подготовки: 22, снаряжение ранга 3)
+- Тактический бой на трактах, владение оружием и оценка угроз в развалинах{% endblock %}
+
+{% block speech_style %}Держится уверенно и веско, как человек, видевший немало схваток и дальних дорог. Говорит живо и хвастливо, но за байками прячется трезвый расчёт и память о паре смертельных ошибок. В речи — орочья прямота: сила, клан и немногословность. В разговоре опирается на дела «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x01916F"}) }}» и то, что слышал на дорогах. Пример реплики: «Руины? Плата вперёд. И если я не вернусь к закату — считай, что тебе повезло».{% endblock %}

@@ -1,0 +1,28 @@
+{#- SkyLive Migrant Slot=95 Gen=5 Form=skylive_sandbox.esp:000860 -#}
+{#- SkyLive LoreObject Owner=npc:skylivesandbox.esp:0x000860 Gen=5 -#}
+
+{% block summary %}{{ render_template("obj\\npc_summary", {"id":"npc:skylivesandbox.esp:0x000860"}) }} Переселенец из региона «Брума, Сиродил» (искатель заработка и наёмничьих контрактов), прибыла в Скайрим и обосновалась в локации «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A5A"}) }}».{% endblock %}
+
+{% block interject_summary %}{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x000860"}) }} охотно вступает в разговор, когда речь заходит о событиях в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A5A"}) }}», делах фракции «{{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Haafingar"}) }}», опасностях на дорогах, контрактах и наградах, а также о заметных переменах последних лет в Скайриме.{% endblock %}
+
+{% block background %}За минувшее десятилетие (до 17 Последнего зерна, 4Э 211, 08:00) {{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x000860"}) }} прожила неспокойные годы гражданских перемен и нападений чудовищ, закрепившись за локацией «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A5A"}) }}» ({{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Haafingar"}) }}). Родом не из Скайрима: путь привёл её из региона «Брума, Сиродил» (искатель заработка и наёмничьих контрактов; слот мигранта #95, поколение 5). Ключевые вехи биографии по хроникам: [6 Последнего зерна, 4Э 211] Исследовал(а) урочище «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x0D5673"}) }}» и собрал(а) находки; [7 Последнего зерна, 4Э 211] Исследовал(а) урочище «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x0E66A9"}) }}» и собрал(а) находки; [9 Последнего зерна, 4Э 211] Исследовал(а) урочище «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x02008E"}) }}» и собрал(а) находки; [11 Последнего зерна, 4Э 211] Исследовал(а) урочище «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x02008E"}) }}» и собрал(а) находки; [13 Последнего зерна, 4Э 211] Исследовал(а) урочище «Радиант Дарк Хидквартерс» и собрал(а) находки; [15 Последнего зерна, 4Э 211] Исследовал(а) урочище «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x0D567D"}) }}» и собрал(а) находки; [16 Последнего зерна, 4Э 211] Достиг(а/ла) 5-го уровня мастерства; [16 Последнего зерна, 4Э 211] Исследовал(а) урочище «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x02008E"}) }}» и собрал(а) находки. На счету {{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x000860"}) }}: выполненных мировых контрактов — 0, автономных экспедиций — 22, подтверждённых побед в боях — 0.{% endblock %}
+
+{% block personality %}Закалённый, решительный и привыкший рассчитывать на сталь и выдержку характер. {{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x000860"}) }} уважает тех, кто держит слово в трудный час. Ценит твёрдый расчёт и приберегает заработанное (125 зол. в кошеле). В разговоре опирается на собственный опыт жизни в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A5A"}) }}».{% endblock %}
+
+{% block appearance %}{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x000860"}) }} выглядит как типичная каджитка зрелого склада, со следами жизни под северным небом Скайрима; выделяется качественной сталью и добротной бронёй опытного мастера. Во взгляде читается привычка внимательно оценивать собеседника.{% endblock %}
+
+{% block aspirations %}- Упрочить своё положение в локации «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A5A"}) }}» и пережить неспокойные времена в Скайриме
+- Браться за прибыльные контракты владения и исследовать опасные руины без напрасного риска
+- Заслужить доброе имя среди горожан и путников{% endblock %}
+
+{% block relationships %}
+- Жители «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A5A"}) }}» и община «{{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Haafingar"}) }}»: деловые и соседские связи
+{% endblock %}
+
+{% block occupation %}{{ render_template("obj\\npc_occupation", {"id":"npc:skylivesandbox.esp:0x000860"}) }}{% endblock %}
+
+{% block skills %}- Мастерство в деле «авантюрист» (общий уровень подготовки: 5, снаряжение ранга 3)
+- Тактический бой на трактах, владение оружием и оценка угроз в развалинах
+- Осведомлённость о свежих слухах: «{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x000881"}) }} завершил(а) контракт «Патрулирование дорог: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x019282"}) }} — {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x05254B"}) }}» (награда 95 зол.)»{% endblock %}
+
+{% block speech_style %}Говорит живо и хвастливо, но за байками прячется трезвый расчёт и память о паре смертельных ошибок. В речи — каджитская манера: «эта», торг, осторожность и мягкая насмешка. В разговоре опирается на дела «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A5A"}) }}» и то, что слышал на дорогах. Пример реплики: «Руины? Плата вперёд. И если я не вернусь к закату — считай, что тебе повезло».{% endblock %}

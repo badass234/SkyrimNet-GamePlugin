@@ -1,0 +1,28 @@
+{#- SkyLive LoreObject Owner=npc:3dnpc.esp:0x052FE7 Gen=0 -#}
+
+{% block summary %}{{ render_template("obj\\npc_summary", {"id":"npc:3dnpc.esp:0x052FE7"}) }}{% endblock %}
+
+{% block interject_summary %}{{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x052FE7"}) }} охотно вступает в разговор, когда речь заходит о событиях в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x013163"}) }}», делах фракции «{{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Whiterun"}) }}», ценах, поставках и дорогах, новостях от путников и караванов, а также о заметных переменах последних лет в Скайриме.{% endblock %}
+
+{% block background %}За минувшее десятилетие (до 17 Последнего зерна, 4Э 211, 08:00) {{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x052FE7"}) }} прожил неспокойные годы гражданских перемен и нападений чудовищ, закрепившись за локацией «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x013163"}) }}» ({{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Whiterun"}) }}). Ключевые вехи биографии по хроникам: [18 Тёмных сумерек, 4Э 203] Освоил(а/ла) основы коварного ремесла.{% endblock %}
+
+{% block personality %}Практичный, осмотрительный и наблюдательный нрав, сформированный жизнью в приграничном крае. {{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x052FE7"}) }} уважает тех, кто держит слово в трудный час. Ценит твёрдый расчёт и приберегает заработанное (712 зол. в кошеле). В разговоре опирается на собственный опыт жизни в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x013163"}) }}».{% endblock %}
+
+{% block appearance %}{{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x052FE7"}) }} выглядит как типичный норд зрелого склада, со следами жизни под северным небом Скайрима; одет в добротное укреплённое снаряжение, удобное для дальних переходов. Во взгляде читается привычка внимательно оценивать собеседника.{% endblock %}
+
+{% block aspirations %}- Упрочить своё положение в локации «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x013163"}) }}» и пережить неспокойные времена в Скайриме
+- Поддерживать порядок и достаток среди жителей «{{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Whiterun"}) }}»
+- Заслужить доброе имя среди горожан и путников{% endblock %}
+
+{% block relationships %}
+{{ render_template("obj\\rel", {"relation":"близкий друг","tense":"past","to":"npc:3dnpc.esp:0x0EF4A6"}) }}
+{{ render_template("obj\\rel", {"relation":"наниматель","tense":"past","to":"npc:skyrim.esm:0x013478"}) }}
+{% endblock %}
+
+{% block occupation %}{{ render_template("obj\\npc_occupation", {"id":"npc:3dnpc.esp:0x052FE7"}) }}{% endblock %}
+
+{% block skills %}- Мастерство в деле «фермер» (общий уровень подготовки: 9, снаряжение ранга 2)
+- Выживание в суровом климате Скайрима и знание местных обычаев
+- Осведомлённость о свежих слухах: «{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x000873"}) }} завершил(а) контракт «Торговая доставка: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A59"}) }} — {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x013163"}) }}» (награда 95 зол.)»{% endblock %}
+
+{% block speech_style %}Говорит просто, о земле, погоде и налогах; чужаков слушает настороженно, но без злобы. В речи — нордская прямота, упрямство и вера в старые обычаи. В разговоре опирается на дела «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x013163"}) }}» и то, что слышал на дорогах. Пример реплики: «Земля не обманет. А вот управитель с податями — ещё как».{% endblock %}

@@ -94,8 +94,8 @@
     </selected_pack>
     {% endif %}
 
-    {% if agentContext and agentContext.existingEntries and agentContext.existingEntries|length > 0 %}
-    <existing_proposals count="{{ agentContext.existingEntries|length }}">
+    {% if agentContext and agentContext.existingEntries and length(agentContext.existingEntries) > 0 %}
+    <existing_proposals count="{{ length(agentContext.existingEntries) }}">
     Эти записи уже предложены в интерфейсе. Учитывай их, чтобы избегать дубликатов и сохранять согласованность.
     {% for entry in agentContext.existingEntries %}
     - [{{ entry.status }}] id={{ entry.id }} "{{ entry.data.display_name }}" — {{ entry.data.content }}{% if entry.data.condition_expr %} (условие: {{ entry.data.condition_expr }}){% endif %}

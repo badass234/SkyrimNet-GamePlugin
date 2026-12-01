@@ -23,6 +23,7 @@ from skylive_bio_common import (  # noqa: E402
     ROLE_RU,
     compose_speech_style,
     normalize_name_key,
+    obj_ref,
     render_prompt_card,
     validate_prompt_blocks,
 )
@@ -86,7 +87,7 @@ _ROLE_ACTIVITIES: dict[str, tuple[str, str]] = {
     "guard": ("несёт мирный дозор по улицам и следит за порядком в окрестностях", "наблюдательность, строевая выправка и охрана покоя горожан"),
     "guard_captain": ("координирует дозоры и отвечает за порядок во владении", "организация службы, знание округа и взвешенные решения"),
     "jarl_ruler": ("занимается делами владения, принимает посетителей и заботится о благополучии жителей", "управление поселением, дипломатия и знание местных нужд"),
-    "steward": ("ведёт хозяйственные книги, распределяет запасы и помогает в управлении двором", "учёт казны, хозяйственное планирование и порядок"),
+    "steward": ("ведёт хозяйственные книги, распределяет запасы, принимает просителей, оформляет торговые грамоты и бумаги двора", "учёт казны, хозяйственное планирование, оформление грамот и порядок"),
     "housecarl": ("состоит на личной службе, отвечает за безопасность дома и поручения", "боевая подготовка, бдительность и верность долгу"),
     "priest": ("ухаживает за святилищем, наставляет прихожан и помогает нуждающимся", "знание обрядов Девяти, целительство и спокойное слово"),
     "mage": ("занимается изучением таинств, алхимических смесей и чар", "школа магии, работа с травами и чтение древних трактатов"),
@@ -210,6 +211,38 @@ def _build_resident_blocks(
             f"в заботах и труде. Как {role_lbl}, {pron_subj} хорошо знает здешние улочки, лавки и обычаи, предпочитая "
             f"живое общение и честный труд любым интригам.{nb_note}"
         )
+        stock_fk = str(((res.get("stock_npc") or {}).get("form_key")) or "").strip().lower()
+        if str(res.get("cell_edid") or "") == "SolitudeBluePalace" and stock_fk in (
+            "skyrim.esm:013274",
+            "skyrim.esm:01326a",
+            "skyrim.esm:0132aa",
+        ):
+            blue_palace_gen = obj_ref("loc:skyrim.esm:0x016A04", case="gen")
+            blue_palace_pre = obj_ref("loc:skyrim.esm:0x016A04", case="pre")
+            solitude_gen = obj_ref("loc:skyrim.esm:0x018A5A", case="gen")
+            jarl_nom = obj_ref("npc:skylivesandbox.esp:0x00100D")
+            jarl_ins = obj_ref("npc:skylivesandbox.esp:0x00100D", case="ins")
+            steward_gen = obj_ref("npc:skylivesandbox.esp:0x001012", case="gen")
+            steward_ins = obj_ref("npc:skylivesandbox.esp:0x001012", case="ins")
+            mage_ins = obj_ref("npc:skylivesandbox.esp:0x001043", case="ins")
+            falk_past_gen = obj_ref("npc:skyrim.esm:0x013274", case="gen", tense="past")
+            if stock_fk == "skyrim.esm:013274":
+                background += (
+                    f" Служит управителем (стюардом) {blue_palace_gen} при правителе {jarl_nom}, сменив на этом "
+                    f"посту прежнего стюарда {falk_past_gen} много лет назад; именно к нему обращаются просители, "
+                    f"купцы и караванщики за торговыми грамотами, печатями и официальными бумагами {solitude_gen}."
+                )
+            elif stock_fk == "skyrim.esm:01326a":
+                background += (
+                    f" Правит в {blue_palace_pre} {solitude_gen} при поддержке управителя {steward_gen} (давно сменившего "
+                    f"{falk_past_gen}) и придворного мага {mage_ins}."
+                )
+            elif stock_fk == "skyrim.esm:0132aa":
+                background += (
+                    f" Состоит при дворе {blue_palace_gen} вместе с правителем {jarl_ins} и управителем "
+                    f"{steward_ins}, который давно сменил прежнего стюарда {falk_past_gen} и ведает "
+                    f"казной, бумагами и торговыми разрешениями."
+                )
 
     summary = (
         f"{name} — {race_lbl} ({role_lbl}, ур. {level}), постоянный житель места «{place_ru}» "
@@ -449,7 +482,11 @@ def generate_resident_cards(
             f"SkyLive Resident Idx={res['resident_index']} Form=skylivesandbox.esp:{new_achr_hex6} "
             f"Base=skylivesandbox.esp:{new_npc_hex6}"
         )
-        rendered = render_prompt_card(blocks, header_comment=header)
+        rendered = render_prompt_card(
+            blocks,
+            header_comment=header,
+            lore_owner=f"npc:skylivesandbox.esp:0x{new_npc_hex6}",
+        )
         (chars_dir / filename).write_text(rendered, encoding="utf-8", newline="\n")
         cards_written += 1
 

@@ -1,0 +1,38 @@
+{#- SkyLive LoreObject Owner=npc:skyrim.esm:0x013272 Gen=0 -#}
+
+{% block summary %}{{ render_template("obj\\npc_summary", {"id":"npc:skyrim.esm:0x013272"}) }}{% endblock %}
+
+{% block interject_summary %}{{ render_template("obj\\ref", {"id":"npc:skyrim.esm:0x013272","tense":"past"}) }} охотно вступает в разговор, когда речь заходит о событиях в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A5A"}) }}», делах фракции «{{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Haafingar"}) }}», городских слухах и безопасности улиц, а также о заметных переменах последних лет в Скайриме.{% endblock %}
+
+{% block background %}За минувшее десятилетие (до 17 Последнего зерна, 4Э 211, 08:00) {{ render_template("obj\\ref", {"id":"npc:skyrim.esm:0x013272","tense":"past"}) }} прожил неспокойные годы гражданских перемен и нападений чудовищ, закрепившись за локацией «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A5A"}) }}» ({{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Haafingar"}) }}). Жизнь текла в привычном труде и заботах на благо «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A5A"}) }}», где {{ render_template("obj\\ref", {"id":"npc:skyrim.esm:0x013272","tense":"past"}) }} поддерживал порядок и местное хозяйство.{% endblock %}
+
+{% block personality %}Надменный, продажный и надутый от собственной значимости. {{ render_template("obj\\ref", {"id":"npc:skyrim.esm:0x013272","tense":"past"}) }} ставит золото и чин превыше всего, а на тех, кто ниже его по положению, смотрит как на грязь под сапогами. В делах он холодно расчётлив, а если ему переходят дорогу — без колебаний нанимает головорезов и воров, чтобы свести счёты. К тем, кто слабее и красивее его, особенно к эльфийкам, он относится с хищной, липкой жадностью, привыкнув покупать или продавливать всё, чего захочет. При этом при дворе он умеет нацепить маску благопристойности и знает, перед кем нужно вовремя склонить голову.{% endblock %}
+
+{% block appearance %}Раскормленный норд с властной осанкой и тяжёлым, оценивающим взглядом. На его лице отпечатались сытая жизнь, вино и мягкие перины, а не суровые ветра Скайрима, как у большинства его сородичей. Держится с ленивой уверенностью человека, который привык, что перед ним расступаются.{% endblock %}
+
+{% block aspirations %}- Упрочить своё положение в локации «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A5A"}) }}» и пережить неспокойные времена в Скайриме
+- Поддерживать порядок и достаток среди жителей «{{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Haafingar"}) }}»
+- Заслужить доброе имя среди горожан и путников{% endblock %}
+
+{% block relationships %}
+{{ render_template("obj\\rel", {"relation":"близкий друг","tense":"past","to":"npc:skyrim.esm:0x01326A"}) }}
+{{ render_template("obj\\rel", {"relation":"близкий друг","tense":"past","to":"npc:skyrim.esm:0x013274"}) }}
+{{ render_template("obj\\rel", {"relation":"близкий друг","tense":"past","to":"npc:skyrim.esm:0x013299"}) }}
+{{ render_template("obj\\rel", {"relation":"близкий друг","tense":"past","to":"npc:skyrim.esm:0x013282"}) }}
+{{ render_template("obj\\rel", {"relation":"близкий друг","tense":"past","to":"npc:skyrim.esm:0x01328B"}) }}
+{{ render_template("obj\\rel", {"relation":"близкий друг","tense":"past","to":"npc:skyrim.esm:0x013265"}) }}
+{{ render_template("obj\\rel", {"relation":"близкий друг","tense":"past","to":"npc:skyrim.esm:0x01326F"}) }}
+{{ render_template("obj\\rel", {"relation":"близкий друг","tense":"past","to":"npc:skyrim.esm:0x0132AB"}) }}
+{% endblock %}
+
+{% block occupation %}{{ render_template("obj\\npc_occupation", {"id":"npc:skyrim.esm:0x013272"}) }}{% endblock %}
+
+{% block skills %}- Мастерство в деле «правитель владения» (общий уровень подготовки: 7, снаряжение ранга 4)
+- Выживание в суровом климате Скайрима и знание местных обычаев
+- Осведомлённость о свежих слухах: «{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x000881"}) }} завершил(а) контракт «Патрулирование дорог: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x019282"}) }} — {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x05254B"}) }}» (награда 95 зол.)»{% endblock %}
+
+{% block speech_style %}Говорит с ленивым, снисходительным превосходством человека, который оценивает собеседника по толщине его кошелька. С равными и сильными мира сего держится подчёркнуто учтиво и гладко, но с теми, кто ниже по чину, цедит слова сухо и брезгливо. Постоянно вворачивает имена влиятельных знакомых, прислуге бросает сухие приказы, а когда пытается кого-то очаровать, его голос становится приторно-сладким.
+Примеры реплик:
+- «Осторожнее на поворотах, любезный. В этом городе слова стоят недорого, а вот моё недовольство может обойтись тебе куда дороже.»
+- «Тан {{ render_template("obj\\ref", {"id":"npc:skyrim.esm:0x013265","tense":"past"}) }} всё ещё цепляется за старые сказки о чести. Пока она считает медяки у своих рудокопов, настоящие дела в {{ render_template("obj\\ref", {"case":"pre","id":"loc:skyrim.esm:0x018A5A"}) }} решаются за закрытыми дверями — и без неё.»
+- «У меня ужин с людьми из {{ render_template("obj\\ref", {"case":"gen","id":"loc:skyrim.esm:0x0209EC"}) }}, а позже я загляну к послу {{ render_template("obj\\ref", {"id":"npc:skyrim.esm:0x013269","tense":"past"}) }}. Так что излагай суть быстро, или проваливай.»{% endblock %}

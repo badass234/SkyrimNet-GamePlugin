@@ -59,7 +59,7 @@ class SkyLiveStage3TestSuite(unittest.TestCase):
             "FACT": 6,
             "NPC_": 300 + resident_cnt,
             "CELL": 1,
-            "REFR": 2,
+            "REFR": 11,
             "ACHR": 300 + resident_cnt,
             "QUST": 12,
             "PACK": 7,
@@ -154,7 +154,7 @@ class SkyLiveStage3TestSuite(unittest.TestCase):
         self.assertEqual(hcell["parent_grups"][:3], [(0, 0x4C4C4543), (2, 4), (3, 8)])
 
         refrs = sorted(self.by_type["REFR"], key=lambda r: r["fid"])
-        self.assertEqual([r["fid"] for r in refrs], [0x05000951, 0x05000952])
+        self.assertEqual([r["fid"] for r in refrs], list(range(0x05000951, 0x0500095C)))
         for rr in refrs:
             self.assertEqual(rr["flags"], 0x00000400)
 
@@ -167,13 +167,13 @@ class SkyLiveStage3TestSuite(unittest.TestCase):
         for i, ref in enumerate(migrant_achrs):
             self.assertEqual(ref["fid"], 0x05000A01 + i)
             self.assertEqual(ref["edid"], f"SkyLive_MigrantRef_{i + 1:04d}")
-            self.assertEqual(ref["flags"], 0x00000400)
+            self.assertEqual(ref["flags"], 0x00000C00)
             name_fid = struct.unpack("<I", next(sd for st, sd in ref["subs"] if st == b"NAME"))[0]
             self.assertEqual(name_fid, 0x05000801 + i)
         for i, ref in enumerate(resident_achrs):
             self.assertEqual(ref["fid"], 0x05002001 + i)
             self.assertEqual(ref["edid"], f"SkyLive_ResRef_{i + 1:04d}")
-            self.assertEqual(ref["flags"], 0x00000400)
+            self.assertEqual(ref["flags"], 0x00000C00)
             name_fid = struct.unpack("<I", next(sd for st, sd in ref["subs"] if st == b"NAME"))[0]
             self.assertEqual(name_fid, 0x05001001 + i)
 
@@ -273,9 +273,12 @@ class SkyLiveStage3TestSuite(unittest.TestCase):
         vis_lines = [ln for ln in ini95.splitlines() if ln.startswith("filterByNpcs=")]
         self.assertGreater(len(vis_lines), 0)
         for ln in vis_lines:
-            self.assertRegex(ln, r"^filterByNpcs=SkyLiveSandbox\.esp\|[0-9A-F]+:(?:copyVisualStyle|skin)=")
-        self.assertIn("filterByEssential=true:filterByNpcsExcluded=Skyrim.esm|000007:setEssential=false:setProtected=false", ini91)
-        self.assertIn("filterByProtected=true:filterByNpcsExcluded=Skyrim.esm|000007:setProtected=false", ini91)
+            self.assertRegex(
+                ln,
+                r"^filterByNpcs=SkyLiveSandbox\.esp\|[0-9A-F]+:(?:copyVisualStyle|skin|voiceType|setFlags|removeFlags|race)=",
+            )
+        self.assertNotIn("filterByEssential=true", ini91)
+        self.assertNotIn("filterByProtected=true", ini91)
         self.assertIn("filterByKeywords=Skyrim.esm|035D59:setPcLevelMult=false:level=65", ini92)
         self.assertIn("filterByFactions=Skyrim.esm|01BCC0:filterByPCLevelMult=true:setPcLevelMult=false:level=10", ini92)
         self.assertIn("filterByFactions=Skyrim.esm|043599:filterByPCLevelMult=true:setPcLevelMult=false:level=12", ini92)

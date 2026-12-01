@@ -1,0 +1,27 @@
+{#- SkyLive LoreObject Owner=npc:3dnpc.esp:0x1A79EB Gen=0 -#}
+
+{% block summary %}{{ render_template("obj\\npc_summary", {"id":"npc:3dnpc.esp:0x1A79EB"}) }} На 17 Последнего зерна, 4Э 211, 08:00 числится погибшим: пал 1 Середины года, 4Э 203 (причина: {{ render_template("obj\\ref", {"id":"npc:dawnguard.esm:0x01541E","tense":"past"}) }} (Гарнизон: {{ render_template("obj\\ref", {"id":"loc:dawnguard.esm:0x004C1F"}) }})).{% endblock %}
+
+{% block interject_summary %}{{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x1A79EB","tense":"past"}) }} охотно вступает в разговор, когда речь заходит о событиях в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A56"}) }}», делах фракции «{{ render_template("obj\\ref", {"id":"fact:skylive:Mercenaries"}) }}», опасностях на дорогах, контрактах и наградах, а также о заметных переменах последних лет в Скайриме.{% endblock %}
+
+{% block background %}За минувшее десятилетие (до 17 Последнего зерна, 4Э 211, 08:00) {{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x1A79EB","tense":"past"}) }} прожил неспокойные годы гражданских перемен и нападений чудовищ, закрепившись за локацией «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A56"}) }}» ({{ render_template("obj\\ref", {"id":"fact:skylive:Mercenaries"}) }}). Ключевые вехи биографии по хроникам: [13 Второго зерна, 4Э 203] Исследовал(а) урочище «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x0D5675"}) }}» и собрал(а) находки; [14 Второго зерна, 4Э 203] Продал(а) трофеи из экспедиции в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A58"}) }}» на 54 зол.; [17 Второго зерна, 4Э 203] Выполнил(а) контракт «Зачистка логова: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x01915E"}) }}» и получил(а) 180 зол.; [20 Второго зерна, 4Э 203] Выполнил(а) контракт «Зачистка логова: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018EEE"}) }}» и получил(а) 180 зол.; [26 Второго зерна, 4Э 203] Исследовал(а) урочище «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x0E9DA7"}) }}» и собрал(а) находки; [27 Второго зерна, 4Э 203] Продал(а) трофеи из экспедиции в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018E41"}) }}» на 54 зол.; [28 Второго зерна, 4Э 203] Исследовал(а) урочище «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018E32"}) }}» и собрал(а) находки; [29 Второго зерна, 4Э 203] Продал(а) трофеи из экспедиции в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018E41"}) }}» на 26 зол.. На счету {{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x1A79EB","tense":"past"}) }}: выполненных мировых контрактов — 13, автономных экспедиций — 161, подтверждённых побед в боях — 0. Жизненный путь оборвался 1 Середины года, 4Э 203: {{ render_template("obj\\ref", {"id":"npc:dawnguard.esm:0x01541E","tense":"past"}) }} (Гарнизон: {{ render_template("obj\\ref", {"id":"loc:dawnguard.esm:0x004C1F"}) }}).{% endblock %}
+
+{% block personality %}Закалённый, решительный и привыкший рассчитывать на сталь и выдержку характер. {{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x1A79EB","tense":"past"}) }} уважает тех, кто держит слово в трудный час. Ценит твёрдый расчёт и приберегает заработанное (292 зол. в кошеле). В разговоре опирается на собственный опыт жизни в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A56"}) }}».{% endblock %}
+
+{% block appearance %}{{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x1A79EB","tense":"past"}) }} выглядит как типичный норд зрелого склада, со следами жизни под северным небом Скайрима; носитель основательной экипировки высокого разбора. Во взгляде читается привычка внимательно оценивать собеседника.{% endblock %}
+
+{% block aspirations %}- Упрочить своё положение в локации «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A56"}) }}» и пережить неспокойные времена в Скайриме
+- Браться за прибыльные контракты владения и исследовать опасные руины без напрасного риска
+- Преумножить уже заработанную славу (текущая известность: 1314){% endblock %}
+
+{% block relationships %}
+{{ render_template("obj\\rel", {"relation":"должник","to":"npc:skylivesandbox.esp:0x00086E"}) }}
+{% endblock %}
+
+{% block occupation %}{{ render_template("obj\\npc_occupation", {"id":"npc:3dnpc.esp:0x1A79EB"}) }}{% endblock %}
+
+{% block skills %}- Мастерство в деле «авантюрист» (общий уровень подготовки: 23, снаряжение ранга 4)
+- Тактический бой на трактах, владение оружием и оценка угроз в развалинах
+- Осведомлённость о свежих слухах: «{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x0008AB"}) }} завершил(а) контракт «Торговая доставка: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x019282"}) }} — {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A58"}) }}» (награда 95 зол.)»{% endblock %}
+
+{% block speech_style %}Держится уверенно и веско, как человек, видевший немало схваток и дальних дорог. Говорит живо и хвастливо, но за байками прячется трезвый расчёт и память о паре смертельных ошибок. В речи — нордская прямота, упрямство и вера в старые обычаи. В разговоре опирается на дела «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A56"}) }}» и то, что слышал на дорогах. Пример реплики: «Руины? Плата вперёд. И если я не вернусь к закату — считай, что тебе повезло».{% endblock %}

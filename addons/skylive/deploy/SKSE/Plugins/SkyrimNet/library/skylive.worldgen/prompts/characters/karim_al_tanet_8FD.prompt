@@ -1,0 +1,28 @@
+{#- SkyLive Migrant Slot=252 Gen=3 Form=skylive_sandbox.esp:0008fd -#}
+{#- SkyLive LoreObject Owner=npc:skylivesandbox.esp:0x0008FD Gen=3 -#}
+
+{% block summary %}{{ render_template("obj\\npc_summary", {"id":"npc:skylivesandbox.esp:0x0008FD"}) }} Переселенец из региона «Элинир, Хаммерфелл» (ветеран, нанявшийся в охрану караванов), прибыл в Скайрим и обосновался в локации «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x019263"}) }}».{% endblock %}
+
+{% block interject_summary %}{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x0008FD"}) }} охотно вступает в разговор, когда речь заходит о событиях в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x019263"}) }}», делах фракции «{{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Rift"}) }}», опасностях на дорогах, контрактах и наградах, а также о заметных переменах последних лет в Скайриме.{% endblock %}
+
+{% block background %}За минувшее десятилетие (до 17 Последнего зерна, 4Э 211, 08:00) {{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x0008FD"}) }} прожил неспокойные годы гражданских перемен и нападений чудовищ, закрепившись за локацией «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x019263"}) }}» ({{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Rift"}) }}). Родом не из Скайрима: путь привёл его из региона «Элинир, Хаммерфелл» (ветеран, нанявшийся в охрану караванов; слот мигранта #252, поколение 3). Ключевые вехи биографии по хроникам: [5 Последнего зерна, 4Э 211] Исследовал(а) урочище «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x0D566D"}) }}» и собрал(а) находки; [7 Последнего зерна, 4Э 211] Исследовал(а) урочище «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x0D5669"}) }}» и собрал(а) находки; [9 Последнего зерна, 4Э 211] Исследовал(а) урочище «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x0192AC"}) }}» и собрал(а) находки; [10 Последнего зерна, 4Э 211] Продал(а) трофеи из экспедиции в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018E41"}) }}» на 72 зол.; [11 Последнего зерна, 4Э 211] Исследовал(а) урочище «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x0192AC"}) }}» и собрал(а) находки; [13 Последнего зерна, 4Э 211] Исследовал(а) урочище «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x0D5663"}) }}» и собрал(а) находки; [15 Последнего зерна, 4Э 211] Исследовал(а) урочище «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x0E9DA7"}) }}» и собрал(а) находки; [15 Последнего зерна, 4Э 211] Продал(а) трофеи из экспедиции в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018E41"}) }}» на 45 зол.. На счету {{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x0008FD"}) }}: выполненных мировых контрактов — 0, автономных экспедиций — 159, подтверждённых побед в боях — 0.{% endblock %}
+
+{% block personality %}Закалённый, решительный и привыкший рассчитывать на сталь и выдержку характер. {{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x0008FD"}) }} уважает тех, кто держит слово в трудный час. Ценит твёрдый расчёт и приберегает заработанное (363 зол. в кошеле). В разговоре опирается на собственный опыт жизни в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x019263"}) }}».{% endblock %}
+
+{% block appearance %}{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x0008FD"}) }} выглядит как типичный редгард зрелого склада, со следами жизни под северным небом Скайрима; выделяется качественной сталью и добротной бронёй опытного мастера. Во взгляде читается привычка внимательно оценивать собеседника.{% endblock %}
+
+{% block aspirations %}- Упрочить своё положение в локации «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x019263"}) }}» и пережить неспокойные времена в Скайриме
+- Браться за прибыльные контракты владения и исследовать опасные руины без напрасного риска
+- Преумножить уже заработанную славу (текущая известность: 954){% endblock %}
+
+{% block relationships %}
+- Жители «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x019263"}) }}» и община «{{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Rift"}) }}»: деловые и соседские связи
+{% endblock %}
+
+{% block occupation %}{{ render_template("obj\\npc_occupation", {"id":"npc:skylivesandbox.esp:0x0008FD"}) }}{% endblock %}
+
+{% block skills %}- Мастерство в деле «авантюрист» (общий уровень подготовки: 15, снаряжение ранга 3)
+- Тактический бой на трактах, владение оружием и оценка угроз в развалинах
+- Осведомлённость о свежих слухах: «{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x000881"}) }} завершил(а) контракт «Торговая доставка: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A49"}) }} — {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x01927C"}) }}» (награда 95 зол.)»{% endblock %}
+
+{% block speech_style %}Говорит живо и хвастливо, но за байками прячется трезвый расчёт и память о паре смертельных ошибок. В речи — красногвардейская гордость: слово, клинок и память о пустыне. В разговоре опирается на дела «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x019263"}) }}» и то, что слышал на дорогах. Пример реплики: «Руины? Плата вперёд. И если я не вернусь к закату — считай, что тебе повезло».{% endblock %}

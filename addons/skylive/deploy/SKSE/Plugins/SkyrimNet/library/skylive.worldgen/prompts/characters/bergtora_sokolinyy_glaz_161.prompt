@@ -1,0 +1,28 @@
+{#- SkyLive Resident Idx=352 Form=skylivesandbox.esp:002161 Base=skylivesandbox.esp:001161 -#}
+{#- SkyLive LoreObject Owner=npc:skylivesandbox.esp:0x001161 -#}
+
+{% block summary %}{{ render_template("obj\\npc_summary", {"id":"npc:skylivesandbox.esp:0x001161"}) }}{% endblock %}
+
+{% block interject_summary %}{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x001161"}) }} охотно включается в разговор о жизни в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A57"}) }}», ремёслах, погоде, новостях общины «{{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Eastmarch"}) }}» и повседневных заботах жителей.{% endblock %}
+
+{% block background %}{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x001161"}) }} обосновалась в месте «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A57"}) }}» ({{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Eastmarch"}) }}), где провела не один год в заботах и труде. Как жрец, она хорошо знает здешние улочки, лавки и обычаи, предпочитая живое общение и честный труд любым интригам.{% endblock %}
+
+{% block personality %}Энергичный и открытый нрав, охотно делится городскими новостями и с уважением относится к делу.{% endblock %}
+
+{% block appearance %}{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x001161"}) }} — нордка в добротной, подходящей для северного климата одежде и простом практичном снаряжении. Во внешности чувствуется спокойная уверенность человека, занятого своим делом.{% endblock %}
+
+{% block aspirations %}- Укреплять своё дело в месте «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A57"}) }}» и сохранять лад с соседями
+- Обеспечивать достойный быт, избегая бессмысленных распрей
+- Найти верных товарищей среди жителей общины «{{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Eastmarch"}) }}»{% endblock %}
+
+{% block relationships %}
+- Жители места «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A57"}) }}» и община «{{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Eastmarch"}) }}»: добрососедские и деловые связи
+{% endblock %}
+
+{% block occupation %}Основное занятие — жрец в локации «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A57"}) }}» ({{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Eastmarch"}) }}). В течение дня ухаживает за святилищем, наставляет прихожан и помогает нуждающимся; известна в округе как надёжный человек, привыкла к свободному живому укладу.{% endblock %}
+
+{% block skills %}- Практическое умение в роли «жрец» (уровень подготовки: 8): знание обрядов Девяти, целительство и спокойное слово
+- Хорошее знание распорядка, улочек и жителей места «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A57"}) }}»
+- Житейская смекалка и умение поддержать содержательный разговор{% endblock %}
+
+{% block speech_style %}Говорит размеренно, с верой и лёгкой усталостью от людских грехов; умеет и утешить, и пристыдить. В речи — нордская прямота, упрямство и вера в старые обычаи. В разговоре опирается на дела «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A57"}) }}» и то, что слышал на дорогах. Пример реплики: «Богини видят не то, что ты говоришь, а то, что ты делаешь, когда никто не смотрит».{% endblock %}

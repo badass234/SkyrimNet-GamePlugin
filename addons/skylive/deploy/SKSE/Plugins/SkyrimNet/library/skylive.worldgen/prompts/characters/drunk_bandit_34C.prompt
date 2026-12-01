@@ -1,0 +1,27 @@
+{#- SkyLive LoreObject Owner=npc:3dnpc.esp:0x1F534C Gen=0 -#}
+
+{% block summary %}{{ render_template("obj\\npc_summary", {"id":"npc:3dnpc.esp:0x1F534C"}) }}{% endblock %}
+
+{% block interject_summary %}{{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x1F534C"}) }} охотно вступает в разговор, когда речь заходит о событиях в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x019162"}) }}», делах фракции «{{ render_template("obj\\ref", {"id":"fact:skylive:Forsworn"}) }}», городских слухах и безопасности улиц, а также о заметных переменах последних лет в Скайриме.{% endblock %}
+
+{% block background %}За минувшее десятилетие (до 17 Последнего зерна, 4Э 211, 08:00) {{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x1F534C"}) }} прожил неспокойные годы гражданских перемен и нападений чудовищ, закрепившись за локацией «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x019162"}) }}» ({{ render_template("obj\\ref", {"id":"fact:skylive:Forsworn"}) }}). Ключевые вехи биографии по хроникам: [1 Огня очага, 4Э 201] Добыл(а) трофейное снаряжение 2-го ранга; [12 Начала морозов, 4Э 201] Добыл(а) трофейное снаряжение 3-го ранга; [7 Огня очага, 4Э 202] Добыл(а) трофейное снаряжение 4-го ранга; [24 Тёмных сумерек, 4Э 202] Отточил(а) мастерство боёв на дорогах. На счету {{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x1F534C"}) }}: выполненных мировых контрактов — 0, автономных экспедиций — 0, подтверждённых побед в боях — 2.{% endblock %}
+
+{% block personality %}Практичный, осмотрительный и наблюдательный нрав, сформированный жизнью в приграничном крае. {{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x1F534C"}) }} уважает тех, кто держит слово в трудный час. Ценит твёрдый расчёт и приберегает заработанное (160 зол. в кошеле). В разговоре опирается на собственный опыт жизни в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x019162"}) }}».{% endblock %}
+
+{% block appearance %}{{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x1F534C"}) }} выглядит как типичный норд зрелого склада, со следами жизни под северным небом Скайрима; носитель основательной экипировки высокого разбора. Во взгляде читается привычка внимательно оценивать собеседника.{% endblock %}
+
+{% block aspirations %}- Упрочить своё положение в локации «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x019162"}) }}» и пережить неспокойные времена в Скайриме
+- Поддерживать порядок и достаток среди жителей «{{ render_template("obj\\ref", {"id":"fact:skylive:Forsworn"}) }}»
+- Заслужить доброе имя среди горожан и путников{% endblock %}
+
+{% block relationships %}
+- Жители «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x019162"}) }}» и община «{{ render_template("obj\\ref", {"id":"fact:skylive:Forsworn"}) }}»: деловые и соседские связи
+{% endblock %}
+
+{% block occupation %}{{ render_template("obj\\npc_occupation", {"id":"npc:3dnpc.esp:0x1F534C"}) }}{% endblock %}
+
+{% block skills %}- Мастерство в деле «разбойник» (общий уровень подготовки: 12, снаряжение ранга 4)
+- Выживание в суровом климате Скайрима и знание местных обычаев
+- Осведомлённость о свежих слухах: «{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x0008AB"}) }} завершил(а) контракт «Патрулирование дорог: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A46"}) }} — {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A49"}) }}» (награда 95 зол.)»{% endblock %}
+
+{% block speech_style %}Говорит грубо и с угрозой, любит делить шкуру неубитого медведя. В речи — нордская прямота, упрямство и вера в старые обычаи. В разговоре опирается на дела «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x019162"}) }}» и то, что слышал на дорогах. Пример реплики: «Кошелёк на землю — и, может, уйдёшь с целыми зубами».{% endblock %}

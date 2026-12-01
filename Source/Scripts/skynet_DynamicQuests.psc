@@ -14,6 +14,7 @@ Function Maintenance()
 
     SkyrimNetApi.RegisterDecorator("dq_active_quests", "skynet_DynamicQuests", "DecoratorActiveQuests")
     SkyrimNetApi.RegisterDecorator("dq_real_entities", "skynet_DynamicQuests", "DecoratorRealEntities")
+    SkyrimNetApi.RegisterDecorator("dq_actor_coords", "skynet_DynamicQuests", "DecoratorActorCoords")
     SkyrimNetApi.RegisterDecorator("dq_nearby_locks", "skynet_DynamicQuests", "DecoratorNearbyLocks")
 
     String q = StringUtil.AsChar(34)
@@ -66,23 +67,74 @@ Function Maintenance()
         "skynet_DynamicQuests", "GrantPromisedItem_Execute", \
         "", "PAPYRUS_CUSTOM", 7, grantSchema, "items")
 
+    ; SkyLive quest coordinator: share ModEvent callback name with skynet_ChoiceOverlay on quest 0x001300
+    RegisterForModEvent("SkyrimNet_SpeechStarted", "OnSkyrimNetDialogueSignal")
+    StorageUtil.SetFloatValue(self, "SkyLive_Coord_Inflight", 0.0)
+    StorageUtil.SetFloatValue(self, "SkyLive_Coord_Last", 0.0)
+    StorageUtil.SetIntValue(self, "SkyLive_Coord_Dirty", 1)
+    StorageUtil.SetFloatValue(self, "SkyLive_Coord_DueAt", Utility.GetCurrentRealTime() + 5.0)
+    RegisterForSingleUpdate(5.0)
+
     ; Pass 1: Restore runtime quest titles/objectives and backfill giver metadata on load
     Int i = 0
     While i < SLOT_COUNT
         Quest q = GetSlotQuest(i)
         If q && StorageUtil.GetIntValue(q, KEY_ACTIVE, 0) == 1
-            String savedTitle = StorageUtil.GetStringValue(q, KEY_TITLE, "")
-            If savedTitle != ""
-                q.SetName(savedTitle)
-            EndIf
-            String savedObj = StorageUtil.GetStringValue(q, KEY_OBJ_TEXT, "")
-            Int curStage = q.GetCurrentStageID()
-            If savedObj != "" && curStage >= 10 && curStage < 100
-                PO3_SKSEFunctions.SetObjectiveText(q, savedObj, curStage)
-            EndIf
-            If StorageUtil.GetFormValue(q, "SkyrimNet_DQ_Giver", None) == None
-                ReferenceAlias ga = q.GetAliasById(0) as ReferenceAlias
-                If ga && ga.GetReference()
+            Form savedGiver = StorageUtil.GetFormValue(q, "SkyrimNet_DQ_Giver", None)
+            ReferenceAlias ga = q.GetAliasById(0) as ReferenceAlias
+            If !q.IsRunning() && savedGiver == None && (!ga || !ga.GetReference())
+                q.SetObjectiveDisplayed(10, False, False)
+                q.SetObjectiveDisplayed(20, False, False)
+                q.SetObjectiveDisplayed(25, False, False)
+                q.SetObjectiveDisplayed(30, False, False)
+                q.SetObjectiveDisplayed(31, False, False)
+                q.SetObjectiveDisplayed(32, False, False)
+                q.SetObjectiveDisplayed(33, False, False)
+                q.SetActive(False)
+                q.Stop()
+                q.Reset()
+                StorageUtil.SetIntValue(q, KEY_ACTIVE, 0)
+                StorageUtil.UnsetFormValue(q, "SkyrimNet_DQ_Giver")
+                StorageUtil.UnsetStringValue(q, "SkyrimNet_DQ_GiverName")
+                StorageUtil.UnsetStringValue(q, KEY_TITLE)
+                StorageUtil.UnsetStringValue(q, KEY_OBJ_TEXT)
+                StorageUtil.UnsetStringValue(q, KEY_SUMMARY)
+                StorageUtil.UnsetStringValue(q, KEY_APPROACH)
+                StorageUtil.UnsetStringValue(q, "SkyrimNet_DQ_Obj_10")
+                StorageUtil.UnsetStringValue(q, "SkyrimNet_DQ_Obj_20")
+                StorageUtil.UnsetStringValue(q, "SkyrimNet_DQ_Obj_25")
+            Else
+                String savedTitle = StorageUtil.GetStringValue(q, KEY_TITLE, "")
+                If savedTitle != ""
+                    q.SetName(savedTitle)
+                EndIf
+                String savedObj = StorageUtil.GetStringValue(q, KEY_OBJ_TEXT, "")
+                Int curStage = q.GetCurrentStageID()
+                If savedObj != "" && curStage >= 10 && curStage < 100
+                    PO3_SKSEFunctions.SetObjectiveText(q, savedObj, curStage)
+                EndIf
+                If curStage >= 20
+                    String obj10 = StorageUtil.GetStringValue(q, "SkyrimNet_DQ_Obj_10", "")
+                    If obj10 == ""
+                        obj10 = savedTitle
+                    EndIf
+                    If obj10 != ""
+                        PO3_SKSEFunctions.SetObjectiveText(q, obj10, 10)
+                    EndIf
+                EndIf
+                If curStage > 20
+                    String obj20 = StorageUtil.GetStringValue(q, "SkyrimNet_DQ_Obj_20", "")
+                    If obj20 != ""
+                        PO3_SKSEFunctions.SetObjectiveText(q, obj20, 20)
+                    EndIf
+                EndIf
+                If curStage > 25
+                    String obj25 = StorageUtil.GetStringValue(q, "SkyrimNet_DQ_Obj_25", "")
+                    If obj25 != ""
+                        PO3_SKSEFunctions.SetObjectiveText(q, obj25, 25)
+                    EndIf
+                EndIf
+                If savedGiver == None && ga && ga.GetReference()
                     ObjectReference gRef = ga.GetReference()
                     StorageUtil.SetFormValue(q, "SkyrimNet_DQ_Giver", gRef as Form)
                     StorageUtil.SetStringValue(q, "SkyrimNet_DQ_GiverName", gRef.GetDisplayName())
@@ -132,6 +184,9 @@ Function Maintenance()
                 StorageUtil.UnsetStringValue(qi, KEY_OBJ_TEXT)
                 StorageUtil.UnsetStringValue(qi, KEY_SUMMARY)
                 StorageUtil.UnsetStringValue(qi, KEY_APPROACH)
+                StorageUtil.UnsetStringValue(qi, "SkyrimNet_DQ_Obj_10")
+                StorageUtil.UnsetStringValue(qi, "SkyrimNet_DQ_Obj_20")
+                StorageUtil.UnsetStringValue(qi, "SkyrimNet_DQ_Obj_25")
             EndIf
         EndIf
         i += 1
@@ -177,7 +232,12 @@ Int Function FindSlotForActor(Actor akActor)
             ReferenceAlias giver = q.GetAliasById(0) as ReferenceAlias
             ReferenceAlias target = q.GetAliasById(1) as ReferenceAlias
             ReferenceAlias alt = q.GetAliasById(2) as ReferenceAlias
-            If (giver && giver.GetReference() == akActor) || (target && target.GetReference() == akActor) || (alt && alt.GetReference() == akActor)
+            ReferenceAlias helperAlias = q.GetAliasById(3) as ReferenceAlias
+            If (giver && giver.GetReference() == akActor) || (target && target.GetReference() == akActor) || (alt && alt.GetReference() == akActor) || (helperAlias && helperAlias.GetReference() == akActor)
+                Return i
+            EndIf
+            Form helperForm = StorageUtil.GetFormValue(q, "SkyrimNet_DQ_Helper", None)
+            If helperForm && helperForm == (akActor as Form)
                 Return i
             EndIf
             String savedGiverName = StorageUtil.GetStringValue(q, "SkyrimNet_DQ_GiverName", "")
@@ -215,24 +275,7 @@ String Function GetSlotTitleForActor(Actor akActor)
 EndFunction
 
 Int Function StartDynamicContract(Actor akGiver, Actor akTarget, String asTitle, String asObjective, String asSummary)
-    Int existingSlot = -1
-    If akGiver
-        String giverName = akGiver.GetDisplayName()
-        Int i = 0
-        While i < SLOT_COUNT && existingSlot < 0
-            Quest cand = GetSlotQuest(i)
-            If cand && StorageUtil.GetIntValue(cand, KEY_ACTIVE, 0) == 1
-                Form cg = StorageUtil.GetFormValue(cand, "SkyrimNet_DQ_Giver", None)
-                ReferenceAlias cga = cand.GetAliasById(0) as ReferenceAlias
-                String cgn = StorageUtil.GetStringValue(cand, "SkyrimNet_DQ_GiverName", "")
-                String ct = StorageUtil.GetStringValue(cand, KEY_TITLE, "")
-                If (cg && cg == (akGiver as Form)) || (cga && cga.GetReference() == akGiver) || (giverName != "" && cgn == giverName) || (!cg && asTitle != "" && ct == asTitle)
-                    existingSlot = i
-                EndIf
-            EndIf
-            i += 1
-        EndWhile
-    EndIf
+    Int existingSlot = FindSlotForActor(akGiver)
 
     If existingSlot >= 0
         Quest q = GetSlotQuest(existingSlot)
@@ -254,7 +297,8 @@ Int Function StartDynamicContract(Actor akGiver, Actor akTarget, String asTitle,
             q.SetName(finalTitle)
             StorageUtil.SetStringValue(q, KEY_TITLE, finalTitle)
         EndIf
-        If akGiver
+        Form existingGiver = StorageUtil.GetFormValue(q, "SkyrimNet_DQ_Giver", None)
+        If akGiver && (!existingGiver || existingGiver == (akGiver as Form))
             ReferenceAlias giverAlias = q.GetAliasById(0) as ReferenceAlias
             If giverAlias
                 giverAlias.ForceRefTo(akGiver)
@@ -262,7 +306,7 @@ Int Function StartDynamicContract(Actor akGiver, Actor akTarget, String asTitle,
             StorageUtil.SetFormValue(q, "SkyrimNet_DQ_Giver", akGiver as Form)
             StorageUtil.SetStringValue(q, "SkyrimNet_DQ_GiverName", akGiver.GetDisplayName())
         EndIf
-        If akTarget
+        If akTarget && (!existingGiver || (akTarget as Form) != existingGiver)
             ReferenceAlias targetAlias = q.GetAliasById(1) as ReferenceAlias
             If targetAlias
                 targetAlias.ForceRefTo(akTarget)
@@ -286,10 +330,12 @@ Int Function StartDynamicContract(Actor akGiver, Actor akTarget, String asTitle,
             q.SetStage(20)
             PO3_SKSEFunctions.SetObjectiveText(q, objText, 20)
             q.SetObjectiveDisplayed(20, True, True)
+            StorageUtil.SetStringValue(q, "SkyrimNet_DQ_Obj_20", objText)
         Else
             q.SetObjectiveDisplayed(curStage, False, False)
             PO3_SKSEFunctions.SetObjectiveText(q, objText, curStage)
             q.SetObjectiveDisplayed(curStage, True, True)
+            StorageUtil.SetStringValue(q, "SkyrimNet_DQ_Obj_" + curStage, objText)
         EndIf
         StorageUtil.SetStringValue(q, KEY_OBJ_TEXT, objText)
         If asSummary != ""
@@ -345,6 +391,9 @@ Int Function StartDynamicContract(Actor akGiver, Actor akTarget, String asTitle,
     StorageUtil.SetStringValue(q, KEY_SUMMARY, asSummary)
     StorageUtil.SetStringValue(q, KEY_APPROACH, "")
     StorageUtil.SetStringValue(q, KEY_OBJ_TEXT, objText)
+    StorageUtil.SetStringValue(q, "SkyrimNet_DQ_Obj_10", objText)
+    StorageUtil.UnsetStringValue(q, "SkyrimNet_DQ_Obj_20")
+    StorageUtil.UnsetStringValue(q, "SkyrimNet_DQ_Obj_25")
     StorageUtil.SetIntValue(q, KEY_TWIST, 0)
     If akGiver
         StorageUtil.SetFormValue(q, "SkyrimNet_DQ_Giver", akGiver as Form)
@@ -380,6 +429,7 @@ Function AdvanceBranch(Int aiSlot, String asApproach, String asObjective, String
     If asObjective != ""
         PO3_SKSEFunctions.SetObjectiveText(q, asObjective, nextStage)
         StorageUtil.SetStringValue(q, KEY_OBJ_TEXT, asObjective)
+        StorageUtil.SetStringValue(q, "SkyrimNet_DQ_Obj_" + nextStage, asObjective)
     EndIf
     q.SetObjectiveDisplayed(nextStage, True, True)
     q.SetActive(True)
@@ -407,6 +457,7 @@ Function TriggerTwist(Int aiSlot, Actor akAltTarget, String asObjective, String 
     If asObjective != ""
         PO3_SKSEFunctions.SetObjectiveText(q, asObjective, 25)
         StorageUtil.SetStringValue(q, KEY_OBJ_TEXT, asObjective)
+        StorageUtil.SetStringValue(q, "SkyrimNet_DQ_Obj_25", asObjective)
     EndIf
     q.SetObjectiveDisplayed(25, True, True)
     q.SetActive(True)
@@ -440,11 +491,16 @@ Function CompleteSlot(Int aiSlot, String asApproach, String asOutcomeSummary)
 
     StorageUtil.SetIntValue(q, KEY_ACTIVE, 0)
     StorageUtil.UnsetFormValue(q, "SkyrimNet_DQ_Giver")
+    StorageUtil.UnsetFormValue(q, "SkyrimNet_DQ_Helper")
     StorageUtil.UnsetStringValue(q, "SkyrimNet_DQ_GiverName")
     StorageUtil.UnsetStringValue(q, KEY_TITLE)
     StorageUtil.UnsetStringValue(q, KEY_OBJ_TEXT)
     StorageUtil.UnsetStringValue(q, KEY_SUMMARY)
     StorageUtil.UnsetStringValue(q, KEY_APPROACH)
+    StorageUtil.UnsetStringValue(q, "SkyrimNet_DQ_Obj_10")
+    StorageUtil.UnsetStringValue(q, "SkyrimNet_DQ_Obj_20")
+    StorageUtil.UnsetStringValue(q, "SkyrimNet_DQ_Obj_25")
+    StorageUtil.UnsetStringValue(q, "SkyrimNet_DQ_Plan")
     If asOutcomeSummary != ""
         SkyrimNetApi.AddWorldKnowledge(title + " (" + asApproach + "): " + asOutcomeSummary, "", False, 0.7, title)
         SkyrimNetApi.RegisterPersistentEvent("Динамический квест «" + title + "» завершён (" + asApproach + "): " + asOutcomeSummary, Game.GetPlayer(), None)
@@ -480,6 +536,18 @@ String Function DecoratorActiveQuests(Actor akActor) Global
             If ap != ""
                 out += " | Approach: " + ap
             EndIf
+            ReferenceAlias ta = q.GetAliasById(1) as ReferenceAlias
+            If ta && ta.GetReference()
+                out += " | Цель-персонаж: " + ta.GetReference().GetDisplayName()
+            EndIf
+            ReferenceAlias ha = q.GetAliasById(3) as ReferenceAlias
+            If ha && ha.GetReference()
+                out += " | Участник: " + ha.GetReference().GetDisplayName()
+            EndIf
+            String plan = StorageUtil.GetStringValue(q, "SkyrimNet_DQ_Plan", "")
+            If plan != ""
+                out += " | Шаги: " + plan
+            EndIf
             out += StringUtil.AsChar(10)
         EndIf
         i += 1
@@ -487,25 +555,63 @@ String Function DecoratorActiveQuests(Actor akActor) Global
     Return out
 EndFunction
 
+String Function DecoratorActorCoords(Actor akActor) Global
+    If !akActor
+        Return ""
+    EndIf
+    String cellName = ""
+    Cell c = akActor.GetParentCell()
+    If c
+        cellName = c.GetName()
+    EndIf
+    If cellName == ""
+        Location loc = (akActor as ObjectReference).GetCurrentLocation()
+        If loc
+            cellName = loc.GetName()
+        EndIf
+    EndIf
+    If cellName == ""
+        WorldSpace ws = (akActor as ObjectReference).GetWorldSpace()
+        If ws
+            cellName = ws.GetName()
+        EndIf
+    EndIf
+    Return (akActor.GetPositionX() as Int) + "," + (akActor.GetPositionY() as Int) + "," + (akActor.GetPositionZ() as Int) + "|" + cellName
+EndFunction
+
 String Function DecoratorRealEntities(Actor akActor) Global
+    If !akActor
+        Return ""
+    EndIf
+    String sight = SkyLiveSight.DescribeNpcSight(akActor)
+    If sight != ""
+        Return sight
+    EndIf
+
     Actor player = Game.GetPlayer()
+    ObjectReference origin = akActor as ObjectReference
+    If !origin
+        origin = player as ObjectReference
+    EndIf
     Actor[] loaded = PO3_SKSEFunctions.GetActorsByProcessingLevel(0)
-    If !loaded || loaded.Length == 0
+    If !loaded || loaded.Length == 0 || !origin
         Return ""
     EndIf
     String out = ""
     Int count = 0
     Int i = 0
-    While i < loaded.Length && count < 12
+    While i < loaded.Length && count < 10
         Actor a = loaded[i]
-        If a && a != player && a != akActor && !a.IsDead()
-            String dname = a.GetDisplayName()
-            If dname != ""
-                If out != ""
-                    out += ", "
+        If a && a != player && a != akActor && !a.IsDead() && !a.IsDisabled() && a.HasKeywordString("ActorTypeNPC")
+            If origin.GetDistance(a as ObjectReference) <= 1400.0
+                String dname = a.GetDisplayName()
+                If dname != ""
+                    If out != ""
+                        out += ", "
+                    EndIf
+                    out += dname
+                    count += 1
                 EndIf
-                out += dname
-                count += 1
             EndIf
         EndIf
         i += 1
@@ -524,7 +630,7 @@ Actor Function FindBestLoadedFallbackActor(Actor akExclude) Global
     Int i = 0
     While i < loaded.Length
         Actor a = loaded[i]
-        If a && a != player && a != akExclude && !a.IsDead() && a.GetDisplayName() != ""
+        If a && a != player && a != akExclude && !a.IsDead() && !a.IsDisabled() && a.HasKeywordString("ActorTypeNPC") && !a.HasKeywordString("ActorTypeAnimal") && !a.HasKeywordString("ActorTypeCreature") && !a.IsChild() && a.GetDisplayName() != ""
             Float dist = player.GetDistance(a)
             If dist < bestDist
                 bestDist = dist
@@ -560,7 +666,19 @@ Bool Function IsNonPersonTarget(String asName) Global
        SeverActionsNative.StringContains(asName, "гробниц") || SeverActionsNative.StringContains(asName, "курган") || SeverActionsNative.StringContains(asName, "логово") || \
        SeverActionsNative.StringContains(asName, "сундук") || SeverActionsNative.StringContains(asName, "двер") || \
        SeverActionsNative.StringContains(asName, "skeever") || SeverActionsNative.StringContains(asName, "rat") || SeverActionsNative.StringContains(asName, "bandit") || \
-       SeverActionsNative.StringContains(asName, "cellar") || SeverActionsNative.StringContains(asName, "basement")
+       SeverActionsNative.StringContains(asName, "cellar") || SeverActionsNative.StringContains(asName, "basement") || \
+       SeverActionsNative.StringContains(asName, "трактирщиц") || SeverActionsNative.StringContains(asName, "трактирщик") || \
+       SeverActionsNative.StringContains(asName, "хозяйк") || SeverActionsNative.StringContains(asName, "хозяин") || \
+       SeverActionsNative.StringContains(asName, "управител") || SeverActionsNative.StringContains(asName, "ярл") || \
+       SeverActionsNative.StringContains(asName, "хускарл") || SeverActionsNative.StringContains(asName, "кузнец") || \
+       SeverActionsNative.StringContains(asName, "торгов") || SeverActionsNative.StringContains(asName, "алхимик") || \
+       SeverActionsNative.StringContains(asName, "охотник") || SeverActionsNative.StringContains(asName, "гонец") || \
+       SeverActionsNative.StringContains(asName, "собак") || SeverActionsNative.StringContains(asName, "щен") || \
+       SeverActionsNative.StringContains(asName, "пёс") || SeverActionsNative.StringContains(asName, "пес") || \
+       SeverActionsNative.StringContains(asName, "лошад") || SeverActionsNative.StringContains(asName, "кошк") || \
+       SeverActionsNative.StringContains(asName, "puppy") || SeverActionsNative.StringContains(asName, "dog") || \
+       SeverActionsNative.StringContains(asName, "horse") || SeverActionsNative.StringContains(asName, "innkeeper") || \
+       SeverActionsNative.StringContains(asName, "steward")
         Return True
     EndIf
     Return False
@@ -899,6 +1017,9 @@ Bool Function Offer_IsEligible(Actor akActor, String contextJson, String paramsJ
     If !dq || !akActor || akActor == Game.GetPlayer() || akActor.IsDead()
         Return False
     EndIf
+    If akActor.HasKeywordString("ActorTypeAnimal") || akActor.HasKeywordString("ActorTypeCreature") || akActor.IsChild()
+        Return False
+    EndIf
     If dq.FindSlotForActor(akActor) >= 0
         Return True
     EndIf
@@ -928,16 +1049,9 @@ Function Offer_Execute(Actor akActor, String contextJson, String paramsJson) Glo
         If targetName == "" || SeverActionsNative.StringContains(akActor.GetDisplayName(), targetName) || IsNonPersonTarget(targetName)
             target = akActor
         Else
-            target = FindBestLoadedFallbackActor(akActor)
-            If !target
-                Debug.Trace("[SkyrimNet_DynamicQuests] Offer_Execute refused: no verified target for '" + targetName + "'")
-                Debug.Notification("Задание отменено: персонаж '" + targetName + "' не найден в мире")
-                Return
-            EndIf
-            String realName = target.GetDisplayName()
-            objective = "Связаться с " + realName + " (" + title + ")"
-            summary = "Поправка цели: " + realName + " вместо несуществующего '" + targetName + "'"
-            SkyrimNetApi.RegisterPersistentEvent("Коррекция цели квеста: вместо «" + targetName + "» выбран реальный персонаж " + realName + ".", akActor, target)
+            ; Unknown or unloaded name: keep the giver as placeholder marker and the original objective.
+            ; The SkyLive quest coordinator picks the real person from the world roster right after this line.
+            target = akActor
         EndIf
     EndIf
 
@@ -949,7 +1063,7 @@ Bool Function Branch_IsEligible(Actor akActor, String contextJson, String params
     If !dq || !akActor
         Return False
     EndIf
-    Return dq.HasActiveSlot()
+    Return dq.FindSlotForActor(akActor) >= 0
 EndFunction
 
 Function Branch_Execute(Actor akActor, String contextJson, String paramsJson) Global
@@ -959,7 +1073,7 @@ Function Branch_Execute(Actor akActor, String contextJson, String paramsJson) Gl
     EndIf
     Int slot = dq.FindSlotForActor(akActor)
     If slot < 0
-        slot = 0
+        Return
     EndIf
     String approach = SkyrimNetApi.GetJsonString(paramsJson, "approach", "peaceful")
     String objective = SkyrimNetApi.GetJsonString(paramsJson, "objective", "")
@@ -972,7 +1086,7 @@ Bool Function Twist_IsEligible(Actor akActor, String contextJson, String paramsJ
     If !dq || !akActor
         Return False
     EndIf
-    Return dq.HasActiveSlot()
+    Return dq.FindSlotForActor(akActor) >= 0
 EndFunction
 
 Function Twist_Execute(Actor akActor, String contextJson, String paramsJson) Global
@@ -982,7 +1096,7 @@ Function Twist_Execute(Actor akActor, String contextJson, String paramsJson) Glo
     EndIf
     Int slot = dq.FindSlotForActor(akActor)
     If slot < 0
-        slot = 0
+        Return
     EndIf
     String altName = SkyrimNetApi.GetJsonString(paramsJson, "alt_target_name", "")
     String objective = SkyrimNetApi.GetJsonString(paramsJson, "objective", "Проверить новую зацепку")
@@ -998,7 +1112,7 @@ Function Twist_Execute(Actor akActor, String contextJson, String paramsJson) Glo
     EndIf
 
     If !altActor
-        altActor = FindBestLoadedFallbackActor(akActor)
+        ; No random NPC substitution: the SkyLive quest coordinator re-plans the step with a real person.
         If !altActor
             Debug.Trace("[SkyrimNet_DynamicQuests] Twist_Execute refused: no verified alt target for '" + altName + "'")
             Return
@@ -1017,7 +1131,7 @@ Bool Function Complete_IsEligible(Actor akActor, String contextJson, String para
     If !dq || !akActor
         Return False
     EndIf
-    Return dq.HasActiveSlot()
+    Return dq.FindSlotForActor(akActor) >= 0
 EndFunction
 
 Function Complete_Execute(Actor akActor, String contextJson, String paramsJson) Global
@@ -1027,9 +1141,371 @@ Function Complete_Execute(Actor akActor, String contextJson, String paramsJson) 
     EndIf
     Int slot = dq.FindSlotForActor(akActor)
     If slot < 0
-        slot = 0
+        Return
     EndIf
     String approach = SkyrimNetApi.GetJsonString(paramsJson, "approach", "peaceful")
     String outcome = SkyrimNetApi.GetJsonString(paramsJson, "outcome_summary", "")
     dq.CompleteSlot(slot, approach, outcome)
+EndFunction
+
+; =============================================================================
+; SkyLive quest coordinator (async LLM: variant "quest_coordinator", prompt "skylive_quest_coordinator")
+; Runs after NPC lines near the player, checks quest steps against real events and the world roster,
+; advances / completes / merges quests and makes an NPC correct a non-existent name aloud.
+; =============================================================================
+
+Event OnSkyrimNetDialogueSignal(String eventName, String strArg, Float numArg, Form sender)
+    If eventName != "SkyrimNet_SpeechStarted"
+        Return
+    EndIf
+    Actor a = sender as Actor
+    Actor pl = Game.GetPlayer()
+    If !a || a == pl
+        Return
+    EndIf
+    If pl.GetDistance(a) > 3000.0
+        Return
+    EndIf
+    TryRequestCoordinator(False)
+EndEvent
+
+Event OnUpdate()
+    If StorageUtil.GetIntValue(self, "SkyLive_Coord_Dirty", 0) != 1
+        Return
+    EndIf
+    Float due = StorageUtil.GetFloatValue(self, "SkyLive_Coord_DueAt", 0.0)
+    If due > 0.0
+        Float now = Utility.GetCurrentRealTime()
+        If now < due && (due - now) < 60.0
+            Return
+        EndIf
+    EndIf
+    TryRequestCoordinator(True)
+EndEvent
+
+String Function ReplaceAll(String asText, String asFind, String asRep) Global
+    Int findLen = StringUtil.GetLength(asFind)
+    If asText == "" || findLen <= 0
+        Return asText
+    EndIf
+    String s = asText
+    Int repLen = StringUtil.GetLength(asRep)
+    Int searchFrom = 0
+    Int pos = StringUtil.Find(s, asFind, searchFrom)
+    While pos >= 0
+        Int totalLen = StringUtil.GetLength(s)
+        String left = ""
+        If pos > 0
+            left = StringUtil.Substring(s, 0, pos)
+        EndIf
+        String right = ""
+        Int tailStart = pos + findLen
+        If tailStart < totalLen
+            right = StringUtil.Substring(s, tailStart, 0)
+        EndIf
+        s = left + asRep + right
+        searchFrom = pos + repLen
+        If searchFrom >= StringUtil.GetLength(s)
+            Return s
+        EndIf
+        pos = StringUtil.Find(s, asFind, searchFrom)
+    EndWhile
+    Return s
+EndFunction
+
+String Function EscapeJsonCoord(String asText) Global
+    If asText == ""
+        Return ""
+    EndIf
+    String s = asText
+    String bs = StringUtil.AsChar(92)
+    s = ReplaceAll(s, bs, bs + bs)
+    s = ReplaceAll(s, StringUtil.AsChar(34), bs + StringUtil.AsChar(34))
+    s = ReplaceAll(s, StringUtil.AsChar(13), "")
+    s = ReplaceAll(s, StringUtil.AsChar(9), " ")
+    s = ReplaceAll(s, StringUtil.AsChar(10), bs + "n")
+    Return s
+EndFunction
+
+Function TryRequestCoordinator(Bool abForce)
+    Float now = Utility.GetCurrentRealTime()
+    Float inflight = StorageUtil.GetFloatValue(self, "SkyLive_Coord_Inflight", 0.0)
+    If inflight > 0.0 && inflight <= now && (now - inflight) < 120.0
+        StorageUtil.SetIntValue(self, "SkyLive_Coord_Dirty", 1)
+        StorageUtil.SetFloatValue(self, "SkyLive_Coord_DueAt", 0.0)
+        Return
+    EndIf
+    If !abForce
+        Float last = StorageUtil.GetFloatValue(self, "SkyLive_Coord_Last", 0.0)
+        If last > 0.0 && last <= now && (now - last) < 6.0
+            StorageUtil.SetIntValue(self, "SkyLive_Coord_Dirty", 1)
+            StorageUtil.SetFloatValue(self, "SkyLive_Coord_DueAt", last + 6.0)
+            Return
+        EndIf
+    EndIf
+    StorageUtil.SetIntValue(self, "SkyLive_Coord_Dirty", 0)
+    StorageUtil.SetFloatValue(self, "SkyLive_Coord_DueAt", 0.0)
+    StorageUtil.SetFloatValue(self, "SkyLive_Coord_Inflight", now)
+    StorageUtil.SetFloatValue(self, "SkyLive_Coord_Last", now)
+    String qch = StringUtil.AsChar(34)
+    String rawQuests = DecoratorActiveQuests(None)
+    String escQuests = EscapeJsonCoord(rawQuests)
+    String ctx = "{" + qch + "maxRecentEvents" + qch + ":50," + qch + "activeQuests" + qch + ":" + qch + escQuests + qch + "}"
+    Int queued = SkyrimNetApi.SendCustomPromptToLLM("skylive_quest_coordinator", "quest_coordinator", ctx, self as Quest, "skynet_DynamicQuests", "OnCoordinatorResponse")
+    If queued != 1
+        StorageUtil.SetFloatValue(self, "SkyLive_Coord_Inflight", 0.0)
+    EndIf
+EndFunction
+
+Function OnCoordinatorResponse(String response, Int success)
+    StorageUtil.SetFloatValue(self, "SkyLive_Coord_Inflight", 0.0)
+    Debug.Trace("[SkyLiveCoord] ok=" + success + " resp=" + response)
+    If success == 1 && response != "" && response != "{}"
+        ApplyCoordinatorResponse(response)
+    EndIf
+    If StorageUtil.GetIntValue(self, "SkyLive_Coord_Dirty", 0) == 1
+        StorageUtil.SetFloatValue(self, "SkyLive_Coord_DueAt", Utility.GetCurrentRealTime() + 2.0)
+    EndIf
+EndFunction
+
+; Flat JSON keys: a1..a3 act (edit|next|done|drop), t text, g target id, h helper id, p plan, o outcome, r approach; fw/fx/fr name fix
+Function ApplyCoordinatorResponse(String js)
+    ; Pass 1: apply non-closing updates and attach helpers first
+    Int i = 0
+    While i < SLOT_COUNT
+        String n = (i + 1) as String
+        String act = SkyrimNetApi.GetJsonString(js, "a" + n, "")
+        String t = SkyrimNetApi.GetJsonString(js, "t" + n, "")
+        String g = SkyrimNetApi.GetJsonString(js, "g" + n, "")
+        String h = SkyrimNetApi.GetJsonString(js, "h" + n, "")
+        String p = SkyrimNetApi.GetJsonString(js, "p" + n, "")
+        String o = SkyrimNetApi.GetJsonString(js, "o" + n, "")
+        String r = SkyrimNetApi.GetJsonString(js, "r" + n, "peaceful")
+        If act != "done" && act != "drop"
+            ApplyCoordinatorSlot(i, act, t, g, h, p, o, r)
+        EndIf
+        i += 1
+    EndWhile
+    ; Pass 2: apply done / drop after surviving slots hold their helpers
+    i = 0
+    While i < SLOT_COUNT
+        String n2 = (i + 1) as String
+        String act2 = SkyrimNetApi.GetJsonString(js, "a" + n2, "")
+        String t2 = SkyrimNetApi.GetJsonString(js, "t" + n2, "")
+        String g2 = SkyrimNetApi.GetJsonString(js, "g" + n2, "")
+        String h2 = SkyrimNetApi.GetJsonString(js, "h" + n2, "")
+        String p2 = SkyrimNetApi.GetJsonString(js, "p" + n2, "")
+        String o2 = SkyrimNetApi.GetJsonString(js, "o" + n2, "")
+        String r2 = SkyrimNetApi.GetJsonString(js, "r" + n2, "peaceful")
+        If act2 == "done" || act2 == "drop"
+            ApplyCoordinatorSlot(i, act2, t2, g2, h2, p2, o2, r2)
+        EndIf
+        i += 1
+    EndWhile
+    String fw = SkyrimNetApi.GetJsonString(js, "fw", "")
+    String fx = SkyrimNetApi.GetJsonString(js, "fx", "")
+    String fr = SkyrimNetApi.GetJsonString(js, "fr", "")
+    If fw != "" && fr != ""
+        ApplyNameFix(fw, fx, fr)
+    EndIf
+EndFunction
+
+Function ReleaseCasualFollowIfIdle(Actor akActor)
+    If !akActor || akActor.IsDead() || akActor.IsPlayerTeammate()
+        Return
+    EndIf
+    If FindSlotForActor(akActor) >= 0
+        Return
+    EndIf
+    If SeverActionsNativeExt.Native_GetIsFollower(akActor)
+        Return
+    EndIf
+    Int hasSA = SkyrimNetApi.HasPackage(akActor, "SeverActions_Follow")
+    Int hasSN = SkyrimNetApi.HasPackage(akActor, "FollowPlayer")
+    If hasSA <= 0 && hasSN <= 0
+        Return
+    EndIf
+    SeverActions_Follow sa = (Game.GetFormFromFile(0x000D62, "SeverActions.esp") as Quest) as SeverActions_Follow
+    If sa
+        sa.StopFollowing(akActor)
+    Else
+        SkyrimNetApi.UnregisterPackage(akActor, "FollowPlayer")
+    EndIf
+EndFunction
+
+Function ApplyCoordinatorSlot(Int aiSlot, String act, String stepText, String targetId, String helperId, String plan, String outcome, String approach)
+    If act == "" && plan == "" && helperId == ""
+        Return
+    EndIf
+    Quest q = GetSlotQuest(aiSlot)
+    If !q || StorageUtil.GetIntValue(q, KEY_ACTIVE, 0) != 1
+        Return
+    EndIf
+    If plan != ""
+        StorageUtil.SetStringValue(q, "SkyrimNet_DQ_Plan", plan)
+    EndIf
+    If helperId != ""
+        Actor helper = ResolveRosterActor(helperId)
+        If helper
+            StorageUtil.SetFormValue(q, "SkyrimNet_DQ_Helper", helper as Form)
+            ReferenceAlias ha = q.GetAliasById(3) as ReferenceAlias
+            If ha
+                ha.ForceRefTo(helper)
+            EndIf
+        EndIf
+    EndIf
+    If act == "drop" || act == "done"
+        Actor aGiver = StorageUtil.GetFormValue(q, "SkyrimNet_DQ_Giver", None) as Actor
+        If !aGiver
+            ReferenceAlias ga = q.GetAliasById(0) as ReferenceAlias
+            If ga
+                aGiver = ga.GetReference() as Actor
+            EndIf
+        EndIf
+        Actor aTarget = None
+        ReferenceAlias ta = q.GetAliasById(1) as ReferenceAlias
+        If ta
+            aTarget = ta.GetReference() as Actor
+        EndIf
+        Actor aHelper = StorageUtil.GetFormValue(q, "SkyrimNet_DQ_Helper", None) as Actor
+        If !aHelper
+            ReferenceAlias ha2 = q.GetAliasById(3) as ReferenceAlias
+            If ha2
+                aHelper = ha2.GetReference() as Actor
+            EndIf
+        EndIf
+        If act == "drop"
+            DropSlot(aiSlot)
+        Else
+            String appr = approach
+            If appr == ""
+                appr = "peaceful"
+            EndIf
+            CompleteSlot(aiSlot, appr, outcome)
+        EndIf
+        ReleaseCasualFollowIfIdle(aGiver)
+        ReleaseCasualFollowIfIdle(aTarget)
+        ReleaseCasualFollowIfIdle(aHelper)
+        Return
+    EndIf
+    Bool adv = (act == "next")
+    If !adv && act != "edit"
+        Return
+    EndIf
+    If targetId != ""
+        Actor target = ResolveRosterActor(targetId)
+        If target
+            ReferenceAlias ta = q.GetAliasById(1) as ReferenceAlias
+            If ta
+                ta.ForceRefTo(target)
+            EndIf
+        EndIf
+    EndIf
+    If stepText != ""
+        SetCoordinatorStep(aiSlot, stepText, adv)
+    EndIf
+EndFunction
+
+Function SetCoordinatorStep(Int aiSlot, String asText, Bool abAdvance)
+    Quest q = GetSlotQuest(aiSlot)
+    If !q
+        Return
+    EndIf
+    Int cur = q.GetCurrentStageID()
+    Int nxt = cur
+    If cur < 10
+        nxt = 10
+    ElseIf abAdvance
+        If cur < 20
+            nxt = 20
+        ElseIf cur < 25
+            nxt = 25
+        ElseIf cur < 30
+            nxt = 30
+        EndIf
+    EndIf
+    If nxt != cur
+        If cur >= 10
+            q.SetObjectiveCompleted(cur, True)
+        EndIf
+        q.SetStage(nxt)
+    Else
+        q.SetObjectiveDisplayed(cur, False, False)
+    EndIf
+    PO3_SKSEFunctions.SetObjectiveText(q, asText, nxt)
+    q.SetObjectiveDisplayed(nxt, True, True)
+    q.SetActive(True)
+    StorageUtil.SetStringValue(q, KEY_OBJ_TEXT, asText)
+    StorageUtil.SetStringValue(q, "SkyrimNet_DQ_Obj_" + nxt, asText)
+    If abAdvance
+        Debug.Notification("Новая цель: " + asText)
+    EndIf
+EndFunction
+
+Function DropSlot(Int aiSlot)
+    Quest q = GetSlotQuest(aiSlot)
+    If !q
+        Return
+    EndIf
+    q.SetObjectiveDisplayed(10, False, False)
+    q.SetObjectiveDisplayed(20, False, False)
+    q.SetObjectiveDisplayed(25, False, False)
+    q.SetObjectiveDisplayed(30, False, False)
+    q.SetObjectiveDisplayed(31, False, False)
+    q.SetObjectiveDisplayed(32, False, False)
+    q.SetObjectiveDisplayed(33, False, False)
+    q.SetActive(False)
+    q.Stop()
+    q.Reset()
+    StorageUtil.SetIntValue(q, KEY_ACTIVE, 0)
+    StorageUtil.UnsetFormValue(q, "SkyrimNet_DQ_Giver")
+    StorageUtil.UnsetFormValue(q, "SkyrimNet_DQ_Helper")
+    StorageUtil.UnsetStringValue(q, "SkyrimNet_DQ_GiverName")
+    StorageUtil.UnsetStringValue(q, KEY_TITLE)
+    StorageUtil.UnsetStringValue(q, KEY_OBJ_TEXT)
+    StorageUtil.UnsetStringValue(q, KEY_SUMMARY)
+    StorageUtil.UnsetStringValue(q, KEY_APPROACH)
+    StorageUtil.UnsetStringValue(q, "SkyrimNet_DQ_Obj_10")
+    StorageUtil.UnsetStringValue(q, "SkyrimNet_DQ_Obj_20")
+    StorageUtil.UnsetStringValue(q, "SkyrimNet_DQ_Obj_25")
+    StorageUtil.UnsetStringValue(q, "SkyrimNet_DQ_Plan")
+EndFunction
+
+Function ApplyNameFix(String who, String wrong, String right)
+    String fixKey = who + "|" + wrong + "|" + right
+    If StorageUtil.GetStringValue(self, "SkyLive_Coord_LastFix", "") == fixKey
+        Return
+    EndIf
+    Actor spk = SkyrimNetApi.FindActorByName(who)
+    If !spk || spk.IsDead()
+        Return
+    EndIf
+    StorageUtil.SetStringValue(self, "SkyLive_Coord_LastFix", fixKey)
+    String msg = who + " спохватывается: только что оговорился"
+    If wrong != ""
+        msg += " и назвал «" + wrong + "»"
+    EndIf
+    msg += ", а на самом деле имел в виду: " + right + ". Пусть сразу коротко и естественно поправится вслух своими словами, в своей манере (например: «Ой, перепутал — не тот, а ...»), и продолжит разговор."
+    SkyrimNetApi.DirectNarration(msg, spk, Game.GetPlayer())
+EndFunction
+
+; Roster id format: "<Plugin.esp>#<decimal local FormID of the placed reference>"
+Actor Function ResolveRosterActor(String asId) Global
+    If asId == ""
+        Return None
+    EndIf
+    Int sep = StringUtil.Find(asId, "#", 0)
+    If sep < 1
+        Return None
+    EndIf
+    String plug = StringUtil.Substring(asId, 0, sep)
+    Int localId = StringUtil.Substring(asId, sep + 1, 0) as Int
+    If localId <= 0
+        Return None
+    EndIf
+    Actor a = Game.GetFormFromFile(localId, plug) as Actor
+    If !a || a.IsDead()
+        Return None
+    EndIf
+    Return a
 EndFunction

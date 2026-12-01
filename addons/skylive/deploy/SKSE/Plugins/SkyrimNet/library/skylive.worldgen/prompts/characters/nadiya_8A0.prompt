@@ -1,0 +1,28 @@
+{#- SkyLive Migrant Slot=159 Gen=1 Form=skylive_sandbox.esp:0008a0 -#}
+{#- SkyLive LoreObject Owner=npc:skylivesandbox.esp:0x0008A0 Gen=1 -#}
+
+{% block summary %}{{ render_template("obj\\npc_summary", {"id":"npc:skylivesandbox.esp:0x0008A0"}) }} Переселенец из региона «Хай Рок и залив Илиак» (паломник к северным святыням), прибыла в Скайрим и обосновалась в локации «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x05254B"}) }}».{% endblock %}
+
+{% block interject_summary %}{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x0008A0"}) }} охотно вступает в разговор, когда речь заходит о событиях в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x05254B"}) }}», делах фракции «{{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Hjaalmarch"}) }}», ценах, поставках и дорогах, новостях от путников и караванов, а также о заметных переменах последних лет в Скайриме.{% endblock %}
+
+{% block background %}За минувшее десятилетие (до 17 Последнего зерна, 4Э 211, 08:00) {{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x0008A0"}) }} прожила неспокойные годы гражданских перемен и нападений чудовищ, закрепившись за локацией «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x05254B"}) }}» ({{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Hjaalmarch"}) }}). Родом не из Скайрима: путь привёл её из региона «Хай Рок и залив Илиак» (паломник к северным святыням; слот мигранта #159, поколение 1). Ключевые вехи биографии по хроникам: [1 Начала морозов, 4Э 201] Прибыл(а) в Скайрим через «{{ render_template("obj\\ref", {"id":"loc:skylive:Port_SolitudeDocks"}) }}» из региона «Хай Рок и залив Илиак» (паломник к северным святыням); [3 Начала морозов, 4Э 201] Добрался(лась) до места «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x05254B"}) }}» и обосновался(лась) там как трактирщик; [28 Второго зерна, 4Э 202] Достиг(а/ла) 5-го уровня мастерства; [15 Огня очага, 4Э 206] Отточил(а) мастерство боёв на дорогах.{% endblock %}
+
+{% block personality %}Практичный, осмотрительный и наблюдательный нрав, сформированный жизнью в приграничном крае. {{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x0008A0"}) }} уважает тех, кто держит слово в трудный час. Ценит твёрдый расчёт и приберегает заработанное (177 зол. в кошеле). В разговоре опирается на собственный опыт жизни в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x05254B"}) }}».{% endblock %}
+
+{% block appearance %}{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x0008A0"}) }} выглядит как типичная редгардка зрелого склада, со следами жизни под северным небом Скайрима; одета в добротное укреплённое снаряжение, удобное для дальних переходов. Во взгляде читается привычка внимательно оценивать собеседника.{% endblock %}
+
+{% block aspirations %}- Упрочить своё положение в локации «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x05254B"}) }}» и пережить неспокойные времена в Скайриме
+- Сохранить стабильный доход, защитить торговые пути и избежать разорения
+- Заслужить доброе имя среди горожан и путников{% endblock %}
+
+{% block relationships %}
+- Жители «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x05254B"}) }}» и община «{{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Hjaalmarch"}) }}»: деловые и соседские связи
+{% endblock %}
+
+{% block occupation %}{{ render_template("obj\\npc_occupation", {"id":"npc:skylivesandbox.esp:0x0008A0"}) }}{% endblock %}
+
+{% block skills %}- Мастерство в деле «трактирщик» (общий уровень подготовки: 13, снаряжение ранга 2)
+- Оценка качества товаров, ведение расчётов и умение договариваться с клиентами
+- Осведомлённость о свежих слухах: «{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x0008AB"}) }} завершил(а) контракт «Патрулирование дорог: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A5A"}) }} — {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A47"}) }}» (награда 95 зол.)»{% endblock %}
+
+{% block speech_style %}Радушен с теми, кто платит, и сух с теми, кто просто занимает стол. Любит новости и не любит долги. В речи — красногвардейская гордость: слово, клинок и память о пустыне. В разговоре опирается на дела «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x05254B"}) }}» и то, что слышал на дорогах. Пример реплики: «Комната есть, похлёбка есть. А терпения на пьяные сказки у меня до полуночи».{% endblock %}

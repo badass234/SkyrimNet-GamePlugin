@@ -612,16 +612,24 @@ class SkyLiveStage5TestSuite(unittest.TestCase):
             p0135 = (sub_dir / "0135_skylive_world_context.prompt").read_text(encoding="utf-8")
             p0136 = (sub_dir / "0136_skylive_live_rumors.prompt").read_text(encoding="utf-8")
 
+            _valid_obj_call_re = re.compile(
+                r'\{\{\s*render_template\("obj\\\\[a-z_]+",\s*\{[^\n}]+\}\)\s*\}\}'
+            )
             for txt in (p0135, p0136):
                 _check_inja_if_balance(txt)
-                self.assertNotIn("{{", txt)
-                self.assertNotIn("}}", txt)
+                stripped_obj = _valid_obj_call_re.sub("", txt)
+                self.assertNotIn("{{", stripped_obj)
+                self.assertNotIn("}}", stripped_obj)
+                self.assertNotIn("{{test}}", txt)
+                self.assertNotIn("{{Вайтрана}}", txt)
+                self.assertNotIn("{{ injected_tag }}", txt)
                 self.assertNotIn("{% set pwn", txt)
 
             self.assertIn("19 Последнего зерна, 4Э 211, 16:00", p0135)
             self.assertIn("get_location(actorUUID)", p0136)
             self.assertIn('contains(curLoc, "Вайтран") or contains(curLoc, "Whiterun")', p0136)
-            self.assertIn("Охота на великана", p0136)
+            self.assertIn('"dyn:quest:wt_91"', p0136)
+            self.assertIn('render_template("obj\\\\quest"', p0136)
             self.assertIn("Дракон замечен", p0136)
 
     def test_s5_6_stage5_bundle_completeness_and_hygiene(self) -> None:

@@ -1,0 +1,27 @@
+{#- SkyLive LoreObject Owner=npc:3dnpc.esp:0x0BE596 Gen=0 -#}
+
+{% block summary %}{{ render_template("obj\\npc_summary", {"id":"npc:3dnpc.esp:0x0BE596"}) }} На 17 Последнего зерна, 4Э 211, 08:00 числится погибшим: пал 25 Начала морозов, 4Э 202 (причина: Шайка: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x019199"}) }}).{% endblock %}
+
+{% block interject_summary %}{{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x0BE596","tense":"past"}) }} охотно вступает в разговор, когда речь заходит о событиях в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x0D567D"}) }}», делах фракции «{{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Haafingar"}) }}», опасностях на дорогах, контрактах и наградах, а также о заметных переменах последних лет в Скайриме.{% endblock %}
+
+{% block background %}За минувшее десятилетие (до 17 Последнего зерна, 4Э 211, 08:00) {{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x0BE596","tense":"past"}) }} прожил неспокойные годы гражданских перемен и нападений чудовищ, закрепившись за локацией «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x0D567D"}) }}» ({{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Haafingar"}) }}). Ключевые вехи биографии по хроникам: [6 Начала морозов, 4Э 202] Исследовал(а) урочище «{{ render_template("obj\\ref", {"id":"loc:dawnguard.esm:0x00357F"}) }}» и собрал(а) находки; [6 Начала морозов, 4Э 202] Продал(а) трофеи из экспедиции в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A5A"}) }}» на 36 зол.; [12 Начала морозов, 4Э 202] Выполнил(а) контракт «{{ render_template("obj\\ref", {"id":"dyn:quest:wt_22391"}) }}» и получил(а) 180 зол.; [15 Начала морозов, 4Э 202] Исследовал(а) урочище «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x0C33AF"}) }}» и собрал(а) находки; [16 Начала морозов, 4Э 202] Продал(а) трофеи из экспедиции в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A58"}) }}» на 72 зол.; [21 Начала морозов, 4Э 202] Выполнил(а) контракт «Зачистка логова: {{ render_template("obj\\ref", {"id":"loc:dragonborn.esm:0x0296DA"}) }}» и получил(а) 180 зол.; [22 Начала морозов, 4Э 202] Исследовал(а) урочище «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018E34"}) }}» и собрал(а) находки; [24 Начала морозов, 4Э 202] Продал(а) трофеи из экспедиции в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A4D"}) }}» на 34 зол.. На счету {{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x0BE596","tense":"past"}) }}: выполненных мировых контрактов — 5, автономных экспедиций — 118, подтверждённых побед в боях — 0. Жизненный путь оборвался 25 Начала морозов, 4Э 202: Шайка: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x019199"}) }}.{% endblock %}
+
+{% block personality %}Закалённый, решительный и привыкший рассчитывать на сталь и выдержку характер. {{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x0BE596","tense":"past"}) }} уважает тех, кто держит слово в трудный час. Ценит твёрдый расчёт и приберегает заработанное (354 зол. в кошеле). В разговоре опирается на собственный опыт жизни в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x0D567D"}) }}».{% endblock %}
+
+{% block appearance %}{{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x0BE596","tense":"past"}) }} выглядит как типичный имперец зрелого склада, со следами жизни под северным небом Скайрима; носитель основательной экипировки высокого разбора. Во взгляде читается привычка внимательно оценивать собеседника.{% endblock %}
+
+{% block aspirations %}- Упрочить своё положение в локации «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x0D567D"}) }}» и пережить неспокойные времена в Скайриме
+- Браться за прибыльные контракты владения и исследовать опасные руины без напрасного риска
+- Преумножить уже заработанную славу (текущая известность: 828){% endblock %}
+
+{% block relationships %}
+{{ render_template("obj\\rel", {"relation":"должник","to":"npc:skylivesandbox.esp:0x000911"}) }}
+{% endblock %}
+
+{% block occupation %}{{ render_template("obj\\npc_occupation", {"id":"npc:3dnpc.esp:0x0BE596"}) }}{% endblock %}
+
+{% block skills %}- Мастерство в деле «авантюрист» (общий уровень подготовки: 19, снаряжение ранга 4)
+- Тактический бой на трактах, владение оружием и оценка угроз в развалинах
+- Осведомлённость о свежих слухах: «{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x000873"}) }} завершил(а) контракт «Торговая доставка: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A59"}) }} — {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x013163"}) }}» (награда 95 зол.)»{% endblock %}
+
+{% block speech_style %}Держится уверенно и веско, как человек, видевший немало схваток и дальних дорог. Говорит живо и хвастливо, но за байками прячется трезвый расчёт и память о паре смертельных ошибок. В речи — имперская расчётливость: закон, деньги и умение говорить с кем угодно. В разговоре опирается на дела «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x0D567D"}) }}» и то, что слышал на дорогах. Пример реплики: «Руины? Плата вперёд. И если я не вернусь к закату — считай, что тебе повезло».{% endblock %}

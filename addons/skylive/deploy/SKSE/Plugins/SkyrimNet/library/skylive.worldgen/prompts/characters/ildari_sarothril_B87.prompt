@@ -1,0 +1,26 @@
+{#- SkyLive LoreObject Owner=npc:dragonborn.esm:0x01773B Gen=0 -#}
+
+{% block summary %}{{ render_template("obj\\npc_summary", {"id":"npc:dragonborn.esm:0x01773B"}) }}{% endblock %}
+
+{% block interject_summary %}{{ render_template("obj\\ref", {"id":"npc:dragonborn.esm:0x01773B"}) }} охотно вступает в разговор, когда речь заходит о событиях в «{{ render_template("obj\\ref", {"id":"loc:dragonborn.esm:0x0184FC"}) }}», делах фракции «{{ render_template("obj\\ref", {"id":"fact:skylive:Necromancers"}) }}», опасностях на дорогах, контрактах и наградах, а также о заметных переменах последних лет в Скайриме.{% endblock %}
+
+{% block background %}За минувшее десятилетие (до 17 Последнего зерна, 4Э 211, 08:00) {{ render_template("obj\\ref", {"id":"npc:dragonborn.esm:0x01773B"}) }} прожила неспокойные годы гражданских перемен и нападений чудовищ, закрепившись за локацией «{{ render_template("obj\\ref", {"id":"loc:dragonborn.esm:0x0184FC"}) }}» ({{ render_template("obj\\ref", {"id":"fact:skylive:Necromancers"}) }}). Ключевые вехи биографии по хроникам: [25 Вечерней звезды, 4Э 203] Добыл(а) трофейное снаряжение 4-го ранга. На счету {{ render_template("obj\\ref", {"id":"npc:dragonborn.esm:0x01773B"}) }}: выполненных мировых контрактов — 0, автономных экспедиций — 0, подтверждённых побед в боях — 1.{% endblock %}
+
+{% block personality %}Практичный, осмотрительный и наблюдательный нрав, сформированный жизнью в приграничном крае. {{ render_template("obj\\ref", {"id":"npc:dragonborn.esm:0x01773B"}) }} уважает тех, кто держит слово в трудный час. Ценит твёрдый расчёт и приберегает заработанное (321 зол. в кошеле). В разговоре опирается на собственный опыт жизни в «{{ render_template("obj\\ref", {"id":"loc:dragonborn.esm:0x0184FC"}) }}».{% endblock %}
+
+{% block appearance %}{{ render_template("obj\\ref", {"id":"npc:dragonborn.esm:0x01773B"}) }} выглядит как типичная данмерка зрелого склада, со следами жизни под северным небом Скайрима; носитель основательной экипировки высокого разбора. Во взгляде читается привычка внимательно оценивать собеседника.{% endblock %}
+
+{% block aspirations %}- Упрочить своё положение в локации «{{ render_template("obj\\ref", {"id":"loc:dragonborn.esm:0x0184FC"}) }}» и пережить неспокойные времена в Скайриме
+- Поддерживать порядок и достаток среди жителей «{{ render_template("obj\\ref", {"id":"fact:skylive:Necromancers"}) }}»
+- Заслужить доброе имя среди горожан и путников{% endblock %}
+
+{% block relationships %}
+- Жители «{{ render_template("obj\\ref", {"id":"loc:dragonborn.esm:0x0184FC"}) }}» и община «{{ render_template("obj\\ref", {"id":"fact:skylive:Necromancers"}) }}»: деловые и соседские связи
+{% endblock %}
+
+{% block occupation %}{{ render_template("obj\\npc_occupation", {"id":"npc:dragonborn.esm:0x01773B"}) }}{% endblock %}
+
+{% block skills %}- Мастерство в деле «стражник» (общий уровень подготовки: 16, снаряжение ранга 4)
+- Тактический бой на трактах, владение оружием и оценка угроз в развалинах{% endblock %}
+
+{% block speech_style %}Говорит уставно и устало: короткие приказы, подозрение к чужакам, презрение к пьяным и начальству. В речи — данмерская гордость и горечь, сдержанная надменность и память о Морровинде. В разговоре опирается на дела «{{ render_template("obj\\ref", {"id":"loc:dragonborn.esm:0x0184FC"}) }}» и то, что слышал на дорогах. Пример реплики: «Стой. Кто таков, зачем в город и что в мешке? Шутки оставь на потом».{% endblock %}

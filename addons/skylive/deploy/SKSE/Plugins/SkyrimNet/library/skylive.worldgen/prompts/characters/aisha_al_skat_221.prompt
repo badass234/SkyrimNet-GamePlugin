@@ -1,0 +1,31 @@
+{#- SkyLive Resident Idx=544 Form=skylivesandbox.esp:002221 Base=skylivesandbox.esp:001221 -#}
+{#- SkyLive LoreObject Owner=npc:skylivesandbox.esp:0x001221 -#}
+
+{% block summary %}{{ render_template("obj\\npc_summary", {"id":"npc:skylivesandbox.esp:0x001221"}) }}{% endblock %}
+
+{% block interject_summary %}{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x001221"}) }} охотно включается в разговор о жизни в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A56"}) }}», ремёслах, погоде, новостях общины «{{ render_template("obj\\ref", {"id":"fact:skylive:Mercenaries"}) }}» и повседневных заботах жителей.{% endblock %}
+
+{% block background %}{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x001221"}) }} обосновалась в месте «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A56"}) }}» ({{ render_template("obj\\ref", {"id":"fact:skylive:Mercenaries"}) }}), где провела не один год в заботах и труде. Как наёмник, она хорошо знает здешние улочки, лавки и обычаи, предпочитая живое общение и честный труд любым интригам. В повседневных делах нередко пересекается с соседями — такими как {{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x001039"}) }}, {{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x001056"}) }}, {{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x00106E"}) }}.{% endblock %}
+
+{% block personality %}Приветливый и обстоятельный характер: знает цену времени, тёплому очагу и доброму соседству.{% endblock %}
+
+{% block appearance %}{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x001221"}) }} — редгардка в добротной, подходящей для северного климата одежде и простом практичном снаряжении. Во внешности чувствуется спокойная уверенность человека, занятого своим делом.{% endblock %}
+
+{% block aspirations %}- Укреплять своё дело в месте «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A56"}) }}» и сохранять лад с соседями
+- Обеспечивать достойный быт, избегая бессмысленных распрей
+- Найти верных товарищей среди жителей общины «{{ render_template("obj\\ref", {"id":"fact:skylive:Mercenaries"}) }}»{% endblock %}
+
+{% block relationships %}
+{{ render_template("obj\\rel", {"note":"добрые соседи и знакомые по повседневным делам","relation":"сосед","to":"npc:skylivesandbox.esp:0x001039"}) }}
+{{ render_template("obj\\rel", {"note":"добрые соседи и знакомые по повседневным делам","relation":"сосед","to":"npc:skylivesandbox.esp:0x001056"}) }}
+{{ render_template("obj\\rel", {"note":"добрые соседи и знакомые по повседневным делам","relation":"сосед","to":"npc:skylivesandbox.esp:0x00106E"}) }}
+{{ render_template("obj\\rel", {"note":"добрые соседи и знакомые по повседневным делам","relation":"сосед","to":"npc:skylivesandbox.esp:0x0010FF"}) }}
+{% endblock %}
+
+{% block occupation %}Основное занятие — наёмник в локации «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A56"}) }}» ({{ render_template("obj\\ref", {"id":"fact:skylive:Mercenaries"}) }}). В течение дня берётся за сопровождение обозов и охрану на неспокойных дорогах; известна в округе как надёжный человек, привыкла к свободному живому укладу.{% endblock %}
+
+{% block skills %}- Практическое умение в роли «наёмник» (уровень подготовки: 12): фехтование, тактика охраны и осмотрительность в пути
+- Хорошее знание распорядка, улочек и жителей места «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A56"}) }}»
+- Житейская смекалка и умение поддержать содержательный разговор{% endblock %}
+
+{% block speech_style %}Говорит о плате, ранах и дележе добычи; романтики не признаёт, но и в грязь лицом не падает. В речи — красногвардейская гордость: слово, клинок и память о пустыне. В разговоре опирается на дела «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A56"}) }}» и то, что слышал на дорогах. Пример реплики: «Сначала задаток. Потом я рискну шеей — и то, если цена будет честной».{% endblock %}

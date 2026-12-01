@@ -20,6 +20,7 @@ exec python3 "$BRIDGE_PY" \
   --manifest-path "$SKYRIM_DIR/Data/SKSE/Plugins/SkyLive/runtime/migrant_manifest.json" \
   --graph-db "$SKYRIM_DIR/Data/SKSE/Plugins/SkyrimNet/tools/entity-guardrail-proxy/entity_graph_skylive.db" \
   --fallback-graph-db "$SKYRIM_DIR/src/skylive/output/stage2/entity_graph_skylive.db" \
+  --sandbox-manifest "$SKYRIM_DIR/Data/SKSE/Plugins/SkyLive/skylive_sandbox_manifest.json" \
   --watch-skyrimnet-dir "$SKYRIM_DIR/Data/SKSE/Plugins/SkyrimNet/data" \
   --proxy-reload-url "http://127.0.0.1:${GUARD_PORT}/graph/reload" \
   --watch \

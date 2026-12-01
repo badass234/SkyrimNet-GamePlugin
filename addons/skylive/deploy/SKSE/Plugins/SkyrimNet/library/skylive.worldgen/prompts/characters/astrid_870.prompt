@@ -1,0 +1,28 @@
+{#- SkyLive Migrant Slot=111 Gen=3 Form=skylive_sandbox.esp:000870 -#}
+{#- SkyLive LoreObject Owner=npc:skylivesandbox.esp:0x000870 Gen=3 -#}
+
+{% block summary %}{{ render_template("obj\\npc_summary", {"id":"npc:skylivesandbox.esp:0x000870"}) }} Переселенец из региона «северные моря и Атмораские воды» (паломник к северным святыням), прибыла в Скайрим и обосновалась в локации «{{ render_template("obj\\ref", {"id":"loc:dragonborn.esm:0x0143BB"}) }}».{% endblock %}
+
+{% block interject_summary %}{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x000870"}) }} охотно вступает в разговор, когда речь заходит о событиях в «{{ render_template("obj\\ref", {"id":"loc:dragonborn.esm:0x0143BB"}) }}», делах фракции «{{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Solstheim"}) }}», опасностях на дорогах, контрактах и наградах, а также о заметных переменах последних лет в Скайриме.{% endblock %}
+
+{% block background %}За минувшее десятилетие (до 17 Последнего зерна, 4Э 211, 08:00) {{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x000870"}) }} прожила неспокойные годы гражданских перемен и нападений чудовищ, закрепившись за локацией «{{ render_template("obj\\ref", {"id":"loc:dragonborn.esm:0x0143BB"}) }}» ({{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Solstheim"}) }}). Родом не из Скайрима: путь привёл её из региона «северные моря и Атмораские воды» (паломник к северным святыням; слот мигранта #111, поколение 3). Ключевые вехи биографии по хроникам: [1 Последнего зерна, 4Э 211] Продал(а) трофеи из экспедиции в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018E3D"}) }}» на 81 зол.; [5 Последнего зерна, 4Э 211] Исследовал(а) урочище «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x0F52B0"}) }}» и собрал(а) находки; [6 Последнего зерна, 4Э 211] Продал(а) трофеи из экспедиции в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018E3D"}) }}» на 90 зол.; [8 Последнего зерна, 4Э 211] Выполнил(а) контракт «Зачистка логова: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x019187"}) }}» и получил(а) 180 зол.; [10 Последнего зерна, 4Э 211] Выполнил(а) контракт «Зачистка логова: {{ render_template("obj\\ref", {"id":"loc:dragonborn.esm:0x0142AA"}) }}» и получил(а) 180 зол.; [13 Последнего зерна, 4Э 211] Выполнил(а) контракт «Зачистка логова: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x046BAC"}) }}» и получил(а) 180 зол.; [14 Последнего зерна, 4Э 211] Исследовал(а) урочище «{{ render_template("obj\\ref", {"id":"loc:dawnguard.esm:0x00357F"}) }}» и собрал(а) находки; [14 Последнего зерна, 4Э 211] Продал(а) трофеи из экспедиции в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A46"}) }}» на 45 зол.. На счету {{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x000870"}) }}: выполненных мировых контрактов — 3, автономных экспедиций — 206, подтверждённых побед в боях — 0.{% endblock %}
+
+{% block personality %}Закалённый, решительный и привыкший рассчитывать на сталь и выдержку характер. {{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x000870"}) }} уважает тех, кто держит слово в трудный час. Ценит твёрдый расчёт и приберегает заработанное (938 зол. в кошеле). В разговоре опирается на собственный опыт жизни в «{{ render_template("obj\\ref", {"id":"loc:dragonborn.esm:0x0143BB"}) }}».{% endblock %}
+
+{% block appearance %}{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x000870"}) }} выглядит как типичная нордка зрелого склада, со следами жизни под северным небом Скайрима; носитель основательной экипировки высокого разбора. Во взгляде читается привычка внимательно оценивать собеседника.{% endblock %}
+
+{% block aspirations %}- Упрочить своё положение в локации «{{ render_template("obj\\ref", {"id":"loc:dragonborn.esm:0x0143BB"}) }}» и пережить неспокойные времена в Скайриме
+- Браться за прибыльные контракты владения и исследовать опасные руины без напрасного риска
+- Преумножить уже заработанную славу (текущая известность: 1314){% endblock %}
+
+{% block relationships %}
+- Жители «{{ render_template("obj\\ref", {"id":"loc:dragonborn.esm:0x0143BB"}) }}» и община «{{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Solstheim"}) }}»: деловые и соседские связи
+{% endblock %}
+
+{% block occupation %}{{ render_template("obj\\npc_occupation", {"id":"npc:skylivesandbox.esp:0x000870"}) }}{% endblock %}
+
+{% block skills %}- Мастерство в деле «авантюрист» (общий уровень подготовки: 18, снаряжение ранга 4)
+- Тактический бой на трактах, владение оружием и оценка угроз в развалинах
+- Осведомлённость о свежих слухах: «{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x000823"}) }} завершил(а) контракт «Патрулирование дорог: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A51"}) }} — {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x013163"}) }}» (награда 95 зол.)»{% endblock %}
+
+{% block speech_style %}Держится уверенно и веско, как человек, видевший немало схваток и дальних дорог. Говорит живо и хвастливо, но за байками прячется трезвый расчёт и память о паре смертельных ошибок. В речи — нордская прямота, упрямство и вера в старые обычаи. В разговоре опирается на дела «{{ render_template("obj\\ref", {"id":"loc:dragonborn.esm:0x0143BB"}) }}» и то, что слышал на дорогах. Пример реплики: «Руины? Плата вперёд. И если я не вернусь к закату — считай, что тебе повезло».{% endblock %}

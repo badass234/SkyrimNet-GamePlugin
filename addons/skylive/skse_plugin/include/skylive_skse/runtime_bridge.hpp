@@ -10,6 +10,7 @@
 #include <condition_variable>
 #include <cstdint>
 #include <deque>
+#include <filesystem>
 #include <mutex>
 #include <string>
 #include <string_view>
@@ -157,12 +158,33 @@ private:
     uint32_t statue_startup_probe_attempts_ = 0;
     uint32_t statue_startup_probe_wait_pumps_ = 0;
 
+    std::string skyrimnet_settings_yaml_path_;
+    std::filesystem::file_time_type settings_yaml_last_mtime_{};
+    std::uintmax_t settings_yaml_last_size_ = 0;
+    bool settings_yaml_has_stat_ = false;
+    bool settings_yaml_missing_logged_ = false;
+
+    bool pending_reload_migrant_check_ = false;
+    bool last_player_in_interior_ = false;
+    std::string last_exterior_terrain_id_;
+    uint32_t boot_chronicle_id_ = 0;
+
+    bool has_pending_rare_deity_enable_ = false;
+    std::string pending_rare_enable_deity_key_;
+    std::string pending_rare_enable_entity_name_;
+    bool pending_rare_need_enable_ = false;
+    bool has_pending_rare_narration_ = false;
+    std::string pending_rare_narr_entity_name_;
+    std::string pending_rare_narr_voice_effect_id_;
+    std::string pending_rare_narr_cue_ru_;
+
     std::unordered_map<std::string, uint32_t> stock_achr_to_resident_idx_;
     std::unordered_map<std::string, uint32_t> stock_npc_to_resident_idx_;
     std::unordered_map<std::string, EngineFormKey> new_npc_to_stock_npc_;
     std::unordered_set<std::string> banish_stock_achr_set_;
     std::unordered_set<uint32_t> swapped_resident_set_;
     uint32_t resident_sync_pump_counter_ = 0;
+    bool pending_full_actor_sanitize_ = true;
 
     void rebuild_resident_indexes_locked();
     void sync_swapped_residents_to_persist_locked();

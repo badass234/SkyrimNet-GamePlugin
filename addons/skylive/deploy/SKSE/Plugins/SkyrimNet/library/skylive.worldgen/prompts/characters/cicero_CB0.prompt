@@ -1,0 +1,34 @@
+{#- SkyLive LoreObject Owner=npc:skyrim.esm:0x01BDB1 Gen=0 -#}
+
+{% block summary %}{{ render_template("obj\\npc_summary", {"id":"npc:skyrim.esm:0x01BDB1"}) }} На 17 Последнего зерна, 4Э 211, 08:00 числится погибшим: пал 13 Первого зерна, 4Э 204 (причина: Драугры руин: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x0192A8"}) }}).{% endblock %}
+
+{% block interject_summary %}{{ render_template("obj\\ref", {"id":"npc:skyrim.esm:0x01BDB1","tense":"past"}) }} охотно вступает в разговор, когда речь заходит о событиях в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A56"}) }}», делах фракции «{{ render_template("obj\\ref", {"id":"fact:skylive:DarkBrotherhood"}) }}», опасностях на дорогах, контрактах и наградах, а также о заметных переменах последних лет в Скайриме.{% endblock %}
+
+{% block background %}За минувшее десятилетие (до 17 Последнего зерна, 4Э 211, 08:00) {{ render_template("obj\\ref", {"id":"npc:skyrim.esm:0x01BDB1","tense":"past"}) }} прожил неспокойные годы гражданских перемен и нападений чудовищ, закрепившись за локацией «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A56"}) }}» ({{ render_template("obj\\ref", {"id":"fact:skylive:DarkBrotherhood"}) }}). Ключевые вехи биографии по хроникам: [4 Восхода солнца, 4Э 204] Выполнил(а) контракт «Торговая доставка: {{ render_template("obj\\ref", {"id":"loc:dragonborn.esm:0x0143BA"}) }} — {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A4F"}) }}» и получил(а) 95 зол.; [13 Восхода солнца, 4Э 204] Выполнил(а) контракт «Торговая доставка: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A51"}) }} — {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x019171"}) }}» и получил(а) 95 зол.; [17 Восхода солнца, 4Э 204] Выполнил(а) контракт «Зачистка логова: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x0D5665"}) }}» и получил(а) 180 зол.; [18 Восхода солнца, 4Э 204] Едва выжил(а) в бою против «Автоматоны руин: {{ render_template("obj\\ref", {"id":"loc:dragonborn.esm:0x0142B4"}) }}»; [24 Восхода солнца, 4Э 204] Выполнил(а) контракт «Торговая доставка: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A4D"}) }} — {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x019282"}) }}» и получил(а) 95 зол.; [27 Восхода солнца, 4Э 204] Выполнил(а) контракт «Торговая доставка: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x013163"}) }} — {{ render_template("obj\\ref", {"id":"loc:hearthfires.esm:0x00520A"}) }}» и получил(а) 95 зол.; [4 Первого зерна, 4Э 204] Выполнил(а) контракт «Торговая доставка: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A57"}) }} — {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A53"}) }}» и получил(а) 95 зол.; [12 Первого зерна, 4Э 204] Выполнил(а) контракт «Торговая доставка: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A51"}) }} — {{ render_template("obj\\ref", {"id":"loc:hearthfires.esm:0x00520A"}) }}» и получил(а) 95 зол.. На счету {{ render_template("obj\\ref", {"id":"npc:skyrim.esm:0x01BDB1","tense":"past"}) }}: выполненных мировых контрактов — 109, автономных экспедиций — 0, подтверждённых побед в боях — 0. Жизненный путь оборвался 13 Первого зерна, 4Э 204: Драугры руин: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x0192A8"}) }}.{% endblock %}
+
+{% block personality %}Закалённый, решительный и привыкший рассчитывать на сталь и выдержку характер. {{ render_template("obj\\ref", {"id":"npc:skyrim.esm:0x01BDB1","tense":"past"}) }} уважает тех, кто держит слово в трудный час. К золоту относится бережливо, помня о ценах на еду и кров. В разговоре опирается на собственный опыт жизни в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A56"}) }}».{% endblock %}
+
+{% block appearance %}{{ render_template("obj\\ref", {"id":"npc:skyrim.esm:0x01BDB1","tense":"past"}) }} выглядит как типичный имперец зрелого склада, со следами жизни под северным небом Скайрима; носитель основательной экипировки высокого разбора. Во взгляде читается привычка внимательно оценивать собеседника.{% endblock %}
+
+{% block aspirations %}- Упрочить своё положение в локации «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A56"}) }}» и пережить неспокойные времена в Скайриме
+- Браться за прибыльные контракты владения и исследовать опасные руины без напрасного риска
+- Преумножить уже заработанную славу (текущая известность: 2232){% endblock %}
+
+{% block relationships %}
+{{ render_template("obj\\rel", {"relation":"близкий друг","tense":"past","to":"npc:skyrim.esm:0x01BDB0"}) }}
+{{ render_template("obj\\rel", {"relation":"близкий друг","to":"npc:skyrim.esm:0x02E447"}) }}
+{{ render_template("obj\\rel", {"relation":"близкий друг","to":"npc:skyrim.esm:0x02FB1A"}) }}
+{{ render_template("obj\\rel", {"relation":"близкий друг","to":"npc:skylivesandbox.esp:0x000870"}) }}
+{{ render_template("obj\\rel", {"relation":"близкий друг","to":"npc:skylivesandbox.esp:0x000839"}) }}
+{{ render_template("obj\\rel", {"relation":"близкий друг","to":"npc:skyrim.esm:0x0E0D6F"}) }}
+{{ render_template("obj\\rel", {"relation":"должник","tense":"past","to":"npc:dragonborn.esm:0x018290"}) }}
+{{ render_template("obj\\rel", {"relation":"должник","tense":"past","to":"npc:skyrim.esm:0x01366B"}) }}
+{% endblock %}
+
+{% block occupation %}{{ render_template("obj\\npc_occupation", {"id":"npc:skyrim.esm:0x01BDB1"}) }}{% endblock %}
+
+{% block skills %}- Мастерство в деле «наёмник» (общий уровень подготовки: 46, снаряжение ранга 4)
+- Тактический бой на трактах, владение оружием и оценка угроз в развалинах
+- Осведомлённость о свежих слухах: «{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x0008AB"}) }} завершил(а) контракт «Торговая доставка: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x019282"}) }} — {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A58"}) }}» (награда 95 зол.)»{% endblock %}
+
+{% block speech_style %}Держится уверенно и веско, как человек, видевший немало схваток и дальних дорог. Говорит о плате, ранах и дележе добычи; романтики не признаёт, но и в грязь лицом не падает. В речи — имперская расчётливость: закон, деньги и умение говорить с кем угодно. В разговоре опирается на дела «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A56"}) }}» и то, что слышал на дорогах. Пример реплики: «Сначала задаток. Потом я рискну шеей — и то, если цена будет честной».{% endblock %}

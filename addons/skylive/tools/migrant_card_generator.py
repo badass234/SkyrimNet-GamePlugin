@@ -21,6 +21,7 @@ from skylive_bio_common import (  # noqa: E402
     compute_facts_hash,
     form_hex_suffix,
     form_key_to_skypatcher,
+    format_canonical_npc_id,
     render_prompt_card,
     transliterate_to_latin_slug,
     validate_prompt_blocks,
@@ -134,7 +135,11 @@ def generate_migrants(
             prompt_file = cand
 
             header = f"SkyLive Migrant Slot={slot_id} Gen={gen} Form={fk}"
-            rendered = render_prompt_card(blocks, header_comment=header)
+            rendered = render_prompt_card(
+                blocks,
+                header_comment=header,
+                lore_owner=format_canonical_npc_id(fk),
+            )
             (char_dir / prompt_file).write_text(rendered, encoding="utf-8", newline="\n")
 
             esp_name, hex6 = form_key_to_skypatcher(fk)

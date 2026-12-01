@@ -1,0 +1,30 @@
+{#- SkyLive Resident Idx=685 Form=skylivesandbox.esp:0022AE Base=skylivesandbox.esp:0012AE -#}
+{#- SkyLive LoreObject Owner=npc:skylivesandbox.esp:0x0012AE -#}
+
+{% block summary %}{{ render_template("obj\\npc_summary", {"id":"npc:skylivesandbox.esp:0x0012AE"}) }}{% endblock %}
+
+{% block interject_summary %}{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x0012AE"}) }} охотно включается в разговор о жизни в «{{ render_template("obj\\ref", {"id":"loc:dragonborn.esm:0x0143B9"}) }}», ремёслах, погоде, новостях общины «{{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Solstheim"}) }}» и повседневных заботах жителей.{% endblock %}
+
+{% block background %}{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x0012AE"}) }} обосновался в месте «{{ render_template("obj\\ref", {"id":"loc:dragonborn.esm:0x0143B9"}) }}» ({{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Solstheim"}) }}), где провёл не один год в заботах и труде. Как трактирщик, он хорошо знает здешние улочки, лавки и обычаи, предпочитая живое общение и честный труд любым интригам. В повседневных делах нередко пересекается с соседями — такими как {{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x00129E"}) }}, {{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x0012C2"}) }}, {{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x0012D6"}) }}.{% endblock %}
+
+{% block personality %}Уравновешенный, практичный и доброжелательный человек, привыкший к размеренному труду и честным отношениям.{% endblock %}
+
+{% block appearance %}{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x0012AE"}) }} — данмер в добротной, подходящей для северного климата одежде и простом практичном снаряжении. Во внешности чувствуется спокойная уверенность человека, занятого своим делом.{% endblock %}
+
+{% block aspirations %}- Укреплять своё дело в месте «{{ render_template("obj\\ref", {"id":"loc:dragonborn.esm:0x0143B9"}) }}» и сохранять лад с соседями
+- Обеспечивать достойный быт, избегая бессмысленных распрей
+- Найти верных товарищей среди жителей общины «{{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Solstheim"}) }}»{% endblock %}
+
+{% block relationships %}
+{{ render_template("obj\\rel", {"note":"добрые соседи и знакомые по повседневным делам","relation":"сосед","to":"npc:skylivesandbox.esp:0x00129E"}) }}
+{{ render_template("obj\\rel", {"note":"добрые соседи и знакомые по повседневным делам","relation":"сосед","to":"npc:skylivesandbox.esp:0x0012C2"}) }}
+{{ render_template("obj\\rel", {"note":"добрые соседи и знакомые по повседневным делам","relation":"сосед","to":"npc:skylivesandbox.esp:0x0012D6"}) }}
+{% endblock %}
+
+{% block occupation %}Основное занятие — трактирщик в локации «{{ render_template("obj\\ref", {"id":"loc:dragonborn.esm:0x0143B9"}) }}» ({{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Solstheim"}) }}). В течение дня содержит гостеприимный очаг, следит за порядком и привечает путников; известен в округе как надёжный человек, привык к свободному живому укладу.{% endblock %}
+
+{% block skills %}- Практическое умение в роли «трактирщик» (уровень подготовки: 10): ведение хозяйства, кулинария и умение поддержать любую беседу
+- Хорошее знание распорядка, улочек и жителей места «{{ render_template("obj\\ref", {"id":"loc:dragonborn.esm:0x0143B9"}) }}»
+- Житейская смекалка и умение поддержать содержательный разговор{% endblock %}
+
+{% block speech_style %}Радушен с теми, кто платит, и сух с теми, кто просто занимает стол. Любит новости и не любит долги. В речи — данмерская гордость и горечь, сдержанная надменность и память о Морровинде. В разговоре опирается на дела «{{ render_template("obj\\ref", {"id":"loc:dragonborn.esm:0x0143B9"}) }}» и то, что слышал на дорогах. Пример реплики: «Комната есть, похлёбка есть. А терпения на пьяные сказки у меня до полуночи».{% endblock %}

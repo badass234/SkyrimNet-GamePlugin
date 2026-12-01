@@ -3,6 +3,7 @@ find_package(Threads REQUIRED)
 add_library(skylive_skse_bridge STATIC
     src/bridge_config.cpp
     src/cosave_codec.cpp
+    src/npc_sight.cpp
     src/patron_voice.cpp
     src/runtime_bridge.cpp
     src/statue_proximity.cpp

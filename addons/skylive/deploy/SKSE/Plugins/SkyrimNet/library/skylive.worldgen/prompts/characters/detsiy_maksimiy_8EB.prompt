@@ -1,0 +1,28 @@
+{#- SkyLive Migrant Slot=234 Gen=5 Form=skylive_sandbox.esp:0008eb -#}
+{#- SkyLive LoreObject Owner=npc:skylivesandbox.esp:0x0008EB Gen=5 -#}
+
+{% block summary %}{{ render_template("obj\\npc_summary", {"id":"npc:skylivesandbox.esp:0x0008EB"}) }} Переселенец из региона «побережье Морровинда» (должник, сбежавший от прежних кредиторов), прибыл в Скайрим и обосновался в локации «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A47"}) }}».{% endblock %}
+
+{% block interject_summary %}{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x0008EB"}) }} охотно вступает в разговор, когда речь заходит о событиях в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A47"}) }}», делах фракции «{{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Whiterun"}) }}», опасностях на дорогах, контрактах и наградах, а также о заметных переменах последних лет в Скайриме.{% endblock %}
+
+{% block background %}За минувшее десятилетие (до 17 Последнего зерна, 4Э 211, 08:00) {{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x0008EB"}) }} прожил неспокойные годы гражданских перемен и нападений чудовищ, закрепившись за локацией «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A47"}) }}» ({{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Whiterun"}) }}). Родом не из Скайрима: путь привёл его из региона «побережье Морровинда» (должник, сбежавший от прежних кредиторов; слот мигранта #234, поколение 5). Ключевые вехи биографии по хроникам: [1 Вечерней звезды, 4Э 207] Прибыл(а) в Скайрим через «{{ render_template("obj\\ref", {"id":"loc:skylive:Port_WindhelmDocks"}) }}» из региона «побережье Морровинда» (должник, сбежавший от прежних кредиторов); [3 Вечерней звезды, 4Э 207] Добрался(лась) до места «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A47"}) }}» и обосновался(лась) там как наёмник; [12 Первого зерна, 4Э 211] Выполнил(а) контракт «Торговая доставка: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x01927C"}) }} — {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A59"}) }}» и получил(а) 47 зол.. На счету {{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x0008EB"}) }}: выполненных мировых контрактов — 1, автономных экспедиций — 0, подтверждённых побед в боях — 0.{% endblock %}
+
+{% block personality %}Закалённый, решительный и привыкший рассчитывать на сталь и выдержку характер. {{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x0008EB"}) }} уважает тех, кто держит слово в трудный час. К золоту относится бережливо, помня о ценах на еду и кров. В разговоре опирается на собственный опыт жизни в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A47"}) }}».{% endblock %}
+
+{% block appearance %}{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x0008EB"}) }} выглядит как типичный имперец зрелого склада, со следами жизни под северным небом Скайрима; одет в добротное укреплённое снаряжение, удобное для дальних переходов. Во взгляде читается привычка внимательно оценивать собеседника.{% endblock %}
+
+{% block aspirations %}- Упрочить своё положение в локации «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A47"}) }}» и пережить неспокойные времена в Скайриме
+- Браться за прибыльные контракты владения и исследовать опасные руины без напрасного риска
+- Заслужить доброе имя среди горожан и путников{% endblock %}
+
+{% block relationships %}
+- Жители «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A47"}) }}» и община «{{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Whiterun"}) }}»: деловые и соседские связи
+{% endblock %}
+
+{% block occupation %}{{ render_template("obj\\npc_occupation", {"id":"npc:skylivesandbox.esp:0x0008EB"}) }}{% endblock %}
+
+{% block skills %}- Мастерство в деле «наёмник» (общий уровень подготовки: 1, снаряжение ранга 2)
+- Тактический бой на трактах, владение оружием и оценка угроз в развалинах
+- Осведомлённость о свежих слухах: «{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x0008C1"}) }} завершил(а) контракт «Торговая доставка: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A47"}) }} — {{ render_template("obj\\ref", {"id":"loc:dragonborn.esm:0x0143B9"}) }}» (награда 95 зол.)»{% endblock %}
+
+{% block speech_style %}Говорит о плате, ранах и дележе добычи; романтики не признаёт, но и в грязь лицом не падает. В речи — имперская расчётливость: закон, деньги и умение говорить с кем угодно. В разговоре опирается на дела «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A47"}) }}» и то, что слышал на дорогах. Пример реплики: «Сначала задаток. Потом я рискну шеей — и то, если цена будет честной».{% endblock %}

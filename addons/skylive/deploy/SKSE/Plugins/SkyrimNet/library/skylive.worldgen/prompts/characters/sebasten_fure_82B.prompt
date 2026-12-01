@@ -1,0 +1,32 @@
+{#- SkyLive Migrant Slot=42 Gen=5 Form=skylive_sandbox.esp:00082b -#}
+{#- SkyLive LoreObject Owner=npc:skylivesandbox.esp:0x00082B Gen=5 -#}
+
+{% block summary %}{{ render_template("obj\\npc_summary", {"id":"npc:skylivesandbox.esp:0x00082B"}) }} Переселенец из региона «Хай Рок и залив Илиак» (паломник к северным святыням), прибыл в Скайрим и обосновался в локации «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A57"}) }}».{% endblock %}
+
+{% block interject_summary %}{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x00082B"}) }} охотно вступает в разговор, когда речь заходит о событиях в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A57"}) }}», делах фракции «{{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Eastmarch"}) }}», опасностях на дорогах, контрактах и наградах, а также о заметных переменах последних лет в Скайриме.{% endblock %}
+
+{% block background %}За минувшее десятилетие (до 17 Последнего зерна, 4Э 211, 08:00) {{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x00082B"}) }} прожил неспокойные годы гражданских перемен и нападений чудовищ, закрепившись за локацией «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A57"}) }}» ({{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Eastmarch"}) }}). Родом не из Скайрима: путь привёл его из региона «Хай Рок и залив Илиак» (паломник к северным святыням; слот мигранта #42, поколение 5). Ключевые вехи биографии по хроникам: [14 Высокого солнца, 4Э 210] Выполнил(а) контракт «{{ render_template("obj\\ref", {"id":"dyn:quest:wt_22396"}) }}» и получил(а) 100 зол.; [14 Высокого солнца, 4Э 210] Погасил(а) долг 90 зол. после контракта; [20 Высокого солнца, 4Э 210] Выполнил(а) контракт «Зачистка логова: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x019269"}) }}» и получил(а) 60 зол.; [21 Высокого солнца, 4Э 210] Достиг(а/ла) 5-го уровня мастерства; [22 Высокого солнца, 4Э 210] Выполнил(а) контракт «Зачистка логова: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x0B712C"}) }}» и получил(а) 60 зол.; [24 Высокого солнца, 4Э 210] Выполнил(а) контракт «Зачистка логова: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x0192B9"}) }}» и получил(а) 60 зол.; [25 Высокого солнца, 4Э 210] Едва выжил(а) в бою против «Автоматоны руин: {{ render_template("obj\\ref", {"id":"loc:dawnguard.esm:0x004D6D"}) }}»; [14 Последнего зерна, 4Э 210] Занял(а) 90 зол. у {{ render_template("obj\\ref", {"id":"npc:skyrim.esm:0x013627","tense":"past"}) }}. На счету {{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x00082B"}) }}: выполненных мировых контрактов — 5, автономных экспедиций — 0, подтверждённых побед в боях — 0.{% endblock %}
+
+{% block personality %}Закалённый, решительный и привыкший рассчитывать на сталь и выдержку характер. {{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x00082B"}) }} уважает тех, кто держит слово в трудный час. Испытывает тревогу из-за долга (90 зол. перед {{ render_template("obj\\ref", {"id":"npc:skyrim.esm:0x013627","tense":"past"}) }}) и ищет способ расплатиться. В разговоре опирается на собственный опыт жизни в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A57"}) }}».{% endblock %}
+
+{% block appearance %}{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x00082B"}) }} выглядит как типичный бретонец зрелого склада, со следами жизни под северным небом Скайрима; одет в добротное укреплённое снаряжение, удобное для дальних переходов. Во взгляде читается привычка внимательно оценивать собеседника.{% endblock %}
+
+{% block aspirations %}- Упрочить своё положение в локации «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A57"}) }}» и пережить неспокойные времена в Скайриме
+- Закрыть долг в 90 зол. перед {{ render_template("obj\\ref", {"id":"npc:skyrim.esm:0x013627","tense":"past"}) }}
+- Браться за прибыльные контракты владения и исследовать опасные руины без напрасного риска
+- Заслужить доброе имя среди горожан и путников{% endblock %}
+
+{% block relationships %}
+{{ render_template("obj\\rel", {"relation":"должник","tense":"past","to":"npc:skyrim.esm:0x01412A"}) }}
+{{ render_template("obj\\rel", {"relation":"должник","tense":"past","to":"npc:skyrim.esm:0x01347F"}) }}
+{{ render_template("obj\\rel", {"relation":"должник","tense":"past","to":"npc:skyrim.esm:0x013627"}) }}
+{{ render_template("obj\\rel", {"relation":"связь","tense":"past","to":"npc:skyrim.esm:0x013627"}) }} — кредитор, которому {{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x00082B"}) }} должен 90 зол.
+{% endblock %}
+
+{% block occupation %}{{ render_template("obj\\npc_occupation", {"id":"npc:skylivesandbox.esp:0x00082B"}) }}{% endblock %}
+
+{% block skills %}- Мастерство в деле «наёмник» (общий уровень подготовки: 6, снаряжение ранга 2)
+- Тактический бой на трактах, владение оружием и оценка угроз в развалинах
+- Осведомлённость о свежих слухах: «{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x000815"}) }} завершил(а) контракт «Торговая доставка: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A59"}) }} — {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A49"}) }}» (награда 95 зол.)»{% endblock %}
+
+{% block speech_style %}Говорит о плате, ранах и дележе добычи; романтики не признаёт, но и в грязь лицом не падает. В речи — бретонская осторожность, суеверия и память о магии в крови. В разговоре опирается на дела «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A57"}) }}» и то, что слышал на дорогах. Пример реплики: «Сначала задаток. Потом я рискну шеей — и то, если цена будет честной».{% endblock %}

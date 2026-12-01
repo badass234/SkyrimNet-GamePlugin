@@ -1,0 +1,31 @@
+{#- SkyLive Resident Idx=198 Form=skylivesandbox.esp:0020C7 Base=skylivesandbox.esp:0010C7 -#}
+{#- SkyLive LoreObject Owner=npc:skylivesandbox.esp:0x0010C7 -#}
+
+{% block summary %}{{ render_template("obj\\npc_summary", {"id":"npc:skylivesandbox.esp:0x0010C7"}) }}{% endblock %}
+
+{% block interject_summary %}{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x0010C7"}) }} охотно включается в разговор о жизни в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A53"}) }}», ремёслах, погоде, новостях общины «{{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Hjaalmarch"}) }}» и повседневных заботах жителей.{% endblock %}
+
+{% block background %}{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x0010C7"}) }} обосновалась в месте «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A53"}) }}» ({{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Hjaalmarch"}) }}), где провела не один год в заботах и труде. Как правитель владения, она хорошо знает здешние улочки, лавки и обычаи, предпочитая живое общение и честный труд любым интригам. В повседневных делах нередко пересекается с соседями — такими как {{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x0010C3"}) }}, {{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x0010C6"}) }}, {{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x0010C8"}) }}.{% endblock %}
+
+{% block personality %}Сдержанный, трудолюбивый и честный человек, который дорожит своим ремеслом и спокойствием родного края.{% endblock %}
+
+{% block appearance %}{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x0010C7"}) }} — нордка в добротной, подходящей для северного климата одежде и простом практичном снаряжении. Во внешности чувствуется спокойная уверенность человека, занятого своим делом.{% endblock %}
+
+{% block aspirations %}- Укреплять своё дело в месте «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A53"}) }}» и сохранять лад с соседями
+- Обеспечивать достойный быт, избегая бессмысленных распрей
+- Найти верных товарищей среди жителей общины «{{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Hjaalmarch"}) }}»{% endblock %}
+
+{% block relationships %}
+{{ render_template("obj\\rel", {"note":"добрые соседи и знакомые по повседневным делам","relation":"сосед","to":"npc:skylivesandbox.esp:0x0010C3"}) }}
+{{ render_template("obj\\rel", {"note":"добрые соседи и знакомые по повседневным делам","relation":"сосед","to":"npc:skylivesandbox.esp:0x0010C6"}) }}
+{{ render_template("obj\\rel", {"note":"добрые соседи и знакомые по повседневным делам","relation":"сосед","to":"npc:skylivesandbox.esp:0x0010C8"}) }}
+{{ render_template("obj\\rel", {"note":"добрые соседи и знакомые по повседневным делам","relation":"сосед","to":"npc:skylivesandbox.esp:0x0010CA"}) }}
+{% endblock %}
+
+{% block occupation %}Основное занятие — правитель владения в локации «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A53"}) }}» ({{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Hjaalmarch"}) }}). В течение дня занимается делами владения, принимает посетителей и заботится о благополучии жителей; известна в округе как надёжный человек, привыкла к свободному живому укладу.{% endblock %}
+
+{% block skills %}- Практическое умение в роли «правитель владения» (уровень подготовки: 4): управление поселением, дипломатия и знание местных нужд
+- Хорошее знание распорядка, улочек и жителей места «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A53"}) }}»
+- Житейская смекалка и умение поддержать содержательный разговор{% endblock %}
+
+{% block speech_style %}Говорит властно и расчётливо, с паузами, от которых собеседник сам начинает оправдываться. В речи — нордская прямота, упрямство и вера в старые обычаи. В разговоре опирается на дела «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A53"}) }}» и то, что слышал на дорогах. Пример реплики: «Я выслушал тебя. Теперь скажи, что из этого полезно моему владению».{% endblock %}

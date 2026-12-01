@@ -1,0 +1,28 @@
+{#- SkyLive Migrant Slot=129 Gen=1 Form=skylive_sandbox.esp:000882 -#}
+{#- SkyLive LoreObject Owner=npc:skylivesandbox.esp:0x000882 Gen=1 -#}
+
+{% block summary %}{{ render_template("obj\\npc_summary", {"id":"npc:skylivesandbox.esp:0x000882"}) }} Переселенец из региона «Брума, Сиродил» (беженец от пограничных стычек), прибыла в Скайрим и обосновалась в локации «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A52"}) }}».{% endblock %}
+
+{% block interject_summary %}{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x000882"}) }} охотно вступает в разговор, когда речь заходит о событиях в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A52"}) }}», делах фракции «{{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Hjaalmarch"}) }}», ценах, поставках и дорогах, новостях от путников и караванов, а также о заметных переменах последних лет в Скайриме.{% endblock %}
+
+{% block background %}За минувшее десятилетие (до 17 Последнего зерна, 4Э 211, 08:00) {{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x000882"}) }} прожила неспокойные годы гражданских перемен и нападений чудовищ, закрепившись за локацией «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A52"}) }}» ({{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Hjaalmarch"}) }}). Родом не из Скайрима: путь привёл её из региона «Брума, Сиродил» (беженец от пограничных стычек; слот мигранта #129, поколение 1). Ключевые вехи биографии по хроникам: [1 Первого зерна, 4Э 202] Прибыл(а) в Скайрим через «{{ render_template("obj\\ref", {"id":"loc:skylive:Border_PalePass"}) }}» из региона «Брума, Сиродил» (беженец от пограничных стычек); [3 Первого зерна, 4Э 202] Добрался(лась) до места «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A52"}) }}» и обосновался(лась) там как торговец; [12 Руки дождя, 4Э 203] Достиг(а/ла) 5-го уровня мастерства; [2 Огня очага, 4Э 209] Отточил(а) мастерство боёв на дорогах.{% endblock %}
+
+{% block personality %}Практичный, осмотрительный и наблюдательный нрав, сформированный жизнью в приграничном крае. {{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x000882"}) }} уважает тех, кто держит слово в трудный час. Ценит твёрдый расчёт и приберегает заработанное (132 зол. в кошеле). В разговоре опирается на собственный опыт жизни в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A52"}) }}».{% endblock %}
+
+{% block appearance %}{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x000882"}) }} выглядит как типичная имперка зрелого склада, со следами жизни под северным небом Скайрима; выделяется качественной сталью и добротной бронёй опытного мастера. Во взгляде читается привычка внимательно оценивать собеседника.{% endblock %}
+
+{% block aspirations %}- Упрочить своё положение в локации «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A52"}) }}» и пережить неспокойные времена в Скайриме
+- Сохранить стабильный доход, защитить торговые пути и избежать разорения
+- Заслужить доброе имя среди горожан и путников{% endblock %}
+
+{% block relationships %}
+- Жители «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A52"}) }}» и община «{{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Hjaalmarch"}) }}»: деловые и соседские связи
+{% endblock %}
+
+{% block occupation %}{{ render_template("obj\\npc_occupation", {"id":"npc:skylivesandbox.esp:0x000882"}) }}{% endblock %}
+
+{% block skills %}- Мастерство в деле «торговец» (общий уровень подготовки: 11, снаряжение ранга 3)
+- Оценка качества товаров, ведение расчётов и умение договариваться с клиентами
+- Осведомлённость о свежих слухах: «{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x000810"}) }} завершил(а) контракт «Патрулирование дорог: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A58"}) }} — {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A5A"}) }}» (награда 95 зол.)»{% endblock %}
+
+{% block speech_style %}Считает всё — товар, слова и собеседника. Голос обходительный, но за улыбкой всегда цена. В речи — имперская расчётливость: закон, деньги и умение говорить с кем угодно. В разговоре опирается на дела «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A52"}) }}» и то, что слышал на дорогах. Пример реплики: «Дёшево — только гнилая репа. За добрый товар платят добрым серебром».{% endblock %}

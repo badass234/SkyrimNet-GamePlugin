@@ -1,0 +1,46 @@
+{%- if exists("to") and isString(to) and to != "" -%}
+{%- set _dyn = read_json("SkyLive/world/dynamic.json") -%}
+{%- set _npcs = read_json("SkyLive/world/npcs.json") -%}
+{%- set _locs = read_json("SkyLive/world/locs.json") -%}
+{%- set _found = false -%}
+{%- set _t = {} -%}
+{%- if isObject(_dyn) and existsIn(_dyn, to) -%}
+  {%- set _t = at(_dyn, to) -%}{%- set _found = true -%}
+{%- elif isObject(_npcs) and existsIn(_npcs, to) -%}
+  {%- set _t = at(_npcs, to) -%}{%- set _found = true -%}
+{%- endif -%}
+{%- set _rel = "связь" -%}
+{%- if exists("relation") and isString(relation) and relation != "" -%}{%- set _rel = relation -%}{%- endif -%}
+{%- if _found and isObject(_t) and existsIn(_t, "name") -%}
+  {%- set _role = "" -%}
+  {%- if existsIn(_t, "occupation") and isString(_t.occupation) -%}{%- set _role = _t.occupation -%}{%- endif -%}
+  {%- set _loc_id = "" -%}
+  {%- set _loc_name = "" -%}
+  {%- if existsIn(_t, "location_id") and isString(_t.location_id) and _t.location_id != "" -%}
+    {%- set _loc_id = _t.location_id -%}
+    {%- if isObject(_dyn) and existsIn(_dyn, _loc_id) -%}
+      {%- set _lo = at(_dyn, _loc_id) -%}
+      {%- if isObject(_lo) and existsIn(_lo, "name") -%}{%- set _loc_name = _lo.name -%}{%- endif -%}
+    {%- elif isObject(_locs) and existsIn(_locs, _loc_id) -%}
+      {%- set _lo = at(_locs, _loc_id) -%}
+      {%- if isObject(_lo) and existsIn(_lo, "name") -%}{%- set _loc_name = _lo.name -%}{%- endif -%}
+    {%- endif -%}
+  {%- endif -%}
+  {%- set _st = "active" -%}
+  {%- if existsIn(_t, "status") and isString(_t.status) and _t.status != "" -%}{%- set _st = _t.status -%}{%- endif -%}
+  {%- if _st == "active" and exists("tense") and isString(tense) and tense == "past" -%}{%- set _st = "past" -%}{%- endif -%}
+  {%- set _rep_id = "" -%}
+  {%- set _rep_name = "" -%}
+  {%- if existsIn(_t, "replaced_by_id") and isString(_t.replaced_by_id) and _t.replaced_by_id != "" -%}
+    {%- set _rep_id = _t.replaced_by_id -%}
+    {%- if isObject(_dyn) and existsIn(_dyn, _rep_id) -%}
+      {%- set _ro = at(_dyn, _rep_id) -%}
+      {%- if isObject(_ro) and existsIn(_ro, "name") -%}{%- set _rep_name = _ro.name -%}{%- endif -%}
+    {%- elif isObject(_npcs) and existsIn(_npcs, _rep_id) -%}
+      {%- set _ro = at(_npcs, _rep_id) -%}
+      {%- if isObject(_ro) and existsIn(_ro, "name") -%}{%- set _rep_name = _ro.name -%}{%- endif -%}
+    {%- endif -%}
+  {%- endif -%}- <npc id="{{ to }}" name="{{ _t.name }}" rel="{{ _rel }}"{%- if _role != "" %} role="{{ _role }}"{%- endif %}{%- if _loc_id != "" and _loc_name != "" %} loc="{{ _loc_id }}" loc_name="{{ _loc_name }}"{%- elif _loc_id != "" %} loc="{{ _loc_id }}"{%- endif %} status="{{ _st }}"{%- if _rep_id != "" %} replaced_by="{{ _rep_id }}"{%- if _rep_name != "" %} replaced_name="{{ _rep_name }}"{%- endif %}{%- endif %}{%- if exists("note") and isString(note) and note != "" %} note="{{ note }}"{%- endif %}/>
+{%- else -%}- <npc id="{{ to }}" rel="{{ _rel }}" status="unknown"/>
+{%- endif -%}
+{%- endif -%}

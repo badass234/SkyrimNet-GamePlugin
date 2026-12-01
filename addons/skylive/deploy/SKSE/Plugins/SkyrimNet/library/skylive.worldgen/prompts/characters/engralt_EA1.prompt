@@ -1,0 +1,27 @@
+{#- SkyLive LoreObject Owner=npc:3dnpc.esp:0x2C0EA1 Gen=0 -#}
+
+{% block summary %}{{ render_template("obj\\npc_summary", {"id":"npc:3dnpc.esp:0x2C0EA1"}) }}{% endblock %}
+
+{% block interject_summary %}{{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x2C0EA1"}) }} охотно вступает в разговор, когда речь заходит о событиях в «{{ render_template("obj\\ref", {"id":"loc:3dnpc.esp:0x2B266C"}) }}», делах фракции «{{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Hjaalmarch"}) }}», ценах, поставках и дорогах, новостях от путников и караванов, а также о заметных переменах последних лет в Скайриме.{% endblock %}
+
+{% block background %}За минувшее десятилетие (до 17 Последнего зерна, 4Э 211, 08:00) {{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x2C0EA1"}) }} прожил неспокойные годы гражданских перемен и нападений чудовищ, закрепившись за локацией «{{ render_template("obj\\ref", {"id":"loc:3dnpc.esp:0x2B266C"}) }}» ({{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Hjaalmarch"}) }}). Жизнь текла в привычном труде и заботах на благо «{{ render_template("obj\\ref", {"id":"loc:3dnpc.esp:0x2B266C"}) }}», где {{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x2C0EA1"}) }} поддерживал порядок и местное хозяйство.{% endblock %}
+
+{% block personality %}Практичный, осмотрительный и наблюдательный нрав, сформированный жизнью в приграничном крае. {{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x2C0EA1"}) }} уважает тех, кто держит слово в трудный час. Ценит твёрдый расчёт и приберегает заработанное (202 зол. в кошеле). В разговоре опирается на собственный опыт жизни в «{{ render_template("obj\\ref", {"id":"loc:3dnpc.esp:0x2B266C"}) }}».{% endblock %}
+
+{% block appearance %}{{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x2C0EA1"}) }} выглядит как типичный данмер зрелого склада, со следами жизни под северным небом Скайрима; носит простую походную или рабочую одежду, потёртую от повседневных дорог. Во взгляде читается привычка внимательно оценивать собеседника.{% endblock %}
+
+{% block aspirations %}- Упрочить своё положение в локации «{{ render_template("obj\\ref", {"id":"loc:3dnpc.esp:0x2B266C"}) }}» и пережить неспокойные времена в Скайриме
+- Поддерживать порядок и достаток среди жителей «{{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Hjaalmarch"}) }}»
+- Заслужить доброе имя среди горожан и путников{% endblock %}
+
+{% block relationships %}
+- Жители «{{ render_template("obj\\ref", {"id":"loc:3dnpc.esp:0x2B266C"}) }}» и община «{{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Hjaalmarch"}) }}»: деловые и соседские связи
+{% endblock %}
+
+{% block occupation %}{{ render_template("obj\\npc_occupation", {"id":"npc:3dnpc.esp:0x2C0EA1"}) }}{% endblock %}
+
+{% block skills %}- Мастерство в деле «шахтёр» (общий уровень подготовки: 1, снаряжение ранга 1)
+- Выживание в суровом климате Скайрима и знание местных обычаев
+- Осведомлённость о свежих слухах: «{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x00082C"}) }} завершил(а) контракт «Зачистка логова: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x019151"}) }}» (награда 180 зол.)»{% endblock %}
+
+{% block speech_style %}Говорит глухо и коротко, привыкнув перекрикивать кирку и обвал. В речи — данмерская гордость и горечь, сдержанная надменность и память о Морровинде. В разговоре опирается на дела «{{ render_template("obj\\ref", {"id":"loc:3dnpc.esp:0x2B266C"}) }}» и то, что слышал на дорогах. Пример реплики: «Жила есть. Только крепь ставить не на что — хозяин опять сэкономил».{% endblock %}

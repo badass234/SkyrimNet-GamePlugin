@@ -1,0 +1,30 @@
+{#- SkyLive LoreObject Owner=npc:skyrim.esm:0x013480 Gen=0 -#}
+
+{% block summary %}{{ render_template("obj\\npc_summary", {"id":"npc:skyrim.esm:0x013480"}) }} На 17 Последнего зерна, 4Э 211, 08:00 числится погибшим: пал 23 Начала морозов, 4Э 201 (причина: Драугры руин: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x0ECF4D"}) }}).{% endblock %}
+
+{% block interject_summary %}{{ render_template("obj\\ref", {"id":"npc:skyrim.esm:0x013480","tense":"past"}) }} охотно вступает в разговор, когда речь заходит о событиях в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x013163"}) }}», делах фракции «{{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Whiterun"}) }}», опасностях на дорогах, контрактах и наградах, а также о заметных переменах последних лет в Скайриме.{% endblock %}
+
+{% block background %}За минувшее десятилетие (до 17 Последнего зерна, 4Э 211, 08:00) {{ render_template("obj\\ref", {"id":"npc:skyrim.esm:0x013480","tense":"past"}) }} прожил неспокойные годы гражданских перемен и нападений чудовищ, закрепившись за локацией «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x013163"}) }}» ({{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Whiterun"}) }}). Ключевые вехи биографии по хроникам: [16 Огня очага, 4Э 201] Продал(а) трофеи из экспедиции в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018E3D"}) }}» на 31 зол.; [18 Огня очага, 4Э 201] Исследовал(а) «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x0192C5"}) }}» и добыл(а) древние трофеи; [20 Огня очага, 4Э 201] Едва выжил(а) в бою против «Шайка: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x019187"}) }}»; [1 Начала морозов, 4Э 201] Выполнил(а) контракт «Зачистка логова: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x019193"}) }}» и получил(а) 90 зол.; [1 Начала морозов, 4Э 201] Погасил(а) долг 90 зол. после контракта; [11 Начала морозов, 4Э 201] Едва выжил(а) в бою против «Шайка: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x01918E"}) }}»; [20 Начала морозов, 4Э 201] Исследовал(а) урочище «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x0192BB"}) }}» и собрал(а) находки; [21 Начала морозов, 4Э 201] Продал(а) трофеи из экспедиции в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018E3D"}) }}» на 36 зол.. На счету {{ render_template("obj\\ref", {"id":"npc:skyrim.esm:0x013480","tense":"past"}) }}: выполненных мировых контрактов — 1, автономных экспедиций — 7, подтверждённых побед в боях — 0. Жизненный путь оборвался 23 Начала морозов, 4Э 201: Драугры руин: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x0ECF4D"}) }}.{% endblock %}
+
+{% block personality %}Закалённый, решительный и привыкший рассчитывать на сталь и выдержку характер. {{ render_template("obj\\ref", {"id":"npc:skyrim.esm:0x013480","tense":"past"}) }} уважает тех, кто держит слово в трудный час. К золоту относится бережливо, помня о ценах на еду и кров. В разговоре опирается на собственный опыт жизни в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x013163"}) }}».{% endblock %}
+
+{% block appearance %}{{ render_template("obj\\ref", {"id":"npc:skyrim.esm:0x013480","tense":"past"}) }} выглядит как типичный босмер зрелого склада, со следами жизни под северным небом Скайрима; одет в добротное укреплённое снаряжение, удобное для дальних переходов. Во взгляде читается привычка внимательно оценивать собеседника.{% endblock %}
+
+{% block aspirations %}- Упрочить своё положение в локации «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x013163"}) }}» и пережить неспокойные времена в Скайриме
+- Браться за прибыльные контракты владения и исследовать опасные руины без напрасного риска
+- Заслужить доброе имя среди горожан и путников{% endblock %}
+
+{% block relationships %}
+{{ render_template("obj\\rel", {"relation":"близкий друг","tense":"past","to":"npc:skyrim.esm:0x01347F"}) }}
+{{ render_template("obj\\rel", {"relation":"близкий друг","tense":"past","to":"npc:skyrim.esm:0x01347B"}) }}
+{{ render_template("obj\\rel", {"relation":"близкий друг","tense":"past","to":"npc:skyrim.esm:0x01347C"}) }}
+{{ render_template("obj\\rel", {"relation":"должник","tense":"past","to":"npc:skyrim.esm:0x013627"}) }}
+{% endblock %}
+
+{% block occupation %}{{ render_template("obj\\npc_occupation", {"id":"npc:skyrim.esm:0x013480"}) }}{% endblock %}
+
+{% block skills %}- Мастерство в деле «авантюрист» (общий уровень подготовки: 13, снаряжение ранга 2)
+- Тактический бой на трактах, владение оружием и оценка угроз в развалинах
+- Осведомлённость о свежих слухах: «{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x000873"}) }} завершил(а) контракт «Торговая доставка: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A59"}) }} — {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x013163"}) }}» (награда 95 зол.)»{% endblock %}
+
+{% block speech_style %}Говорит живо и хвастливо, но за байками прячется трезвый расчёт и память о паре смертельных ошибок. В речи — босмерская живость: лес, охота и неожиданная жестокость. В разговоре опирается на дела «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x013163"}) }}» и то, что слышал на дорогах. Пример реплики: «Руины? Плата вперёд. И если я не вернусь к закату — считай, что тебе повезло».{% endblock %}

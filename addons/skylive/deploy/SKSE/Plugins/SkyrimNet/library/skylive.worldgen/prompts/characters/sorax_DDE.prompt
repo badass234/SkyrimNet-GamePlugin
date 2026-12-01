@@ -1,0 +1,28 @@
+{#- SkyLive LoreObject Owner=npc:3dnpc.esp:0x2F2DDE Gen=0 -#}
+
+{% block summary %}{{ render_template("obj\\npc_summary", {"id":"npc:3dnpc.esp:0x2F2DDE"}) }} На 17 Последнего зерна, 4Э 211, 08:00 числится погибшим: пал 21 Вечерней звезды, 4Э 203 (причина: Драугры руин: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x0192B6"}) }}).{% endblock %}
+
+{% block interject_summary %}{{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x2F2DDE","tense":"past"}) }} охотно вступает в разговор, когда речь заходит о событиях в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A56"}) }}», делах фракции «{{ render_template("obj\\ref", {"id":"fact:skylive:Mercenaries"}) }}», опасностях на дорогах, контрактах и наградах, а также о заметных переменах последних лет в Скайриме.{% endblock %}
+
+{% block background %}За минувшее десятилетие (до 17 Последнего зерна, 4Э 211, 08:00) {{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x2F2DDE","tense":"past"}) }} прожил неспокойные годы гражданских перемен и нападений чудовищ, закрепившись за локацией «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A56"}) }}» ({{ render_template("obj\\ref", {"id":"fact:skylive:Mercenaries"}) }}). Ключевые вехи биографии по хроникам: [22 Тёмных сумерек, 4Э 203] Выполнил(а) контракт «Торговая доставка: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A4F"}) }} — {{ render_template("obj\\ref", {"id":"loc:dragonborn.esm:0x0143BA"}) }}» и получил(а) 95 зол.; [27 Тёмных сумерек, 4Э 203] Исследовал(а) урочище «{{ render_template("obj\\ref", {"id":"loc:3dnpc.esp:0x2B266C"}) }}» и собрал(а) находки; [28 Тёмных сумерек, 4Э 203] Продал(а) трофеи из экспедиции в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x057971"}) }}» на 84 зол.; [5 Вечерней звезды, 4Э 203] Выполнил(а) контракт «Торговая доставка: {{ render_template("obj\\ref", {"id":"loc:dragonborn.esm:0x0143BB"}) }} — {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A4D"}) }}» и получил(а) 95 зол.; [14 Вечерней звезды, 4Э 203] Выполнил(а) контракт «Торговая доставка: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A5A"}) }} — {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A54"}) }}» и получил(а) 95 зол.; [18 Вечерней звезды, 4Э 203] Выполнил(а) контракт «Торговая доставка: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x019263"}) }} — {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A4D"}) }}» и получил(а) 95 зол.; [20 Вечерней звезды, 4Э 203] Выполнил(а) контракт «{{ render_template("obj\\ref", {"id":"dyn:quest:wt_22339"}) }}» и получил(а) 180 зол.; [20 Вечерней звезды, 4Э 203] Достиг(а/ла) 30-го уровня мастерства. На счету {{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x2F2DDE","tense":"past"}) }}: выполненных мировых контрактов — 57, автономных экспедиций — 103, подтверждённых побед в боях — 0. Жизненный путь оборвался 21 Вечерней звезды, 4Э 203: Драугры руин: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x0192B6"}) }}.{% endblock %}
+
+{% block personality %}Закалённый, решительный и привыкший рассчитывать на сталь и выдержку характер. {{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x2F2DDE","tense":"past"}) }} уважает тех, кто держит слово в трудный час. Ценит твёрдый расчёт и приберегает заработанное (176 зол. в кошеле). В разговоре опирается на собственный опыт жизни в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A56"}) }}».{% endblock %}
+
+{% block appearance %}{{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x2F2DDE","tense":"past"}) }} выглядит как типичный норд зрелого склада, со следами жизни под северным небом Скайрима; носитель основательной экипировки высокого разбора. Во взгляде читается привычка внимательно оценивать собеседника.{% endblock %}
+
+{% block aspirations %}- Упрочить своё положение в локации «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A56"}) }}» и пережить неспокойные времена в Скайриме
+- Браться за прибыльные контракты владения и исследовать опасные руины без напрасного риска
+- Преумножить уже заработанную славу (текущая известность: 1932){% endblock %}
+
+{% block relationships %}
+{{ render_template("obj\\rel", {"relation":"должник","to":"npc:skylivesandbox.esp:0x00086E"}) }}
+{{ render_template("obj\\rel", {"relation":"должник","tense":"past","to":"npc:skyrim.esm:0x01347F"}) }}
+{% endblock %}
+
+{% block occupation %}{{ render_template("obj\\npc_occupation", {"id":"npc:3dnpc.esp:0x2F2DDE"}) }}{% endblock %}
+
+{% block skills %}- Мастерство в деле «авантюрист» (общий уровень подготовки: 30, снаряжение ранга 4)
+- Тактический бой на трактах, владение оружием и оценка угроз в развалинах
+- Осведомлённость о свежих слухах: «{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x0008AB"}) }} завершил(а) контракт «Торговая доставка: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x019282"}) }} — {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A58"}) }}» (награда 95 зол.)»{% endblock %}
+
+{% block speech_style %}Держится уверенно и веско, как человек, видевший немало схваток и дальних дорог. Говорит живо и хвастливо, но за байками прячется трезвый расчёт и память о паре смертельных ошибок. В речи — нордская прямота, упрямство и вера в старые обычаи. В разговоре опирается на дела «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A56"}) }}» и то, что слышал на дорогах. Пример реплики: «Руины? Плата вперёд. И если я не вернусь к закату — считай, что тебе повезло».{% endblock %}

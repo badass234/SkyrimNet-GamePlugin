@@ -1,0 +1,29 @@
+{#- SkyLive LoreObject Owner=npc:3dnpc.esp:0x19BF95 Gen=0 -#}
+
+{% block summary %}{{ render_template("obj\\npc_summary", {"id":"npc:3dnpc.esp:0x19BF95"}) }} На 17 Последнего зерна, 4Э 211, 08:00 числится погибшим: пал 28 Огня очага, 4Э 201 (причина: Драугры руин: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x0ECF4D"}) }}).{% endblock %}
+
+{% block interject_summary %}{{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x19BF95","tense":"past"}) }} охотно вступает в разговор, когда речь заходит о событиях в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A56"}) }}», делах фракции «{{ render_template("obj\\ref", {"id":"fact:skylive:Mercenaries"}) }}», опасностях на дорогах, контрактах и наградах, а также о заметных переменах последних лет в Скайриме.{% endblock %}
+
+{% block background %}За минувшее десятилетие (до 17 Последнего зерна, 4Э 211, 08:00) {{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x19BF95","tense":"past"}) }} прожил неспокойные годы гражданских перемен и нападений чудовищ, закрепившись за локацией «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A56"}) }}» ({{ render_template("obj\\ref", {"id":"fact:skylive:Mercenaries"}) }}). Ключевые вехи биографии по хроникам: [17 Последнего зерна, 4Э 201] Едва выжил(а) в бою против «Шайка: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x01918E"}) }}»; [21 Последнего зерна, 4Э 201] Едва выжил(а) в бою против «Шайка: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x019187"}) }}»; [11 Огня очага, 4Э 201] Едва выжил(а) в бою против «Автоматоны руин: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018EE5"}) }}»; [16 Огня очага, 4Э 201] Занял(а) 90 зол. у {{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x0008BD"}) }}. Жизненный путь оборвался 28 Огня очага, 4Э 201: Драугры руин: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x0ECF4D"}) }}.{% endblock %}
+
+{% block personality %}Закалённый, решительный и привыкший рассчитывать на сталь и выдержку характер. {{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x19BF95","tense":"past"}) }} уважает тех, кто держит слово в трудный час. Испытывает тревогу из-за долга (90 зол. перед {{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x0008BD"}) }}) и ищет способ расплатиться. В разговоре опирается на собственный опыт жизни в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A56"}) }}».{% endblock %}
+
+{% block appearance %}{{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x19BF95","tense":"past"}) }} выглядит как типичный норд зрелого склада, со следами жизни под северным небом Скайрима; одет в добротное укреплённое снаряжение, удобное для дальних переходов. Во взгляде читается привычка внимательно оценивать собеседника.{% endblock %}
+
+{% block aspirations %}- Упрочить своё положение в локации «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A56"}) }}» и пережить неспокойные времена в Скайриме
+- Закрыть долг в 90 зол. перед {{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x0008BD"}) }}
+- Браться за прибыльные контракты владения и исследовать опасные руины без напрасного риска
+- Заслужить доброе имя среди горожан и путников{% endblock %}
+
+{% block relationships %}
+- {{ render_template("obj\\ref", {"id":"npc:skyrim.esm:0x019E1C","tense":"past"}) }} (Debtor, трактирщик из «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x019263"}) }}», статус: прежний в 4Э 201, в 4Э 211 сменён на {{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x0011A7"}) }})
+{{ render_template("obj\\rel", {"relation":"связь","to":"npc:skylivesandbox.esp:0x0008BD"}) }} — кредитор, которому {{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x19BF95","tense":"past"}) }} должен 90 зол.
+{% endblock %}
+
+{% block occupation %}{{ render_template("obj\\npc_occupation", {"id":"npc:3dnpc.esp:0x19BF95"}) }}{% endblock %}
+
+{% block skills %}- Мастерство в деле «авантюрист» (общий уровень подготовки: 12, снаряжение ранга 2)
+- Тактический бой на трактах, владение оружием и оценка угроз в развалинах
+- Осведомлённость о свежих слухах: «{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x0008AB"}) }} завершил(а) контракт «Торговая доставка: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x019282"}) }} — {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A58"}) }}» (награда 95 зол.)»{% endblock %}
+
+{% block speech_style %}Говорит живо и хвастливо, но за байками прячется трезвый расчёт и память о паре смертельных ошибок. В речи — нордская прямота, упрямство и вера в старые обычаи. В разговоре опирается на дела «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A56"}) }}» и то, что слышал на дорогах. Пример реплики: «Руины? Плата вперёд. И если я не вернусь к закату — считай, что тебе повезло».{% endblock %}

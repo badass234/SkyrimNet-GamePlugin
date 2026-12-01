@@ -96,6 +96,7 @@ struct PatronStepInput {
     bool allow_init = true;
     bool allow_wake = true;
     bool patron_already_active_in_tracker = false;
+    std::string nearest_live_event_ru;
 };
 
 struct PatronPendingEvent {
@@ -132,6 +133,9 @@ struct PatronStepOutput {
     bool need_disable_patron_entity = false;
     std::string disable_entity_name;
 
+    bool need_clear_voice_effect = false;
+    std::string clear_voice_effect_entity_name;
+
     bool fire_narration = false;
     std::string narration_entity_name;
     std::string narration_voice_effect_id;
@@ -148,6 +152,7 @@ public:
         std::string hints_json_path
     );
     void set_overlay_entities(std::unordered_map<std::string, std::string> overlay_deity_to_entity);
+    void update_config(const BridgeConfig& cfg);
 
     void reset(bool is_loaded_save = false);
     void restore_state(const PatronPersistState& state, bool is_loaded_save = true);
@@ -181,6 +186,10 @@ private:
     bool rare_npc_registered_ = false;
     bool window_open_ = false;
     bool has_grace_start_ = false;
+    bool prev_paused_ = false;
+    bool has_last_step_tp_ = false;
+    std::chrono::steady_clock::time_point last_step_tp_{};
+    double window_idle_sec_ = 0.0;
     std::chrono::steady_clock::time_point grace_start_tp_{};
     std::chrono::steady_clock::time_point last_whisper_tp_{};
     bool has_anchor_triggered_ = false;
@@ -212,7 +221,8 @@ private:
     uint64_t sample_whisper_delay_sec() const;
     std::string select_cue_ru(
         std::string_view trigger_kind,
-        const PlayerContextSnapshot& player
+        const PlayerContextSnapshot& player,
+        std::string_view nearest_live_event_ru
     ) const;
 };
 

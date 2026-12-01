@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import re
 from pathlib import Path
 from typing import Any
@@ -189,6 +190,120 @@ def canonical_form_key(form_key: str) -> str:
     return f"{plugin.strip().lower()}:{hex_part.strip().upper()}"
 
 
+def format_canonical_entity_id(kind: str, form_key: str, *, fallback_id: str = "") -> str:
+    """Build `<kind>:<plugin>:0x<6HEX>` (or `<kind>:skylive:<slug>`) for compiler `{# ... #}` tags."""
+    raw = (form_key or "").strip()
+    if not raw:
+        return f"{kind}:skylive:{fallback_id}" if fallback_id else ""
+    if raw.startswith("skylive:"):
+        return f"{kind}:{raw}"
+    if ":" not in raw:
+        return f"{kind}:skylive:{raw}"
+    plugin, tail = raw.split(":", 1)
+    plug = plugin.strip().lower()
+    if plug in ("skylive_sandbox.esp", "skylive_sandbox", "skylivesandbox"):
+        plug = "skylivesandbox.esp"
+    hx = re.sub(r"[^0-9A-Fa-f]", "", tail.replace("0x", "").replace("0X", ""))
+    if not hx:
+        return f"{kind}:{plug}:{tail.strip()}"
+    return f"{kind}:{plug}:0x{int(hx, 16) & 0x00FFFFFF:06X}"
+
+
+def format_canonical_npc_id(form_key: str) -> str:
+    """Normalize NPC `form_key` into `npc:<plugin>:0x<6HEX>` (e.g. `npc:skyrim.esm:0x013BBD`)."""
+    return format_canonical_entity_id("npc", form_key)
+
+
+def obj_call(template_name: str, args: dict[str, Any]) -> str:
+    """Render a live SkyrimNet `{{ render_template("obj\\<name>", {...}) }}` call."""
+    clean_args = {k: v for k, v in args.items() if v is not None and v != ""}
+    payload = json.dumps(clean_args, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
+    return '{{ render_template("obj\\\\' + template_name + '", ' + payload + ') }}'
+
+
+def obj_simple(template_name: str, canon_id: str, **extra: Any) -> str:
+    """Render a simple v3 `obj\\<template_name>` call bound to canonical ID `canon_id`."""
+    cid = (canon_id or "").strip()
+    if not cid:
+        return ""
+    args: dict[str, Any] = {"id": cid}
+    args.update(extra)
+    return obj_call(template_name, args)
+
+
+def obj_ref(
+    canon_id: str,
+    *,
+    case: str = "",
+    part: str = "",
+    lang: str = "",
+    tense: str = "",
+    fallback_text: str = "",
+) -> str:
+    """Render a v3 `obj\\ref` call for a canonical entity ID, or `fallback_text` if ID is empty."""
+    cid = (canon_id or "").strip()
+    if not cid:
+        return fallback_text
+    args: dict[str, Any] = {"id": cid}
+    if case and case != "nom":
+        args["case"] = case
+    if part:
+        args["part"] = part
+    if lang and lang != "ru":
+        args["lang"] = lang
+    if tense:
+        args["tense"] = tense
+    return obj_call("ref", args)
+
+
+def obj_rel(
+    target_id: str,
+    *,
+    relation: str = "",
+    tense: str = "",
+    note: str = "",
+) -> str:
+    """Render a v3 `obj\\rel` bullet (`- <npc .../>`), keeping template notes outside JSON."""
+    tid = (target_id or "").strip()
+    if not tid:
+        return ""
+    args: dict[str, Any] = {"to": tid}
+    if relation:
+        args["relation"] = relation
+    if tense:
+        args["tense"] = tense
+    extra = ""
+    if note:
+        clean_note = note.replace("\r", " ").replace("\n", " ").strip()
+        if "{{" in clean_note or "{%" in clean_note:
+            extra = f" — {clean_note}"
+        elif clean_note:
+            args["note"] = clean_note
+    return obj_call("rel", args) + extra
+
+
+def lore_tag(canon_id: str, *, past: bool = False) -> str:
+    """Deprecated compatibility wrapper returning a v3 `obj\\ref` call."""
+    cid = (canon_id or "").strip()
+    if not cid:
+        return ""
+    return obj_ref(cid, tense="past" if past else "")
+
+
+def sanitize_raw_for_inja(text: Any) -> str:
+    """Strip Inja control/comment delimiters from untrusted dynamic names before attaching lore tags."""
+    s = str(text or "")
+    s = (
+        s.replace("{{", "(")
+        .replace("}}", ")")
+        .replace("{%", "(")
+        .replace("%}", ")")
+        .replace("{#", "(")
+        .replace("#}", ")")
+    )
+    return re.sub(r"[\r\n\t]+", " ", s).strip()
+
+
 def _trim_text(text: str, max_len: int = 160) -> str:
     """Trim text cleanly at a word boundary without slicing mid-word."""
     s = (text or "").strip()
@@ -228,11 +343,33 @@ def parse_prompt_blocks(text: str) -> dict[str, str]:
     return blocks
 
 
-def render_prompt_card(blocks: dict[str, str], header_comment: str = "") -> str:
+def render_prompt_card(
+    blocks: dict[str, str],
+    header_comment: str = "",
+    lore_owner: str = "",
+) -> str:
     """Render all 10 canonical SkyrimNet `.prompt` blocks in exact order."""
     parts: list[str] = []
-    if header_comment:
-        parts.append(f"{{#- {header_comment.strip()} -#}}")
+    hdr = header_comment.strip()
+    owner = (lore_owner or "").strip()
+    if hdr and owner:
+        if hdr.startswith(("SkyLive Migrant", "SkyLive Resident")):
+            parts.append(f"{{#- {hdr} -#}}\n{{#- SkyLive LoreObject Owner={owner} -#}}")
+        elif hdr.startswith("SkyLive Character"):
+            rest = hdr[len("SkyLive Character"):].strip()
+            # Keep metadata clean and owner-bound on line 1
+            rest_no_form = re.sub(r"\bForm=\S+\s*", "", rest).strip()
+            if rest_no_form:
+                parts.append(f"{{#- SkyLive LoreObject Owner={owner} {rest_no_form} -#}}")
+            else:
+                parts.append(f"{{#- SkyLive LoreObject Owner={owner} -#}}")
+        else:
+            parts.append(f"{{#- {hdr} -#}}\n{{#- SkyLive LoreObject Owner={owner} -#}}")
+    elif owner:
+        parts.append(f"{{#- SkyLive LoreObject Owner={owner} -#}}")
+    elif hdr:
+        parts.append(f"{{#- {hdr} -#}}")
+
     for bname in PROMPT_BLOCKS:
         body = (blocks.get(bname) or "").strip()
         if "\n" in body:
@@ -246,7 +383,7 @@ def validate_prompt_blocks(
     blocks: dict[str, str],
     require_cyrillic_blocks: tuple[str, ...] = ("summary", "background", "occupation"),
 ) -> tuple[bool, list[str]]:
-    """Validate completeness, non-placeholder content, and Cyrillic presence."""
+    """Validate completeness, non-placeholder content, and Cyrillic/v3-object presence."""
     errors: list[str] = []
     for bname in PROMPT_BLOCKS:
         val = (blocks.get(bname) or "").strip()
@@ -257,6 +394,8 @@ def validate_prompt_blocks(
             errors.append(f"placeholder marker in block: {bname}")
     for bname in require_cyrillic_blocks:
         val = (blocks.get(bname) or "").strip()
+        if val and ('render_template("obj\\' in val or 'render_template("obj/' in val):
+            continue
         if val and not has_cyrillic(val):
             errors.append(f"missing Cyrillic in block: {bname}")
     return len(errors) == 0, errors
@@ -542,9 +681,14 @@ def build_npc_fact_sheet(npc: dict[str, Any], idx: dict[str, Any]) -> dict[str, 
     faction_ru = fmap.get(faction_id) or faction_id or "вольные жители"
 
     creditor_name = ""
+    creditor_form_key = ""
+    creditor_alive = True
     creditor_uid = int(npc.get("creditor_uid") or 0)
     if creditor_uid and creditor_uid in nmap:
-        creditor_name = nmap[creditor_uid].get("name_ru", "")
+        cred_rec = nmap[creditor_uid]
+        creditor_name = cred_rec.get("name_ru", "")
+        creditor_form_key = canonical_form_key(cred_rec.get("form_key", ""))
+        creditor_alive = bool(cred_rec.get("alive", True))
 
     rels: list[dict[str, str]] = []
     for rel in npc.get("relationships") or []:
@@ -562,11 +706,15 @@ def build_npc_fact_sheet(npc: dict[str, Any], idx: dict[str, Any]) -> dict[str, 
         rels.append(
             {
                 "name_ru": target.get("name_ru", ""),
+                "target_form_key": canonical_form_key(target.get("form_key", "")),
+                "target_alive_bool": bool(target.get("alive", False)),
                 "kind_raw": kind,
                 "kind_ru": REL_KIND_RU.get(kind, kind),
                 "alive": t_status,
                 "role_ru": role_ru(target.get("role", "citizen")),
                 "home_ru": t_home,
+                "home_terrain_id": target.get("home_terrain", ""),
+                "home_form_key": str(tmap.get(target.get("home_terrain", ""), {}).get("form_key") or ""),
             }
         )
 
@@ -604,8 +752,10 @@ def build_npc_fact_sheet(npc: dict[str, Any], idx: dict[str, Any]) -> dict[str, 
         "faction_id": faction_id,
         "faction_ru": faction_ru,
         "home_terrain_id": home_id,
+        "home_form_key": str(home_t.get("form_key") or ""),
         "home_ru": home_ru,
         "current_terrain_id": cur_id,
+        "current_form_key": str(cur_t.get("form_key") or ""),
         "current_ru": cur_ru,
         "home_prosperity": int(home_t.get("prosperity", 50) or 50),
         "home_threat": float(home_t.get("threat_level", 0.0) or 0.0),
@@ -614,6 +764,8 @@ def build_npc_fact_sheet(npc: dict[str, Any], idx: dict[str, Any]) -> dict[str, 
         "gold": int(npc.get("gold", 0)),
         "debt_gold": int(npc.get("debt_gold", 0)),
         "creditor_name": creditor_name,
+        "creditor_form_key": creditor_form_key,
+        "creditor_alive": creditor_alive,
         "fame": int(npc.get("fame", 0)),
         "kills": int(npc.get("kills", 0)),
         "completed_contracts": int(npc.get("completed_contracts", 0)),
@@ -737,9 +889,23 @@ def build_deterministic_blocks(
     race_lbl = facts["race_ru"]
     role = facts["role"]
     r_ru = facts["role_ru"]
-    home_ru = facts["home_ru"]
-    cur_ru = facts["current_ru"]
-    faction_ru = facts["faction_ru"]
+    home_id = facts["home_terrain_id"]
+    cur_id = facts["current_terrain_id"]
+    home_ru = sanitize_raw_for_inja(facts["home_ru"])
+    cur_ru = sanitize_raw_for_inja(facts["current_ru"])
+    faction_id = facts.get("faction_id", "")
+    faction_ru = sanitize_raw_for_inja(facts["faction_ru"])
+    home_loc_id = format_canonical_entity_id("loc", str(facts.get("home_form_key") or ""), fallback_id=home_id)
+    cur_loc_id = format_canonical_entity_id("loc", str(facts.get("current_form_key") or ""), fallback_id=cur_id or home_id)
+    fact_canon_id = f"fact:skylive:{faction_id}" if faction_id else ""
+    owner_npc_id = format_canonical_npc_id(str(facts.get("form_key") or "")) if facts.get("form_key") else ""
+    name_clean = sanitize_raw_for_inja(name)
+    self_tense = "past" if not facts.get("alive", True) else ""
+    self_ref = obj_ref(owner_npc_id, tense=self_tense, fallback_text=name_clean) if owner_npc_id else name_clean
+    self_ref_gen = obj_ref(owner_npc_id, case="gen", tense=self_tense, fallback_text=name_clean) if owner_npc_id else name_clean
+    home_tagged = obj_ref(home_loc_id, fallback_text=home_ru) if home_loc_id else home_ru
+    cur_tagged = obj_ref(cur_loc_id, fallback_text=cur_ru) if cur_loc_id else cur_ru
+    fact_tagged = obj_ref(fact_canon_id, fallback_text=faction_ru) if fact_canon_id else faction_ru
     lvl = facts["level"]
     gold = facts["gold"]
     fame = facts["fame"]
@@ -747,7 +913,10 @@ def build_deterministic_blocks(
     contracts = facts["completed_contracts"]
     expeditions = facts["expeditions_completed"]
     debt = facts["debt_gold"]
-    creditor = facts["creditor_name"]
+    creditor = sanitize_raw_for_inja(facts.get("creditor_name") or "")
+    cred_id = format_canonical_npc_id(str(facts.get("creditor_form_key") or "")) if facts.get("creditor_form_key") else ""
+    cred_past = not bool(facts.get("creditor_alive", True))
+    cred_ins = obj_ref(cred_id, case="ins", tense="past" if cred_past else "", fallback_text=creditor) if creditor else "кредитором"
     gear = facts["gear_tier"]
     date_ru = facts["date_ru"]
     alive = facts["alive"]
@@ -789,28 +958,28 @@ def build_deterministic_blocks(
         reason = facts.get("arrival_reason_ru") or "в поисках новой жизни"
         status_note = (
             f"Переселенец из региона «{origin}» ({reason}), {verb_arrived} в Скайрим "
-            f"и {verb_settled} в локации «{home_ru}»."
+            f"и {verb_settled} в локации «{home_tagged}»."
         )
     else:
-        status_note = f"Живёт и действует на {date_ru}, сохраняя верность укладу владения «{faction_ru}»."
+        status_note = f"Живёт и действует на {date_ru}, сохраняя верность укладу владения «{fact_tagged}»."
 
     # Reputation descriptor
     if fame >= 350 or contracts >= 15 or expeditions >= 4:
         rep_desc = f"широко {verb_known} среди местных как опытный и закалённый {r_ru}"
     elif fame >= 120 or contracts >= 4:
-        rep_desc = f"имеет крепкую репутацию в кругах «{faction_ru}» как надёжный {r_ru}"
+        rep_desc = f"имеет крепкую репутацию в кругах «{fact_tagged}» как надёжный {r_ru}"
     else:
-        rep_desc = f"несёт повседневную службу как {r_ru} в пределах локации «{home_ru}»"
+        rep_desc = f"несёт повседневную службу как {r_ru} в пределах локации «{home_tagged}»"
 
     # 1. summary
-    loc_phrase = f"в локации «{home_ru}»" if cur_ru == home_ru else f"из места «{home_ru}» (сейчас {adj_noticed} у «{cur_ru}»)"
+    loc_phrase = f"в локации «{home_tagged}»" if cur_ru == home_ru else f"из места «{home_tagged}» (сейчас {adj_noticed} у «{cur_tagged}»)"
     summary = (
-        f"{name} — {race_lbl} ({r_ru}, {lvl}-й уровень), {adj_acting} {loc_phrase} "
-        f"на стороне фракции «{faction_ru}». {pron} {rep_desc}. {status_note}"
+        f"{self_ref} — {race_lbl} ({r_ru}, {lvl}-й уровень), {adj_acting} {loc_phrase} "
+        f"на стороне фракции «{fact_tagged}». {pron} {rep_desc}. {status_note}"
     )
 
     # 2. interject_summary
-    topic_hooks: list[str] = [f"событиях в «{home_ru}»", f"делах фракции «{faction_ru}»"]
+    topic_hooks: list[str] = [f"событиях в «{home_tagged}»", f"делах фракции «{fact_tagged}»"]
     if role in ("adventurer", "mercenary", "companion", "guard", "guard_captain", "soldier"):
         topic_hooks.extend(["опасностях на дорогах", "контрактах и наградах", "драконьих налётах и руинах"])
     elif role in ("merchant", "blacksmith", "innkeeper", "carriage_driver", "farmer", "miner"):
@@ -822,13 +991,13 @@ def build_deterministic_blocks(
     if debt > 0:
         topic_hooks.append("долгах и нехватке золота")
     interject_summary = (
-        f"{name} охотно вступает в разговор, когда речь заходит о {', '.join(topic_hooks[:4])}, "
+        f"{self_ref} охотно вступает в разговор, когда речь заходит о {', '.join(topic_hooks[:4])}, "
         f"а также о заметных переменах последних лет в Скайриме."
     )
 
     # 3. background
     bg_parts: list[str] = [
-        f"За минувшее десятилетие (до {date_ru}) {name} {verb_lived} неспокойные годы гражданских перемен и нападений чудовищ, закрепившись за локацией «{home_ru}» ({faction_ru})."
+        f"За минувшее десятилетие (до {date_ru}) {self_ref} {verb_lived} неспокойные годы гражданских перемен и нападений чудовищ, закрепившись за локацией «{home_tagged}» ({fact_tagged})."
     ]
     if facts["is_migrant"]:
         bg_parts.append(
@@ -842,11 +1011,11 @@ def build_deterministic_blocks(
             bg_parts.append(f"Ключевые вехи биографии по хроникам: {ev_lines}.")
     else:
         bg_parts.append(
-            f"Жизнь текла в привычном труде и заботах на благо «{home_ru}», где {name} {verb_kept} порядок и местное хозяйство."
+            f"Жизнь текла в привычном труде и заботах на благо «{home_tagged}», где {self_ref} {verb_kept} порядок и местное хозяйство."
         )
     if contracts > 0 or expeditions > 0 or kills > 0:
         bg_parts.append(
-            f"На счету {facts['name_ru']}: выполненных мировых контрактов — {contracts}, автономных экспедиций — {expeditions}, подтверждённых побед в боях — {kills}."
+            f"На счету {self_ref_gen}: выполненных мировых контрактов — {contracts}, автономных экспедиций — {expeditions}, подтверждённых побед в боях — {kills}."
         )
     if not alive and facts.get("death_info"):
         dinfo = facts["death_info"]
@@ -865,13 +1034,13 @@ def build_deterministic_blocks(
             else "Практичный, осмотрительный и наблюдательный нрав, сформированный жизнью в приграничном крае."
         )
         money_trait = (
-            f"Испытывает тревогу из-за долга ({debt} зол. перед {creditor or 'кредитором'}) и ищет способ расплатиться."
+            f"Испытывает тревогу из-за долга ({debt} зол. перед {cred_ins if creditor else 'кредитором'}) и ищет способ расплатиться."
             if debt > 0
             else (f"Ценит твёрдый расчёт и приберегает заработанное ({gold} зол. в кошеле)." if gold >= 120 else "К золоту относится бережливо, помня о ценах на еду и кров.")
         )
         base_personality = (
-            f"{temperament} {name} уважает тех, кто держит слово в трудный час. "
-            f"{money_trait} В разговоре опирается на собственный опыт жизни в «{home_ru}»."
+            f"{temperament} {self_ref} уважает тех, кто держит слово в трудный час. "
+            f"{money_trait} В разговоре опирается на собственный опыт жизни в «{home_tagged}»."
         )
         
         # --- УНИВЕРСАЛЬНЫЕ ЭРОТИЧЕСКИЕ БЛОКИ ДЛЯ ЖЕНЩИН И ПОДРОСТКОВ ---
@@ -900,22 +1069,22 @@ def build_deterministic_blocks(
             3: "выделяется качественной сталью и добротной бронёй опытного мастера",
         }.get(gear, "носитель основательной экипировки высокого разбора")
         appearance = (
-            f"{name} выглядит как {adj_typical} {race_lbl} зрелого склада, со следами жизни под северным небом "
+            f"{self_ref} выглядит как {adj_typical} {race_lbl} зрелого склада, со следами жизни под северным небом "
             f"Скайрима; {gear_desc}. Во взгляде читается привычка внимательно оценивать собеседника."
         )
 
     # 6. aspirations
     asp_lines: list[str] = [
-        f"- Упрочить своё положение в локации «{home_ru}» и пережить неспокойные времена в Скайриме"
+        f"- Упрочить своё положение в локации «{home_tagged}» и пережить неспокойные времена в Скайриме"
     ]
     if debt > 0:
-        asp_lines.append(f"- Закрыть долг в {debt} зол. перед {creditor or 'местным кредитором'}")
+        asp_lines.append(f"- Закрыть долг в {debt} зол. перед {cred_ins if creditor else 'местным кредитором'}")
     if role in ("adventurer", "mercenary", "companion"):
         asp_lines.append("- Браться за прибыльные контракты владения и исследовать опасные руины без напрасного риска")
     elif role in ("merchant", "blacksmith", "innkeeper", "carriage_driver"):
         asp_lines.append("- Сохранить стабильный доход, защитить торговые пути и избежать разорения")
     else:
-        asp_lines.append(f"- Поддерживать порядок и достаток среди жителей «{faction_ru}»")
+        asp_lines.append(f"- Поддерживать порядок и достаток среди жителей «{fact_tagged}»")
     if fame < 200:
         asp_lines.append("- Заслужить доброе имя среди горожан и путников")
     else:
@@ -925,23 +1094,42 @@ def build_deterministic_blocks(
     # 7. relationships
     rel_lines: list[str] = []
     for r in facts["relationships"]:
-        where = f" из «{r['home_ru']}»" if r.get("home_ru") else ""
-        rel_lines.append(f"- {r['name_ru']} ({r['kind_ru']}, {r['role_ru']}{where}, статус: {r['alive']})")
+        r_name = sanitize_raw_for_inja(r["name_ru"])
+        tfk = r.get("target_form_key") or ""
+        t_is_dead = not bool(r.get("target_alive_bool", True))
+        target_npc_id = format_canonical_npc_id(tfk) if tfk else ""
+        if target_npc_id:
+            rel_line = obj_rel(target_npc_id, relation=r["kind_ru"], tense="past" if t_is_dead else "")
+            if rel_line:
+                rel_lines.append(rel_line)
+        else:
+            role_desc = f"бывший {r['role_ru']}" if t_is_dead else r["role_ru"]
+            rel_lines.append(f"- {r_name} ({r['kind_ru']}, {role_desc}, статус: {r['alive']})")
     if debt > 0 and creditor:
-        rel_lines.append(f"- {creditor}: кредитор, которому {name} {adj_indebted} {debt} зол.")
+        if cred_id:
+            rel_lines.append(
+                obj_rel(
+                    cred_id,
+                    relation="кредитор",
+                    tense="past" if cred_past else "",
+                    note=f"долг {debt} зол.",
+                )
+            )
+        else:
+            rel_lines.append(f"- {creditor}: кредитор, которому {self_ref} {adj_indebted} {debt} зол.")
     if not rel_lines:
-        rel_lines.append(f"- Жители «{home_ru}» и община «{faction_ru}»: деловые и соседские связи")
+        rel_lines.append(f"- Жители «{home_tagged}» и община «{fact_tagged}»: деловые и соседские связи")
     relationships = "\n".join(rel_lines)
 
     # 8. occupation
     occ_extra = (
         f" Выполняет заказы и поручения по всему владению ({contracts} контрактов, {expeditions} экспедиций)."
         if contracts + expeditions > 0
-        else f" Несёт постоянную занятость при «{home_ru}»."
+        else f" Несёт постоянную занятость при «{home_tagged}»."
     )
     occupation = (
-        f"Основная роль — {r_ru} в локации «{home_ru}» под покровительством фракции «{faction_ru}». "
-        f"Текущее местонахождение — «{cur_ru}», располагает капиталом около {gold} зол.{occ_extra}"
+        f"Основная роль — {r_ru} в локации «{home_tagged}» под покровительством фракции «{fact_tagged}». "
+        f"Текущее местонахождение — «{cur_tagged}», располагает капиталом около {gold} зол.{occ_extra}"
     )
 
     # 9. skills
@@ -967,7 +1155,7 @@ def build_deterministic_blocks(
         speech_style = compose_speech_style(
             role=str(role or "citizen"),
             race=str(facts.get("race") or ""),
-            home=home_ru,
+            home=home_tagged,
             level=lvl,
             fame=fame,
         )
@@ -999,3 +1187,321 @@ def build_deterministic_blocks(
         "speech_style": speech_style,
     }
     return blocks
+
+
+DEFAULT_HOLD_COURT_ROSTER: tuple[dict[str, Any], ...] = (
+    {
+        "hold_key": "haafingar",
+        "city_ru": "Солитьюд",
+        "city_en": "Solitude",
+        "city_loc_id": "loc:skyrim.esm:0x018A5A",
+        "seat_ru": "Синий дворец",
+        "seat_en": "Blue Palace",
+        "seat_loc_id": "loc:skyrim.esm:0x016A04",
+        "hold_ru": "Хаафингар",
+        "hold_fact_id": "fact:skylive:Hold_Haafingar",
+        "cell_edid": "SolitudeBluePalace",
+        "jarl_stock": "skyrim.esm:01326a",
+        "steward_stock": "skyrim.esm:013274",
+        "mage_stock": "skyrim.esm:0132aa",
+        "jarl": "Халльдис Ясеневый Лук",
+        "jarl_fk": "skylivesandbox.esp:00100D",
+        "steward": "Ингвар Белый Порог",
+        "steward_fk": "skylivesandbox.esp:001012",
+        "court_mage": "Лизетт Бомон",
+        "mage_fk": "skylivesandbox.esp:001043",
+        "match_tokens": (
+            "Солитьюд",
+            "Solitude",
+            "Синий дворец",
+            "Blue Palace",
+            "Смеющаяся крыса",
+            "Winking Skeever",
+            "Мрачный замок",
+            "Castle Dour",
+            "Коллегия бардов",
+            "Bards College",
+            "Пристань Солитьюда",
+            "Solitude Docks",
+            "Храм Богов",
+            "Temple of the Divines",
+            "Ароматы Анжелины",
+            "Angeline's Aromatics",
+            "Сияющие одежды",
+            "Radiant Raiment",
+            "Всякая всячина",
+            "Bits and Pieces",
+            "Хаафингар",
+            "Haafingar",
+        ),
+        "note": (
+            f"прежние лица времён 4Э 201 ({obj_ref('npc:skyrim.esm:0x01326A', part='first', tense='past')}, "
+            f"стюард {obj_ref('npc:skyrim.esm:0x013274', tense='past')}, "
+            f"{obj_ref('npc:skyrim.esm:0x0132AA', tense='past')}) давно не состоят при дворе; "
+            f"всех, кто по старой памяти ищет {obj_ref('npc:skyrim.esm:0x013274', case='gen', tense='past')}, "
+            f"бумаги или торговые разрешения, направляют к управителю "
+            f"{obj_ref('npc:skylivesandbox.esp:0x001012', case='dat')} в "
+            f"{obj_ref('loc:skyrim.esm:0x016A04', case='pre')}"
+        ),
+    },
+    {
+        "hold_key": "whiterun",
+        "city_ru": "Вайтран",
+        "city_en": "Whiterun",
+        "city_loc_id": "loc:skyrim.esm:0x018A56",
+        "seat_ru": "Драконий Предел",
+        "seat_en": "Dragonsreach",
+        "seat_loc_id": "loc:skyrim.esm:0x0165A3",
+        "hold_ru": "Вайтран",
+        "hold_fact_id": "fact:skylive:Hold_Whiterun",
+        "cell_edid": "WhiterunDragonsreach",
+        "jarl_stock": "skyrim.esm:013bbd",
+        "steward_stock": "skyrim.esm:013bba",
+        "mage_stock": "skyrim.esm:013bbb",
+        "jarl": "Кнуд Сосновый Бор",
+        "jarl_fk": "skylivesandbox.esp:00114D",
+        "steward": "Максимий Виттелли",
+        "steward_fk": "skylivesandbox.esp:00114A",
+        "court_mage": "Кнуд Морской Волк",
+        "mage_fk": "skylivesandbox.esp:00114B",
+        "match_tokens": ("Вайтран", "Whiterun", "Драконий Предел", "Dragonsreach"),
+        "note": "",
+    },
+    {
+        "hold_key": "eastmarch",
+        "city_ru": "Виндхельм",
+        "city_en": "Windhelm",
+        "city_loc_id": "loc:skyrim.esm:0x018A57",
+        "seat_ru": "Королевский дворец",
+        "seat_en": "Palace of the Kings",
+        "seat_loc_id": "loc:skyrim.esm:0x01677C",
+        "hold_ru": "Истмарк",
+        "hold_fact_id": "fact:skylive:Hold_Eastmarch",
+        "cell_edid": "WindhelmPalaceoftheKings",
+        "jarl_stock": "skyrim.esm:01414d",
+        "steward_stock": "skyrim.esm:014135",
+        "mage_stock": "skyrim.esm:014146",
+        "jarl": "Хрольф Крутой Утёс",
+        "jarl_fk": "skylivesandbox.esp:001187",
+        "steward": "Фроди Морозный Ветер",
+        "steward_fk": "skylivesandbox.esp:001172",
+        "court_mage": "Эгиль Тихий Фьорд",
+        "mage_fk": "skylivesandbox.esp:001181",
+        "match_tokens": ("Виндхельм", "Windhelm", "Королевский дворец", "Palace of the Kings"),
+        "note": "",
+    },
+    {
+        "hold_key": "rift",
+        "city_ru": "Рифтен",
+        "city_en": "Riften",
+        "city_loc_id": "loc:skyrim.esm:0x018A58",
+        "seat_ru": "Крепость Миствейл",
+        "seat_en": "Mistveil Keep",
+        "seat_loc_id": "loc:skyrim.esm:0x016BD2",
+        "hold_ru": "Рифт",
+        "hold_fact_id": "fact:skylive:Hold_Rift",
+        "cell_edid": "RiftenMistveilKeep",
+        "jarl_stock": "skyrim.esm:013366",
+        "steward_stock": "skyrim.esm:013349",
+        "mage_stock": "skyrim.esm:019def",
+        "jarl": "Асдис Северная Сталь",
+        "jarl_fk": "skylivesandbox.esp:001063",
+        "steward": "Валэна Весенний Побег",
+        "steward_fk": "skylivesandbox.esp:00104A",
+        "court_mage": "Фейвен Весенний Побег",
+        "mage_fk": "skylivesandbox.esp:0011A3",
+        "match_tokens": ("Рифтен", "Riften", "Крепость Миствейл", "Mistveil Keep"),
+        "note": "",
+    },
+    {
+        "hold_key": "reach",
+        "city_ru": "Маркарт",
+        "city_en": "Markarth",
+        "city_loc_id": "loc:skyrim.esm:0x018A59",
+        "seat_ru": "Подкаменная крепость",
+        "seat_en": "Understone Keep",
+        "seat_loc_id": "loc:skyrim.esm:0x016DF2",
+        "hold_ru": "Предел",
+        "hold_fact_id": "fact:skylive:Hold_Reach",
+        "cell_edid": "MarkarthUnderStoneKeep",
+        "jarl_stock": "skyrim.esm:01339f",
+        "steward_stock": "skyrim.esm:0133b2",
+        "mage_stock": "skyrim.esm:01338e",
+        "jarl": "Торвальд Зимний Ветер",
+        "jarl_fk": "skylivesandbox.esp:001095",
+        "steward": "Харальд Железнорукий",
+        "steward_fk": "skylivesandbox.esp:0010A5",
+        "court_mage": "Велор Золотой Закат",
+        "mage_fk": "skylivesandbox.esp:001085",
+        "match_tokens": ("Маркарт", "Markarth", "Подкаменная крепость", "Understone Keep"),
+        "note": "",
+    },
+    {
+        "hold_key": "falkreath",
+        "city_ru": "Фолкрит",
+        "city_en": "Falkreath",
+        "city_loc_id": "loc:skyrim.esm:0x018A49",
+        "seat_ru": "Длинный дом ярла",
+        "seat_en": "Jarl's Longhouse",
+        "seat_loc_id": "",
+        "hold_ru": "Фолкрит",
+        "hold_fact_id": "fact:skylive:Hold_Falkreath",
+        "cell_edid": "FalkreathJarlsLonghouse",
+        "jarl_stock": "skyrim.esm:013653",
+        "steward_stock": "skyrim.esm:013659",
+        "mage_stock": "",
+        "jarl": "Харальд Морозный Ветер",
+        "jarl_fk": "skylivesandbox.esp:0010F0",
+        "steward": "Солорин Алинорская",
+        "steward_fk": "skylivesandbox.esp:0010F5",
+        "court_mage": "",
+        "mage_fk": "",
+        "match_tokens": ("Фолкрит", "Falkreath"),
+        "note": "",
+    },
+    {
+        "hold_key": "hjaalmarch",
+        "city_ru": "Морфал",
+        "city_en": "Morthal",
+        "city_loc_id": "loc:skyrim.esm:0x018A53",
+        "seat_ru": "Зал Высокой Луны",
+        "seat_en": "Highmoon Hall",
+        "seat_loc_id": "loc:skyrim.esm:0x0138CC",
+        "hold_ru": "Хьялмарк",
+        "hold_fact_id": "fact:skylive:Hold_Hjaalmarch",
+        "cell_edid": "MorthalHighmoonHall",
+        "jarl_stock": "skyrim.esm:0135eb",
+        "steward_stock": "skyrim.esm:0135e7",
+        "mage_stock": "",
+        "jarl": "Магнхильд Меднощитная",
+        "jarl_fk": "skylivesandbox.esp:0010C7",
+        "steward": "Ингвар Крутой Утёс",
+        "steward_fk": "skylivesandbox.esp:0010C3",
+        "court_mage": "",
+        "mage_fk": "",
+        "match_tokens": ("Морфал", "Morthal", "Зал Высокой Луны", "Highmoon Hall"),
+        "note": "",
+    },
+    {
+        "hold_key": "pale",
+        "city_ru": "Данстар",
+        "city_en": "Dawnstar",
+        "city_loc_id": "loc:skyrim.esm:0x018A50",
+        "seat_ru": "Белый зал",
+        "seat_en": "The White Hall",
+        "seat_loc_id": "loc:skyrim.esm:0x013A80",
+        "hold_ru": "Белый Берег",
+        "hold_fact_id": "fact:skylive:Hold_Pale",
+        "cell_edid": "DawnstarTheWhiteHall",
+        "jarl_stock": "skyrim.esm:013620",
+        "steward_stock": "",
+        "mage_stock": "skyrim.esm:01361d",
+        "jarl": "Ингвар Тихий Фьорд",
+        "jarl_fk": "skylivesandbox.esp:0010E6",
+        "steward": "",
+        "steward_fk": "",
+        "court_mage": "Бланш Вожье",
+        "mage_fk": "skylivesandbox.esp:0010E3",
+        "match_tokens": ("Данстар", "Dawnstar", "Белый зал", "White Hall"),
+        "note": "",
+    },
+    {
+        "hold_key": "winterhold",
+        "city_ru": "Винтерхолд",
+        "city_en": "Winterhold",
+        "city_loc_id": "loc:skyrim.esm:0x018A51",
+        "seat_ru": "Длинный дом ярла",
+        "seat_en": "Jarl's Longhouse",
+        "seat_loc_id": "",
+        "hold_ru": "Винтерхолд",
+        "hold_fact_id": "fact:skylive:Hold_Winterhold",
+        "cell_edid": "WinterholdJarlsLonghouse",
+        "jarl_stock": "skyrim.esm:01c188",
+        "steward_stock": "skyrim.esm:01c182",
+        "mage_stock": "",
+        "jarl": "Бьорн Морозный Ветер",
+        "jarl_fk": "skylivesandbox.esp:0011DC",
+        "steward": "Дорал Беро",
+        "steward_fk": "skylivesandbox.esp:0011D6",
+        "court_mage": "",
+        "mage_fk": "",
+        "match_tokens": ("Винтерхолд", "Winterhold"),
+        "note": "",
+    },
+)
+
+
+def build_hold_court_roster(sandbox_manifest_path: Path | None = None) -> list[dict[str, Any]]:
+    """Build deterministic 4E 211 hold court roster, preferring live names and FormIDs from sandbox manifest if present."""
+    by_stock: dict[str, tuple[str, str]] = {}
+    if sandbox_manifest_path is not None and Path(sandbox_manifest_path).is_file():
+        try:
+            manifest = json.loads(Path(sandbox_manifest_path).read_text(encoding="utf-8"))
+            for item in manifest.get("resident_replacements") or []:
+                stock_fk = str(((item.get("stock_npc") or {}).get("form_key")) or "").strip().lower()
+                name_ru = sanitize_raw_for_inja(item.get("new_name_ru") or "")
+                new_fk = str(((item.get("new_npc") or {}).get("form_key")) or "").strip()
+                if stock_fk and name_ru:
+                    by_stock[stock_fk] = (name_ru, new_fk)
+        except (OSError, ValueError, TypeError):
+            by_stock = {}
+
+    roster: list[dict[str, Any]] = []
+    for base in DEFAULT_HOLD_COURT_ROSTER:
+        entry = dict(base)
+        for field_stock, field_name, field_fk in (
+            ("jarl_stock", "jarl", "jarl_fk"),
+            ("steward_stock", "steward", "steward_fk"),
+            ("mage_stock", "court_mage", "mage_fk"),
+        ):
+            skey = str(entry.get(field_stock) or "").lower()
+            if skey and skey in by_stock:
+                rep_name, rep_fk = by_stock[skey]
+                entry[field_name] = rep_name
+                if rep_fk:
+                    entry[field_fk] = rep_fk
+        roster.append(entry)
+    return roster
+
+
+def format_hold_court_entry_line(entry: dict[str, Any], *, detailed: bool = True) -> str:
+    """Format one human-readable Russian line describing a hold's current 4E 211 court with v3 obj\\ref links."""
+    parts: list[str] = []
+    if entry.get("jarl"):
+        j_id = format_canonical_npc_id(str(entry.get("jarl_fk") or "")) if entry.get("jarl_fk") else ""
+        j_ref = obj_ref(j_id, fallback_text=sanitize_raw_for_inja(entry["jarl"]))
+        parts.append(f"правитель — {j_ref}")
+    if entry.get("steward"):
+        steward_label = (
+            "управитель (стюард, ведает казной, приёмом просителей, бумагами и торговыми грамотами)"
+            if entry.get("hold_key") == "haafingar"
+            else "управитель"
+        )
+        s_id = format_canonical_npc_id(str(entry.get("steward_fk") or "")) if entry.get("steward_fk") else ""
+        s_ref = obj_ref(s_id, fallback_text=sanitize_raw_for_inja(entry["steward"]))
+        parts.append(f"{steward_label} — {s_ref}")
+    if entry.get("court_mage"):
+        m_id = format_canonical_npc_id(str(entry.get("mage_fk") or "")) if entry.get("mage_fk") else ""
+        m_ref = obj_ref(m_id, fallback_text=sanitize_raw_for_inja(entry["court_mage"]))
+        parts.append(f"придворный маг — {m_ref}")
+
+    city_ref = obj_ref(str(entry.get("city_loc_id") or ""), fallback_text=str(entry.get("city_ru") or ""))
+    seat_ref = obj_ref(str(entry.get("seat_loc_id") or ""), fallback_text=str(entry.get("seat_ru") or ""))
+    hold_ref = obj_ref(str(entry.get("hold_fact_id") or ""), fallback_text=str(entry.get("hold_ru") or ""))
+
+    seat_info = f"{city_ref} ({seat_ref})"
+    if detailed and entry.get("hold_ru") and entry["hold_ru"] != entry["city_ru"]:
+        seat_info = f"{city_ref} ({seat_ref}, {hold_ref})"
+    line = f"- {seat_info}: {', '.join(parts)}"
+    if entry.get("note"):
+        line += f" ({entry['note']})"
+    return line + "."
+
+
+def build_hold_court_lines(
+    sandbox_manifest_path: Path | None = None,
+    *,
+    detailed: bool = True,
+) -> list[str]:
+    """Return formatted Russian lines for all 9 Skyrim holds."""
+    return [format_hold_court_entry_line(e, detailed=detailed) for e in build_hold_court_roster(sandbox_manifest_path)]

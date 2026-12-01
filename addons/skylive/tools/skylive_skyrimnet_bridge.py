@@ -22,12 +22,19 @@ if str(TOOLS_DIR) not in sys.path:
 
 from skylive_bio_common import (  # noqa: E402
     build_deterministic_blocks,
+    build_hold_court_lines,
+    build_hold_court_roster,
     build_snapshot_indexes,
     canonical_form_key,
     compute_facts_hash,
     form_hex_suffix,
     form_key_to_skypatcher,
+    format_canonical_entity_id,
+    format_canonical_npc_id,
+    format_hold_court_entry_line,
     normalize_name_key,
+    obj_call,
+    obj_ref,
     race_ru,
     render_prompt_card,
     role_ru,
@@ -199,6 +206,244 @@ def load_bridge_state(path: Path) -> dict[str, Any]:
     return st
 
 
+import re as _re_mod
+
+_ROUTE_PAIR_RE = _re_mod.compile(r":\s*([^—\n»]+?)\s*—\s*([^—\n»(]+)")
+_BAN_INDEX_CACHE: dict[tuple[str, float, int], tuple[set[str], set[str], Any]] = {}
+_BAN_REGEX_CACHE: dict[frozenset[str], Any] = {}
+
+
+def _compile_ban_regex(ban_names: set[str]) -> Any:
+    key = frozenset(n for n in ban_names if n)
+    cached = _BAN_REGEX_CACHE.get(key)
+    if cached is not None:
+        return cached
+    if not key:
+        pat = _re_mod.compile(r"(?!x)x")
+    else:
+        alts = "|".join(_re_mod.escape(n) for n in sorted(key, key=len, reverse=True))
+        pat = _re_mod.compile(rf"(?<![а-яёa-z0-9])(?:{alts})(?![а-яёa-z0-9])")
+    _BAN_REGEX_CACHE[key] = pat
+    return pat
+
+
+def _write_if_changed(path: Path, content: str) -> bool:
+    """Atomically write UTF-8 text only when file content actually changed."""
+    if path.is_file():
+        try:
+            if path.read_text(encoding="utf-8") == content:
+                return False
+        except OSError:
+            pass
+    atomic_write_text(path, content)
+    return True
+
+
+_LEGACY_COMMENT_TAG_RE = re.compile(r"\{#\s*(?:npc|loc|fact|quest|item|virtual|dyn):")
+
+
+def _publish_lore_submodule(
+    sub_dir: Path,
+    runtime_dir: Path,
+    raw_text: str,
+    cache_name: str,
+    staging_name: str,
+    final_name: str,
+    allow_live_data: bool,
+    synced_dyn: list[bool],
+) -> bool:
+    """Stage, migrate to v3 objects via skylive-lorec, and atomically publish a runtime submodule."""
+    final_path = sub_dir / final_name
+    if not allow_live_data:
+        return _write_if_changed(final_path, raw_text)
+
+    root_data = Path(__file__).resolve().parents[3] / "Data"
+    lorec = root_data / "SKSE" / "Plugins" / "SkyLive" / "skylive-lorec"
+    if not (lorec.is_file() and root_data.is_dir()):
+        return _write_if_changed(final_path, raw_text)
+
+    cache_path = runtime_dir / cache_name
+    if cache_path.is_file() and final_path.is_file():
+        try:
+            if cache_path.read_text(encoding="utf-8") == raw_text:
+                final_txt = final_path.read_text(encoding="utf-8")
+                if not _LEGACY_COMMENT_TAG_RE.search(final_txt) and 'render_template("obj\\' in final_txt:
+                    return False
+        except OSError:
+            pass
+
+    import subprocess
+
+    if not synced_dyn[0]:
+        subprocess.run(
+            [str(lorec), "sync-dyn", "--game-data", str(root_data)],
+            check=False,
+            capture_output=True,
+        )
+        synced_dyn[0] = True
+
+    sub_dir.mkdir(parents=True, exist_ok=True)
+    cache_path.parent.mkdir(parents=True, exist_ok=True)
+    staging_path = sub_dir / staging_name
+    atomic_write_text(staging_path, raw_text)
+    wrote = False
+    try:
+        subprocess.run(
+            [str(lorec), "migrate", "--game-data", str(root_data), "--file", str(staging_path)],
+            check=False,
+            capture_output=True,
+        )
+        tagged_text = staging_path.read_text(encoding="utf-8") if staging_path.is_file() else raw_text
+        wrote = _write_if_changed(final_path, tagged_text)
+    finally:
+        for leftover in (staging_path, staging_path.with_suffix(".prompt.tmp")):
+            try:
+                if leftover.is_file():
+                    leftover.unlink()
+            except OSError:
+                pass
+
+    atomic_write_text(cache_path, raw_text)
+    return wrote
+
+
+def _load_banished_stock_index(
+    sandbox_manifest_path: Path | None,
+    fallback_snapshot: dict[str, Any] | None = None,
+) -> tuple[set[str], set[str]]:
+    """Collect replaced/banished stock NPC FormKeys and Russian names from manifest + npcs.json (cached)."""
+    eff_manifest = _resolve_sandbox_manifest(sandbox_manifest_path)
+    man_key = str(eff_manifest.resolve()) if eff_manifest and eff_manifest.is_file() else ""
+    try:
+        man_mt = eff_manifest.stat().st_mtime if eff_manifest and eff_manifest.is_file() else -1.0
+    except OSError:
+        man_mt = -1.0
+    snap_len = len(fallback_snapshot.get("npcs") or []) if isinstance(fallback_snapshot, dict) else 0
+    cache_key = (man_key, man_mt, snap_len)
+    cached = _BAN_INDEX_CACHE.get(cache_key)
+    if cached is not None:
+        return cached[0], cached[1]
+
+    ban_fks: set[str] = set()
+    ban_names: set[str] = {
+        "фиада",
+        "роггвир",
+        "гулум-ай",
+        "фолк огнебород",
+        "фалк огнебород",
+        "фалк огненный импульс",
+        "элисиф прекрасная",
+        "сибилла стентор",
+    }
+    if eff_manifest and eff_manifest.is_file():
+        try:
+            sm = json.loads(eff_manifest.read_text(encoding="utf-8"))
+            for rr in sm.get("resident_replacements") or []:
+                sn = rr.get("stock_npc") if isinstance(rr, dict) else None
+                if isinstance(sn, dict) and sn.get("form_key"):
+                    fk = str(sn["form_key"]).strip().lower()
+                    ban_fks.add(fk)
+                    ban_fks.add(normalize_sandbox_form_key(fk))
+            for b in sm.get("banish_stock_refs") or []:
+                fk = str(b.get("form_key") if isinstance(b, dict) else b or "").strip().lower()
+                if fk:
+                    ban_fks.add(fk)
+        except (OSError, json.JSONDecodeError):
+            pass
+
+    if ban_fks:
+        npc_sources: list[dict[str, Any]] = []
+        if fallback_snapshot and isinstance(fallback_snapshot.get("npcs"), list):
+            npc_sources.extend(n for n in fallback_snapshot["npcs"] if isinstance(n, dict))
+        for npcs_json in (
+            Path("Data/SKSE/Plugins/SkyLive/data/npcs.json"),
+            Path("src/skylive/data/npcs.json"),
+        ):
+            if npcs_json.is_file():
+                try:
+                    raw = json.loads(npcs_json.read_text(encoding="utf-8"))
+                    items = raw if isinstance(raw, list) else (raw.get("npcs") or [])
+                    npc_sources.extend(n for n in items if isinstance(n, dict))
+                    break
+                except (OSError, json.JSONDecodeError):
+                    pass
+        for n in npc_sources:
+            fk = str(n.get("form_key") or "").strip().lower()
+            if fk in ban_fks or normalize_sandbox_form_key(fk) in ban_fks:
+                nru = normalize_name_key(str(n.get("name_ru") or ""))
+                if nru and len(nru) >= 3 and nru not in ("дельфин", "стражник", "бандит"):
+                    ban_names.add(nru)
+    ban_pat = _compile_ban_regex(ban_names)
+    _BAN_INDEX_CACHE[cache_key] = (ban_fks, ban_names, ban_pat)
+    return ban_fks, ban_names
+
+
+def _extract_solstheim_sets(
+    terrains_by_id: dict[str, dict[str, Any]] | None,
+) -> tuple[set[str], set[str], set[str]]:
+    solstheim_names: set[str] = set()
+    mainland_names: set[str] = set()
+    non_hub_names: set[str] = set()
+    for tid, t in (terrains_by_id or {}).items():
+        names = {
+            str(t.get("name_ru") or "").strip().lower(),
+            str(t.get("name_en") or "").strip().lower(),
+        }
+        names.discard("")
+        if t.get("is_solstheim"):
+            solstheim_names.update(names)
+        else:
+            mainland_names.update(names)
+        ttype = str(t.get("type") or "")
+        if tid in ("DarkBrotherhoodSanctuaryLocation", "DawnstarSanctuaryLocation") or tid.startswith("BYOHHouse") or (ttype and ttype not in ("City", "Town", "Village", "BorderPort", "Inn")):
+            non_hub_names.update(names)
+    return solstheim_names, mainland_names, non_hub_names
+
+
+def _is_filtered_rumor(
+    text: str,
+    ban_names: set[str],
+    solstheim_names: set[str],
+    mainland_names: set[str],
+) -> bool:
+    """Return True if rumor names a banished 4E 201 NPC or an impossible land route across the Sea of Ghosts."""
+    clean = (text or "").strip()
+    if not clean:
+        return True
+    low = clean.lower()
+    if ban_names and _compile_ban_regex(ban_names).search(low):
+        return True
+    # Filter overland patrol/delivery contracts connecting Solstheim and mainland Skyrim
+    if "патрулирование дорог" in low or "торговая доставка" in low:
+        m_route = _ROUTE_PAIR_RE.search(clean)
+        if m_route:
+            a = m_route.group(1).strip().lower()
+            b = m_route.group(2).strip().lower()
+            a_sol = a in solstheim_names
+            b_sol = b in solstheim_names
+            a_main = a in mainland_names
+            b_main = b in mainland_names
+            if (a_sol and b_main) or (b_sol and a_main):
+                return True
+    return False
+
+
+def _inja_loc_cond(tokens: list[str]) -> str:
+    parts: list[str] = []
+    for tok in tokens:
+        lit = sanitize_inja_literal(tok)
+        if not lit:
+            continue
+        low = tok.strip().lower()
+        if low == "данстар":
+            parts.append(f'(contains(curLoc, "{lit}") and not contains(curLoc, "Данстарское убежище"))')
+        elif low == "dawnstar":
+            parts.append(f'(contains(curLoc, "{lit}") and not contains(curLoc, "Dawnstar Sanctuary"))')
+        else:
+            parts.append(f'contains(curLoc, "{lit}")')
+    return " or ".join(parts)
+
+
 def read_incremental_jsonl(
     event_log_path: Path | None,
     state: dict[str, Any],
@@ -246,9 +491,13 @@ def read_incremental_jsonl(
         if not isinstance(obj, dict):
             continue
         seq = int(obj.get("seq") or 0)
-        if seq > 0 and seq <= last_seq:
+        ev_type = str(obj.get("event") or "")
+        if ev_type == "world_boot" or (seq > 0 and seq < last_seq):
+            # New runtime session/load reset the C++ sequence counter
+            last_seq = seq
+        elif seq > 0 and seq == last_seq:
             continue
-        if seq > last_seq:
+        elif seq > last_seq:
             last_seq = seq
         events.append(obj)
     return events, new_offset, last_seq
@@ -871,7 +1120,14 @@ def apply_reincarnation_cards_and_ini(
         used_filenames.add(cand.lower())
 
         header = f"SkyLive Migrant Slot={slot_id} Gen={gen} Form={fk}"
-        atomic_write_text(char_dir / cand, render_prompt_card(blocks, header_comment=header))
+        atomic_write_text(
+            char_dir / cand,
+            render_prompt_card(
+                blocks,
+                header_comment=header,
+                lore_owner=format_canonical_npc_id(fk),
+            ),
+        )
         ev["new_bio_template_name"] = Path(cand).stem
 
         new_entry = {
@@ -924,6 +1180,65 @@ def apply_reincarnation_cards_and_ini(
         active_count += 1
 
     atomic_write_text(skypatcher_ini_path, "\n".join(ini_lines) + "\n")
+
+    if reinc_events:
+        import csv
+        import io
+
+        slot_key_by_base_hex: dict[str, str] = {}
+        slot_key_by_ref_hex: dict[str, str] = {}
+        for ev in reinc_events:
+            sid = int(ev.get("slot_id", -1))
+            tpl_key = str(ev.get("new_bio_template_name") or "").strip()
+            if sid < 0 or not tpl_key:
+                continue
+            base_hex = f"{0x000801 + sid:06X}"
+            ref_hex = f"{0x000A01 + sid:06X}"
+            slot_key_by_base_hex[base_hex.upper()] = tpl_key
+            slot_key_by_ref_hex[ref_hex.upper()] = tpl_key
+
+        def _update_residents_csv(csv_path: Path, key_map: dict[str, str], *, quoted: bool, id_col_name: str, upsert_missing: bool) -> None:
+            if not key_map or not csv_path.is_file():
+                return
+            try:
+                rows = list(csv.reader(csv_path.read_text(encoding="utf-8").splitlines()))
+            except OSError:
+                return
+            header = rows[0] if rows else ["pluginName", id_col_name, "sanitizedEnglishKey"]
+            seen_hex: set[str] = set()
+            updated_rows: list[list[str]] = [header]
+            for row in rows[1:]:
+                if len(row) >= 3 and row[0].strip().lower() == "skylivesandbox.esp":
+                    hx = row[1].strip().upper()
+                    if hx in key_map:
+                        row = [row[0], hx, key_map[hx]]
+                        seen_hex.add(hx)
+                updated_rows.append(row)
+            if upsert_missing:
+                for hx, tpl_key in sorted(key_map.items()):
+                    if hx not in seen_hex:
+                        updated_rows.append(["SkyLiveSandbox.esp", hx, tpl_key])
+            buf = io.StringIO()
+            writer = csv.writer(buf, quoting=csv.QUOTE_ALL if quoted else csv.QUOTE_MINIMAL, lineterminator="\n")
+            writer.writerows(updated_rows)
+            _write_if_changed(csv_path, buf.getvalue())
+
+        trans_dir = char_dir.parent / "translation"
+        _update_residents_csv(
+            trans_dir / "generic" / "90_skylive_residents.csv",
+            slot_key_by_base_hex,
+            quoted=False,
+            id_col_name="formId",
+            upsert_missing=True,
+        )
+        _update_residents_csv(
+            trans_dir / "unique" / "90_skylive_residents.csv",
+            slot_key_by_ref_hex,
+            quoted=True,
+            id_col_name="refId",
+            upsert_missing=False,
+        )
+
     manifest["generated_at"] = now_iso
     if latest_date_ru:
         manifest["world_date_ru"] = latest_date_ru
@@ -940,8 +1255,32 @@ def render_world_context_from_live_or_snapshot(
     live_state: dict[str, Any] | None,
     fallback_snapshot: dict[str, Any] | None,
     faction_names_ru: dict[str, str],
+    sandbox_manifest_path: Path | None = None,
+    terrains_by_id: dict[str, dict[str, Any]] | None = None,
 ) -> str:
     """Render updated `0135_skylive_world_context.prompt` safe for SkyrimNet Inja."""
+    ban_fks, ban_names = _load_banished_stock_index(sandbox_manifest_path, fallback_snapshot)
+    solstheim_names, mainland_names, non_hub_names = _extract_solstheim_sets(terrains_by_id)
+
+    def _is_banished_npc(rec: dict[str, Any]) -> bool:
+        fk = str(rec.get("form_key") or "").strip().lower()
+        if fk and (fk in ban_fks or normalize_sandbox_form_key(fk) in ban_fks):
+            return True
+        nru = normalize_name_key(str(rec.get("name_ru") or ""))
+        return bool(nru and nru in ban_names)
+
+    def _is_non_city_hub(t: dict[str, Any]) -> bool:
+        tid = str(t.get("terrain_id") or t.get("id") or "")
+        nru = str(t.get("name_ru") or "").strip().lower()
+        if tid in ("DarkBrotherhoodSanctuaryLocation", "DawnstarSanctuaryLocation") or tid.startswith("BYOHHouse"):
+            return True
+        ttype = str(t.get("type") or "")
+        if ttype and ttype not in ("City", "Town", "Village", "BorderPort", "Inn"):
+            return True
+        if nru in non_hub_names:
+            return True
+        return False
+
     if live_state and isinstance(live_state.get("stats"), dict):
         st = live_state["stats"]
         date_ru = sanitize_inja_text(live_state.get("date_ru") or "17 Последнего зерна, 4Э 211")
@@ -953,22 +1292,48 @@ def render_world_context_from_live_or_snapshot(
         expeditions = int(st.get("expeditions_completed", 0))
         contracts = int(st.get("completed_tasks", 0))
 
-        hero_lines = [
-            f"- {sanitize_inja_text(h.get('name_ru'))} ({role_ru(str(h.get('role', 'citizen')))}, "
-            f"ур. {int(h.get('level', 1))}, известность {int(h.get('fame', 0))}, "
-            f"база: {sanitize_inja_text(h.get('home_terrain_ru') or h.get('home_terrain_id'))})"
-            for h in (live_state.get("top_fame_npcs") or [])[:6]
-        ]
-        hub_lines = [
-            f"- {sanitize_inja_text(t.get('name_ru'))}: казна {int(t.get('treasury_gold', 0))} зол., "
-            f"процветание {int(t.get('prosperity', 0))}%, владелец — {sanitize_inja_text(t.get('owner_ru'))}"
-            for t in (live_state.get("top_economic_terrains") or [])[:5]
-        ]
+        tmap_live = terrains_by_id or {}
+        hero_lines = []
+        for h in (live_state.get("top_fame_npcs") or []):
+            if not isinstance(h, dict) or _is_banished_npc(h):
+                continue
+            h_fk = str(h.get("form_key") or "").strip()
+            h_id = format_canonical_npc_id(h_fk) if h_fk else ""
+            h_ref = obj_ref(h_id, fallback_text=sanitize_inja_text(h.get("name_ru")))
+            ht_id = str(h.get("home_terrain_id") or "").strip()
+            ht_fk = str((tmap_live.get(ht_id) or {}).get("form_key") or "").strip()
+            ht_canon = format_canonical_entity_id("loc", ht_fk, fallback_id=ht_id) if (ht_fk or ht_id) else ""
+            ht_ref = obj_ref(ht_canon, fallback_text=sanitize_inja_text(h.get("home_terrain_ru") or h.get("home_terrain_id")))
+            hero_lines.append(
+                f"- {h_ref} ({role_ru(str(h.get('role', 'citizen')))}, "
+                f"ур. {int(h.get('level', 1))}, известность {int(h.get('fame', 0))}, "
+                f"база: {ht_ref})"
+            )
+            if len(hero_lines) >= 6:
+                break
+        hub_lines = []
+        for t in (live_state.get("top_economic_terrains") or []):
+            if not isinstance(t, dict) or _is_non_city_hub(t):
+                continue
+            tid = str(t.get("terrain_id") or t.get("id") or "").strip()
+            tfk = str(t.get("form_key") or (tmap_live.get(tid) or {}).get("form_key") or "").strip()
+            t_canon = format_canonical_entity_id("loc", tfk, fallback_id=tid) if (tfk or tid) else ""
+            t_ref = obj_ref(t_canon, fallback_text=sanitize_inja_text(t.get("name_ru")))
+            ofid = str(t.get("owner_faction_id") or (tmap_live.get(tid) or {}).get("owner_faction_id") or "").strip()
+            owner_ref = obj_ref(f"fact:skylive:{ofid}" if ofid else "", fallback_text=sanitize_inja_text(t.get("owner_ru")))
+            hub_lines.append(
+                f"- {t_ref}: казна {int(t.get('treasury_gold', 0))} зол., "
+                f"процветание {int(t.get('prosperity', 0))}%, владелец — {owner_ref}"
+            )
+            if len(hub_lines) >= 5:
+                break
         rumor_lines = [
             f"- {sanitize_inja_text(r.get('summary_ru'))}"
-            for r in (live_state.get("recent_rumors") or [])[:6]
-            if r.get("summary_ru")
-        ]
+            for r in (live_state.get("recent_rumors") or [])
+            if isinstance(r, dict)
+            and r.get("summary_ru")
+            and not _is_filtered_rumor(str(r.get("summary_ru")), ban_names, solstheim_names, mainland_names)
+        ][:6]
     elif fallback_snapshot:
         idx = build_snapshot_indexes(fallback_snapshot)
         st = fallback_snapshot.get("stats") or {}
@@ -981,30 +1346,41 @@ def render_world_context_from_live_or_snapshot(
         expeditions = int(st.get("expeditions_completed", 0))
         contracts = int(st.get("completed_tasks", 0))
 
-        living_npcs = [n for n in fallback_snapshot.get("npcs", []) if n.get("alive")]
+        living_npcs = [n for n in fallback_snapshot.get("npcs", []) if n.get("alive") and not _is_banished_npc(n)]
         heroes = sorted(
             living_npcs,
             key=lambda n: (-int(n.get("fame", 0)), -int(n.get("completed_contracts", 0)), int(n.get("uid", 0))),
         )[:6]
-        hero_lines = [
-            f"- {sanitize_inja_text(h.get('name_ru'))} ({role_ru(str(h.get('role', 'citizen')))}, "
-            f"ур. {int(h.get('level', 1))}, известность {int(h.get('fame', 0))}, "
-            f"база: {sanitize_inja_text(idx['terrains_by_id'].get(h.get('home_terrain', ''), {}).get('name_ru', ''))})"
-            for h in heroes
-        ]
+        hero_lines = []
+        for h in heroes:
+            h_fk = str(h.get("form_key") or "").strip()
+            h_id = format_canonical_npc_id(h_fk) if h_fk else ""
+            h_ref = obj_ref(h_id, fallback_text=sanitize_inja_text(h.get("name_ru")))
+            ht_id = str(h.get("home_terrain") or "").strip()
+            home_t = idx["terrains_by_id"].get(ht_id, {})
+            ht_canon = format_canonical_entity_id("loc", str(home_t.get("form_key") or ""), fallback_id=ht_id) if ht_id else ""
+            ht_ref = obj_ref(ht_canon, fallback_text=sanitize_inja_text(home_t.get("name_ru", "")))
+            hero_lines.append(
+                f"- {h_ref} ({role_ru(str(h.get('role', 'citizen')))}, "
+                f"ур. {int(h.get('level', 1))}, известность {int(h.get('fame', 0))}, "
+                f"база: {ht_ref})"
+            )
         settled = [
             t for t in (fallback_snapshot.get("smart_terrains") or [])
-            if t.get("type") in ("City", "Town") and int(t.get("treasury_gold", 0)) > 0
+            if t.get("type") in ("City", "Town") and int(t.get("treasury_gold", 0)) > 0 and not _is_non_city_hub(t)
         ]
         hub_lines = [
-            f"- {sanitize_inja_text(t.get('name_ru'))}: казна {int(t.get('treasury_gold', 0))} зол., "
+            f"- {obj_ref(format_canonical_entity_id('loc', str(t.get('form_key') or ''), fallback_id=str(t.get('id') or '')), fallback_text=sanitize_inja_text(t.get('name_ru')))}: "
+            f"казна {int(t.get('treasury_gold', 0))} зол., "
             f"процветание {int(t.get('prosperity', 0))}%, "
-            f"владелец — {sanitize_inja_text(faction_names_ru.get(t.get('owner_faction_id', ''), ''))}"
+            f"владелец — {obj_ref('fact:skylive:' + str(t.get('owner_faction_id')) if t.get('owner_faction_id') else '', fallback_text=sanitize_inja_text(faction_names_ru.get(t.get('owner_faction_id', ''), '')))}"
             for t in sorted(settled, key=lambda t: -int(t.get("treasury_gold", 0)))[:5]
         ]
         rumors_seen: list[str] = []
         for tr in fallback_snapshot.get("terrain_rumors", []):
             for r in tr.get("rumors") or []:
+                if _is_filtered_rumor(str(r), ban_names, solstheim_names, mainland_names):
+                    continue
                 s = sanitize_inja_text(r)
                 if s and s not in rumors_seen:
                     rumors_seen.append(s)
@@ -1016,13 +1392,16 @@ def render_world_context_from_live_or_snapshot(
     else:
         return (
             "{% if render_mode == \"full\" or render_mode == \"action\" %}\n"
+            "{% if actorUUID and actorUUID != 0 and not is_player(actorUUID) and not actor_has_keyword(actorUUID, \"ActorTypeAnimal\") and not actor_has_keyword(actorUUID, \"ActorTypeCreature\") %}\n"
             "## Хроника живого мира SkyLive\n"
             "Мир живёт в автономном режиме.\n"
+            "{% endif %}\n"
             "{% endif %}\n"
         )
 
     lines = [
         '{% if render_mode == "full" or render_mode == "action" %}',
+        '{% if actorUUID and actorUUID != 0 and not is_player(actorUUID) and not actor_has_keyword(actorUUID, "ActorTypeAnimal") and not actor_has_keyword(actorUUID, "ActorTypeCreature") %}',
         "## Хроника живого мира SkyLive",
         f"Текущая дата в мире: {date_ru}. За минувшие годы и дни Скайрим живёт собственной историей:",
         f"- Именных жителей в провинции: {living_now} (погибло прежних именных: {base_deaths}, прибыло переселенцев: {migrants}).",
@@ -1032,8 +1411,12 @@ def render_world_context_from_live_or_snapshot(
         lines.extend(["", "### Прославленные авантюристы и заметные фигуры:", *hero_lines])
     if hub_lines:
         lines.extend(["", "### Крупнейшие оплоты экономики:", *hub_lines])
+    court_lines = build_hold_court_lines(sandbox_manifest_path, detailed=True)
+    if court_lines:
+        lines.extend(["", "### Правящие дворы и управители владений (4Э 211):", *court_lines])
     if rumor_lines:
         lines.extend(["", "### Последние слухи, дошедшие до таверн:", *rumor_lines])
+    lines.append("{% endif %}")
     lines.append("{% endif %}")
     return "\n".join(lines) + "\n"
 
@@ -1044,27 +1427,47 @@ def render_live_rumors_submodule(
     ru_to_en: dict[str, str],
     fallback_snapshot: dict[str, Any] | None = None,
     terrains_by_id: dict[str, dict[str, Any]] | None = None,
+    sandbox_manifest_path: Path | None = None,
 ) -> str:
     """Build location-aware SkyrimNet Inja submodule `0136_skylive_live_rumors.prompt`."""
+    _ban_fks, ban_names = _load_banished_stock_index(sandbox_manifest_path, fallback_snapshot)
+    solstheim_names, mainland_names, _ = _extract_solstheim_sets(terrains_by_id)
+
     date_ru = sanitize_inja_text(
         (live_state or {}).get("date_ru")
         or state.get("world_date_ru")
         or (fallback_snapshot or {}).get("date_ru")
         or "текущие дни"
     )
-    deaths = [sanitize_inja_text(x) for x in (state.get("recent_deaths") or [])[:5] if x]
+    deaths = [
+        sanitize_inja_text(x)
+        for x in (state.get("recent_deaths") or [])
+        if x and not _is_filtered_rumor(str(x), ban_names, solstheim_names, mainland_names)
+    ][:5]
     arrivals = [sanitize_inja_text(x) for x in (state.get("recent_arrivals") or [])[:5] if x]
-    contracts = [sanitize_inja_text(x) for x in (state.get("recent_contracts") or [])[:5] if x]
-    rumors = [sanitize_inja_text(x) for x in (state.get("recent_live_rumors") or [])[:6] if x]
+    contracts = [
+        sanitize_inja_text(x)
+        for x in (state.get("recent_contracts") or [])
+        if x and not _is_filtered_rumor(str(x), ban_names, solstheim_names, mainland_names)
+    ][:5]
+    rumors = [
+        sanitize_inja_text(x)
+        for x in (state.get("recent_live_rumors") or [])
+        if x and not _is_filtered_rumor(str(x), ban_names, solstheim_names, mainland_names)
+    ][:6]
     if not rumors and live_state:
         rumors = [
             sanitize_inja_text(r.get("summary_ru"))
-            for r in (live_state.get("recent_rumors") or [])[:6]
-            if r.get("summary_ru")
-        ]
+            for r in (live_state.get("recent_rumors") or [])
+            if isinstance(r, dict)
+            and r.get("summary_ru")
+            and not _is_filtered_rumor(str(r.get("summary_ru")), ban_names, solstheim_names, mainland_names)
+        ][:6]
     if not rumors and fallback_snapshot:
         for tr in fallback_snapshot.get("terrain_rumors") or []:
             for item in tr.get("rumors") or []:
+                if _is_filtered_rumor(str(item), ban_names, solstheim_names, mainland_names):
+                    continue
                 s = sanitize_inja_text(item)
                 if s and s not in rumors:
                     rumors.append(s)
@@ -1075,7 +1478,7 @@ def render_live_rumors_submodule(
 
     lines: list[str] = [
         '{% if render_mode == "full" or render_mode == "action" or render_mode == "thoughts" %}',
-        "{% if actorUUID and actorUUID != 0 and not is_player(actorUUID) %}",
+        '{% if actorUUID and actorUUID != 0 and not is_player(actorUUID) and not actor_has_keyword(actorUUID, "ActorTypeAnimal") and not actor_has_keyword(actorUUID, "ActorTypeCreature") %}',
         f"## Свежие вести живого мира SkyLive ({date_ru})",
     ]
     if deaths:
@@ -1104,13 +1507,21 @@ def render_live_rumors_submodule(
         ten = sanitize_inja_text(entry.get("name_en") or ru_to_en.get(tru, ""))
         r_list: list[str] = []
         for item in (state_tmap.get(tru) or []) + list(entry.get("recent_rumors") or []):
+            if _is_filtered_rumor(str(item), ban_names, solstheim_names, mainland_names):
+                continue
             s = sanitize_inja_text(item)
             if s and s not in r_list:
                 r_list.append(s)
         c_list = [
-            f"{sanitize_inja_text(c.get('title_ru'))} (награда {int(c.get('reward_gold', 0))} зол.)"
+            (
+                f"{obj_call('quest', {'id': 'dyn:quest:wt_' + str(int(c['id']))})} "
+                f"(награда {int(c.get('reward_gold', 0))} зол.)"
+                if c.get("id") is not None
+                else f"{sanitize_inja_text(c.get('title_ru'))} (награда {int(c.get('reward_gold', 0))} зол.)"
+            )
             for c in (entry.get("open_contracts") or [])[:3]
             if c.get("title_ru")
+            and not _is_filtered_rumor(str(c.get("title_ru")), ban_names, solstheim_names, mainland_names)
         ]
         if r_list or c_list:
             seen_ru.add(tru)
@@ -1120,15 +1531,22 @@ def render_live_rumors_submodule(
         clean_ru = sanitize_inja_text(tru)
         if not clean_ru or clean_ru in seen_ru or not items:
             continue
+        r_filtered = [
+            sanitize_inja_text(x)
+            for x in items
+            if x and not _is_filtered_rumor(str(x), ban_names, solstheim_names, mainland_names)
+        ][:4]
+        if not r_filtered:
+            continue
         seen_ru.add(clean_ru)
-        local_blocks.append((clean_ru, sanitize_inja_text(ru_to_en.get(clean_ru, "")), [sanitize_inja_text(x) for x in items[:4]], []))
+        local_blocks.append((clean_ru, sanitize_inja_text(ru_to_en.get(clean_ru, "")), r_filtered, []))
 
     if not local_blocks and fallback_snapshot:
         tmap = terrains_by_id or {}
         tasks_by_tid: dict[str, list[str]] = {}
         for task in fallback_snapshot.get("active_tasks") or []:
             itid = str(task.get("issuer_terrain") or "")
-            if itid and task.get("title_ru"):
+            if itid and task.get("title_ru") and not _is_filtered_rumor(str(task.get("title_ru")), ban_names, solstheim_names, mainland_names):
                 tasks_by_tid.setdefault(itid, []).append(
                     f"{sanitize_inja_text(task.get('title_ru'))} (награда {int(task.get('reward_gold', 0))} зол.)"
                 )
@@ -1138,7 +1556,11 @@ def render_live_rumors_submodule(
             if not tru or tru in seen_ru:
                 continue
             ten = sanitize_inja_text(tmap.get(tid, {}).get("name_en") or ru_to_en.get(tru, ""))
-            r_list = [sanitize_inja_text(x) for x in (tr.get("rumors") or [])[:4] if x]
+            r_list = [
+                sanitize_inja_text(x)
+                for x in (tr.get("rumors") or [])
+                if x and not _is_filtered_rumor(str(x), ban_names, solstheim_names, mainland_names)
+            ][:4]
             c_list = (tasks_by_tid.get(tid) or [])[:3]
             if r_list or c_list:
                 seen_ru.add(tru)
@@ -1150,21 +1572,30 @@ def render_live_rumors_submodule(
     )
     local_blocks = local_blocks[:24]
 
-    if local_blocks:
+    court_roster = build_hold_court_roster(sandbox_manifest_path)
+    if local_blocks or court_roster:
         lines.append("{% set curLoc = get_location(actorUUID) %}")
         lines.append('{% if curLoc != "" and curLoc != "Unknown" %}')
         for tru, ten, r_list, c_list in local_blocks:
-            lit_ru = sanitize_inja_literal(tru)
-            lit_en = sanitize_inja_literal(ten)
-            if lit_en and lit_en.lower() != lit_ru.lower():
-                lines.append(f'{{% if contains(curLoc, "{lit_ru}") or contains(curLoc, "{lit_en}") %}}')
-            else:
-                lines.append(f'{{% if contains(curLoc, "{lit_ru}") %}}')
+            toks = [tru]
+            if ten and ten.lower() != tru.lower():
+                toks.append(ten)
+            cond = _inja_loc_cond(toks)
+            lines.append(f"{{% if {cond} %}}")
             lines.append(f"### Местные вести и дела («{tru}»):")
             for r in r_list:
                 lines.append(f"- Слух: {r}")
             for c in c_list:
                 lines.append(f"- Открытый контракт: {c}")
+            lines.append("{% endif %}")
+        for entry in court_roster:
+            tokens = [str(tok) for tok in (entry.get("match_tokens") or ()) if tok]
+            cond = _inja_loc_cond(tokens)
+            if not cond:
+                continue
+            lines.append(f"{{% if {cond} %}}")
+            lines.append("### Правящий двор этого владения (4Э 211):")
+            lines.append(format_hold_court_entry_line(entry, detailed=True))
             lines.append("{% endif %}")
         lines.append("{% endif %}")
 
@@ -1381,6 +1812,9 @@ def _handle_destiny_runtime(
                 "cue_apostate_ru": "",
             }
             atomic_write_text(patron_hints_path, json.dumps(reset_hints, ensure_ascii=False, indent=2) + "\n")
+        prompts_cleared = [str(p0137), str(p0138), str(p0139)]
+    else:
+        prompts_cleared = []
 
     dead_list: list[str] = list(destiny_state.get("dead_form_keys") or [])
     for dev in death_events:
@@ -1399,7 +1833,7 @@ def _handle_destiny_runtime(
         "current_chapter_index": 0,
         "job_queued": False,
         "reweaves": 0,
-        "prompts_updated": [],
+        "prompts_updated": prompts_cleared,
     }
 
     eff_manifest = _resolve_sandbox_manifest(sandbox_manifest_path)
@@ -1463,11 +1897,27 @@ def _handle_destiny_runtime(
         for tpath in (patron_hints_path, p0137, p0138, p0139, destiny_dir / ".keep"):
             assert_safe_destiny_target(tpath, allow_live_data=allow_live_data)
 
+        def _has_real_destiny_prompt(pfile: Path) -> bool:
+            if not pfile.is_file():
+                return False
+            try:
+                txt = pfile.read_text(encoding="utf-8", errors="replace").strip()
+            except OSError:
+                return False
+            return (
+                len(txt) > 60
+                and "generation in progress" not in txt
+                and "awaiting new game" not in txt
+            )
+
         placeholder = build_initial_placeholder_hints(init_ev, gods_sknpack_path=gods_sknpack_path)
         atomic_write_text(patron_hints_path, json.dumps(placeholder, ensure_ascii=False, indent=2) + "\n")
+        updated_placeholders: list[str] = []
         for pfile in (p0137, p0138, p0139):
-            atomic_write_text(pfile, "{# SkyLive destiny generation in progress #}\n")
-        summary["prompts_updated"] = [str(p0137), str(p0138), str(p0139)]
+            if not _has_real_destiny_prompt(pfile):
+                atomic_write_text(pfile, "{# SkyLive destiny generation in progress #}\n")
+                updated_placeholders.append(str(pfile))
+        summary["prompts_updated"] = updated_placeholders
 
         with _DESTINY_MGR_LOCK:
             bucket = _DESTINY_PENDING.setdefault(
@@ -1510,6 +1960,45 @@ def _handle_destiny_runtime(
                     save_kwargs=save_kwargs,
                 )
             except Exception as exc:
+                print(
+                    f"[bridge] destiny generation error ({type(exc).__name__}: {exc}); trying offline fallback",
+                    file=sys.stderr,
+                    flush=True,
+                )
+                if not offline_destiny:
+                    try:
+                        fb_dossier = generate_destiny_dossier(
+                            init_ev,
+                            world_graph_path=world_graph_path,
+                            snapshot_path=snapshot_path,
+                            live_state_path=live_state_path,
+                            graph_db_path=graph_db_path,
+                            sandbox_manifest_path=eff_manifest,
+                            openrouter_yaml_path=openrouter_yaml_path,
+                            dialogue_prompt_path=dialogue_prompt_path,
+                            instructions_prompt_path=instructions_prompt_path,
+                            gods_sknpack_path=gods_sknpack_path,
+                            destiny_model=destiny_model,
+                            offline=True,
+                            llm_fn=None,
+                            dead_form_keys=dead_snapshot,
+                        )
+                        _drain_pending_and_finish_job(
+                            job_key,
+                            io_lock,
+                            fb_dossier,
+                            destiny_dir=destiny_dir,
+                            save_id=save_id,
+                            status_label="fallback_ready",
+                            save_kwargs=save_kwargs,
+                        )
+                        return
+                    except Exception as fb_exc:
+                        print(
+                            f"[bridge] destiny offline fallback failed ({type(fb_exc).__name__}: {fb_exc})",
+                            file=sys.stderr,
+                            flush=True,
+                        )
                 with _DESTINY_MGR_LOCK:
                     _DESTINY_JOBS.pop(job_key, None)
                     _DESTINY_RESULTS[job_key] = {"status": "error", "error": type(exc).__name__}
@@ -1762,6 +2251,30 @@ def run_bridge_once(
     state["byte_offset"] = new_offset
     state["last_seq"] = new_last_seq
 
+    eff_sandbox_manifest = _resolve_sandbox_manifest(sandbox_manifest_path)
+    ban_fks, ban_names = _load_banished_stock_index(eff_sandbox_manifest, fallback_snapshot)
+    solstheim_names, mainland_names, _ = _extract_solstheim_sets(terrains_by_id)
+
+    # Scrub any previously persisted banished/cross-sea rumors from state ring buffers
+    state["recent_deaths"] = [
+        d for d in (state.get("recent_deaths") or [])
+        if not _is_filtered_rumor(str(d), ban_names, solstheim_names, mainland_names)
+    ]
+    state["recent_contracts"] = [
+        c for c in (state.get("recent_contracts") or [])
+        if not _is_filtered_rumor(str(c), ban_names, solstheim_names, mainland_names)
+    ]
+    state["recent_live_rumors"] = [
+        r for r in (state.get("recent_live_rumors") or [])
+        if not _is_filtered_rumor(str(r), ban_names, solstheim_names, mainland_names)
+    ]
+    if isinstance(state.get("terrain_rumors"), dict):
+        for _tru_key, _items in list(state["terrain_rumors"].items()):
+            state["terrain_rumors"][_tru_key] = [
+                x for x in (_items or [])
+                if not _is_filtered_rumor(str(x), ban_names, solstheim_names, mainland_names)
+            ]
+
     reinc_events: list[dict[str, Any]] = []
     death_events: list[dict[str, Any]] = []
     init_events: list[dict[str, Any]] = []
@@ -1784,14 +2297,16 @@ def run_bridge_once(
                 new_game_reset = False
         elif etype == "npc_death":
             death_events.append(ev)
+            vfk = str(ev.get("victim_form_key") or "").strip().lower()
             tru = sanitize_inja_text(ev.get("terrain_ru") or "дороги Скайрима")
             msg = (
                 f"{sanitize_inja_text(ev.get('victim_name_ru'))} пал(а) при «{tru}» "
                 f"(причина: {sanitize_inja_text(ev.get('killer_desc_ru') or 'гибель')}) [{date_ru}]"
             )
-            _append_ring(state["recent_deaths"], msg, 20)
-            t_bucket = state["terrain_rumors"].setdefault(tru, [])
-            _append_ring(t_bucket, msg, 6)
+            if vfk not in ban_fks and normalize_sandbox_form_key(vfk) not in ban_fks and not _is_filtered_rumor(msg, ban_names, solstheim_names, mainland_names):
+                _append_ring(state["recent_deaths"], msg, 20)
+                t_bucket = state["terrain_rumors"].setdefault(tru, [])
+                _append_ring(t_bucket, msg, 6)
         elif etype == "migrant_reincarnation":
             reinc_events.append(ev)
             tru = sanitize_inja_text(ev.get("home_terrain_ru") or "Скайрим")
@@ -1808,13 +2323,19 @@ def run_bridge_once(
                 f"{sanitize_inja_text(ev.get('completer_desc_ru') or 'Путник')} завершил(а) контракт "
                 f"«{sanitize_inja_text(ev.get('title_ru'))}» (награда {int(ev.get('reward_gold') or 0)} зол.)"
             )
-            _append_ring(state["recent_contracts"], msg, 15)
-            t_bucket = state["terrain_rumors"].setdefault(tru, [])
-            _append_ring(t_bucket, msg, 6)
+            if not _is_filtered_rumor(msg, ban_names, solstheim_names, mainland_names):
+                _append_ring(state["recent_contracts"], msg, 15)
+                t_bucket = state["terrain_rumors"].setdefault(tru, [])
+                _append_ring(t_bucket, msg, 6)
         elif etype == "chronicle_entry":
             tru = sanitize_inja_text(ev.get("terrain_ru") or "")
             summary = sanitize_inja_text(ev.get("summary_ru") or "")
-            if summary:
+            kind = str(ev.get("kind") or "")
+            inv = [str(k).strip().lower() for k in (ev.get("involved_form_keys") or []) if k]
+            ban_hit = (kind in ("NpcDeath", "RoleSuccession")) and any(
+                k in ban_fks or normalize_sandbox_form_key(k) in ban_fks for k in inv
+            )
+            if summary and not ban_hit and not _is_filtered_rumor(summary, ban_names, solstheim_names, mainland_names):
                 _append_ring(state["recent_live_rumors"], summary, 30)
                 if tru:
                     t_bucket = state["terrain_rumors"].setdefault(tru, [])
@@ -1887,8 +2408,26 @@ def run_bridge_once(
             allow_live_data=allow_live_data,
         )
 
-    world_ctx_text = render_world_context_from_live_or_snapshot(live_state, fallback_snapshot, faction_names_ru)
-    atomic_write_text(sub_dir / "0135_skylive_world_context.prompt", world_ctx_text)
+    runtime_dir = _derive_runtime_dir(event_log_path, live_state_path, stage_dir)
+    synced_dyn = [False]
+
+    world_ctx_text = render_world_context_from_live_or_snapshot(
+        live_state,
+        fallback_snapshot,
+        faction_names_ru,
+        sandbox_manifest_path=eff_sandbox_manifest,
+        terrains_by_id=terrains_by_id,
+    )
+    wrote_0135 = _publish_lore_submodule(
+        sub_dir,
+        runtime_dir,
+        world_ctx_text,
+        ".0135_raw.cache",
+        ".0135_skylive_world_context.staging",
+        "0135_skylive_world_context.prompt",
+        allow_live_data,
+        synced_dyn,
+    )
 
     rumors_text = render_live_rumors_submodule(
         state,
@@ -1896,10 +2435,19 @@ def run_bridge_once(
         ru_to_en,
         fallback_snapshot=fallback_snapshot,
         terrains_by_id=terrains_by_id,
+        sandbox_manifest_path=eff_sandbox_manifest,
     )
-    atomic_write_text(sub_dir / "0136_skylive_live_rumors.prompt", rumors_text)
+    wrote_0136 = _publish_lore_submodule(
+        sub_dir,
+        runtime_dir,
+        rumors_text,
+        ".0136_raw.cache",
+        ".0136_skylive_live_rumors.staging",
+        "0136_skylive_live_rumors.prompt",
+        allow_live_data,
+        synced_dyn,
+    )
 
-    runtime_dir = _derive_runtime_dir(event_log_path, live_state_path, stage_dir)
     eff_patron_hints_path = (
         patron_hints_path if patron_hints_path is not None else (runtime_dir / "patron_runtime_hints.json")
     )
@@ -1939,7 +2487,7 @@ def run_bridge_once(
         proxy_reload_url=proxy_reload_url,
     )
 
-    atomic_write_text(state_path, json.dumps(state, ensure_ascii=False, indent=2) + "\n")
+    _write_if_changed(state_path, json.dumps(state, ensure_ascii=False, indent=2) + "\n")
 
     proxy_reloaded = False
     if proxy_reload_url and (
@@ -1949,13 +2497,27 @@ def run_bridge_once(
     ):
         proxy_reloaded = _post_proxy_reload(proxy_reload_url)
 
-    prompts_updated = [
-        str(sub_dir / "0135_skylive_world_context.prompt"),
-        str(sub_dir / "0136_skylive_live_rumors.prompt"),
-    ]
+    prompts_updated: list[str] = []
+    if wrote_0135:
+        prompts_updated.append(str(sub_dir / "0135_skylive_world_context.prompt"))
+    if wrote_0136:
+        prompts_updated.append(str(sub_dir / "0136_skylive_live_rumors.prompt"))
     for p in destiny_summary.get("prompts_updated") or []:
         if p not in prompts_updated:
             prompts_updated.append(p)
+
+    if allow_live_data and (
+        graph_stats["nodes_marked_dead"] > 0 or graph_stats["migrants_reincarnated"] > 0
+    ):
+        _root_data = Path(__file__).resolve().parents[3] / "Data"
+        _lorec = _root_data / "SKSE" / "Plugins" / "SkyLive" / "skylive-lorec"
+        if _lorec.is_file():
+            import subprocess
+            subprocess.run(
+                [str(_lorec), "build-graph", "--game-data", str(_root_data)],
+                check=False,
+                capture_output=True,
+            )
 
     return {
         "events_processed": len(events),
@@ -2024,6 +2586,29 @@ def main(argv: list[str] | None = None) -> int:
     conv_log = Path(args.conversation_log) if args.conversation_log else None
 
     def _step() -> dict[str, Any]:
+        res = _bridge_step()
+        try:
+            from skylive_world_roster import refresh_world_roster_if_needed
+
+            roster_kwargs: dict[str, Any] = {"graph_db": graph_db}
+            if bundle_dir is not None:
+                roster_kwargs["bundle_dir"] = bundle_dir
+            if sandbox_manifest is not None:
+                roster_kwargs["sandbox_manifest"] = sandbox_manifest
+            if manifest_path is not None:
+                roster_kwargs["migrant_manifest"] = manifest_path
+            if args.event_log:
+                roster_kwargs["event_log"] = Path(args.event_log)
+            if args.world_graph:
+                roster_kwargs["world_graph"] = Path(args.world_graph)
+            roster_res = refresh_world_roster_if_needed(**roster_kwargs)
+            if roster_res and roster_res.get("written"):
+                print(f"[bridge] world roster updated: {roster_res['written']} (hold={roster_res['current_hold']})", flush=True)
+        except Exception as exc:  # roster is best-effort, never break the bridge loop
+            print(f"[bridge] world roster error: {type(exc).__name__}: {exc}", file=sys.stderr, flush=True)
+        return res
+
+    def _bridge_step() -> dict[str, Any]:
         return run_bridge_once(
             event_log_path=Path(args.event_log) if args.event_log else None,
             live_state_path=Path(args.live_state) if args.live_state else None,
@@ -2056,11 +2641,18 @@ def main(argv: list[str] | None = None) -> int:
         print(f"SkyLive Stage 5 bridge watching {args.event_log} (interval={args.interval}s)...")
         try:
             while True:
-                res = _step()
-                if res["events_processed"] > 0:
+                try:
+                    res = _step()
+                    if res["events_processed"] > 0:
+                        print(
+                            f"[bridge] events={res['events_processed']} | seq={res['last_seq']} | "
+                            f"graph={res['graph_stats']} | cards={res['card_stats']}"
+                        )
+                except Exception as exc:
                     print(
-                        f"[bridge] events={res['events_processed']} | seq={res['last_seq']} | "
-                        f"graph={res['graph_stats']} | cards={res['card_stats']}"
+                        f"[bridge] step error: {type(exc).__name__}: {exc}",
+                        file=sys.stderr,
+                        flush=True,
                     )
                 time.sleep(max(0.2, float(args.interval)))
         except KeyboardInterrupt:

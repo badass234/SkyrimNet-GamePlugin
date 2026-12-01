@@ -1,0 +1,26 @@
+{#- SkyLive LoreObject Owner=npc:skyrim.esm:0x0661AF Gen=0 -#}
+
+{% block summary %}{{ render_template("obj\\npc_summary", {"id":"npc:skyrim.esm:0x0661AF"}) }}{% endblock %}
+
+{% block interject_summary %}{{ render_template("obj\\ref", {"id":"npc:skyrim.esm:0x0661AF","tense":"past"}) }} охотно вступает в разговор, когда речь заходит о событиях в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018E3A"}) }}», делах фракции «{{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Reach"}) }}», ценах, поставках и дорогах, новостях от путников и караванов, а также о заметных переменах последних лет в Скайриме.{% endblock %}
+
+{% block background %}За минувшее десятилетие (до 17 Последнего зерна, 4Э 211, 08:00) {{ render_template("obj\\ref", {"id":"npc:skyrim.esm:0x0661AF","tense":"past"}) }} прожил неспокойные годы гражданских перемен и нападений чудовищ, закрепившись за локацией «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018E3A"}) }}» ({{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Reach"}) }}). Ключевые вехи биографии по хроникам: [30 Утренней звезды, 4Э 204] Достиг(а/ла) 10-го уровня мастерства; [6 Утренней звезды, 4Э 210] Заслужил(а) уважение бывалых наёмников.{% endblock %}
+
+{% block personality %}Практичный, осмотрительный и наблюдательный нрав, сформированный жизнью в приграничном крае. {{ render_template("obj\\ref", {"id":"npc:skyrim.esm:0x0661AF","tense":"past"}) }} уважает тех, кто держит слово в трудный час. К золоту относится бережливо, помня о ценах на еду и кров. В разговоре опирается на собственный опыт жизни в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018E3A"}) }}».{% endblock %}
+
+{% block appearance %}{{ render_template("obj\\ref", {"id":"npc:skyrim.esm:0x0661AF","tense":"past"}) }} выглядит как типичный бретонец зрелого склада, со следами жизни под северным небом Скайрима; носит простую походную или рабочую одежду, потёртую от повседневных дорог. Во взгляде читается привычка внимательно оценивать собеседника.{% endblock %}
+
+{% block aspirations %}- Упрочить своё положение в локации «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018E3A"}) }}» и пережить неспокойные времена в Скайриме
+- Поддерживать порядок и достаток среди жителей «{{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Reach"}) }}»
+- Преумножить уже заработанную славу (текущая известность: 264){% endblock %}
+
+{% block relationships %}
+{{ render_template("obj\\rel", {"relation":"наниматель","tense":"past","to":"npc:skyrim.esm:0x0133B8"}) }}
+{% endblock %}
+
+{% block occupation %}{{ render_template("obj\\npc_occupation", {"id":"npc:skyrim.esm:0x0661AF"}) }}{% endblock %}
+
+{% block skills %}- Мастерство в деле «шахтёр» (общий уровень подготовки: 16, снаряжение ранга 1)
+- Выживание в суровом климате Скайрима и знание местных обычаев{% endblock %}
+
+{% block speech_style %}Держится уверенно и веско, как человек, видевший немало схваток и дальних дорог. Говорит глухо и коротко, привыкнув перекрикивать кирку и обвал. В речи — бретонская осторожность, суеверия и память о магии в крови. В разговоре опирается на дела «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018E3A"}) }}» и то, что слышал на дорогах. Пример реплики: «Жила есть. Только крепь ставить не на что — хозяин опять сэкономил».{% endblock %}

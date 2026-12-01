@@ -22,11 +22,16 @@ Function DisplayWheel() global
     wheelMenu = skynet_WheelMenu.SetWheelEntry(wheelMenu, 4, "Utilities", "Utilities Menu")
     wheelMenu = skynet_WheelMenu.SetWheelEntry(wheelMenu, 5, "Comment on this", "Comment on this")
     wheelMenu = skynet_WheelMenu.SetWheelEntry(wheelMenu, 6, "Open Dashboard", "Open Dashboard")
-    wheelMenu = skynet_WheelMenu.SetWheelEntry(wheelMenu, 7, "", "", false)
+    wheelMenu = skynet_WheelMenu.SetWheelEntry(wheelMenu, 7, "Указать на...", "Указать на...", true)
 
     int result = wheelMenu.OpenMenu()
 
     if result == 0
+        ; Hold conversation partner look-at before text input
+        skynet_ChoiceOverlay co = (Game.GetFormFromFile(0x001300, "SkyrimNet.esp") as Quest) as skynet_ChoiceOverlay
+        If co
+            co.OnVoiceActivityDetected(None)
+        EndIf
         ; Text input — use prefixes for modes: % Think, ' Transform, ! Direct, /silent Silent
         SkyrimNetApi.TriggerTextInput()
     elseif result == 1
@@ -49,7 +54,89 @@ Function DisplayWheel() global
         ; render in VR, so the bindable "Open Dashboard" Papyrus hotkey is the
         ; real VR path — this wheel entry is the convenience path for flatrim.
         SkyrimNetApi.TriggerToggleDashboard()
+    elseif result == 7
+        ; Pause game and let the player point at a visible NPC or landmark
+        skynet_WheelMenu.PointAtEntity()
     endif
+
+EndFunction
+
+; Pauses the game with UIListMenu showing visible NPCs, landmarks, doors, and
+; statues from OmniSight so the player can explicitly point at something nearby.
+Function PointAtEntity() global
+
+    String raw = SkyLiveSight.GetPointableEntitiesJson()
+    If raw == "" || raw == "[]"
+        Debug.Notification("Вокруг нет видимых ориентиров или NPC.")
+        Return
+    EndIf
+
+    Int rawLen = StringUtil.GetLength(raw)
+    String[] items = new String[16]
+    Int count = 0
+    Int pos = StringUtil.Find(raw, "{", 0)
+
+    UIListMenu menu = UIExtensions.GetMenu("UIListMenu", true) as UIListMenu
+    menu.ResetMenu()
+    menu.AddEntryItem("Указать на (Отмена)", -1, -1, false)
+
+    While pos >= 0 && count < 16
+        Int sep = StringUtil.Find(raw, "},{", pos)
+        String objJson = ""
+        If sep >= 0
+            objJson = StringUtil.Substring(raw, pos, sep - pos + 1)
+            pos = sep + 2
+        Else
+            Int closePos = StringUtil.Find(raw, "}]", pos)
+            If closePos >= pos
+                objJson = StringUtil.Substring(raw, pos, closePos - pos + 1)
+            Else
+                objJson = StringUtil.Substring(raw, pos, rawLen - pos)
+            EndIf
+            pos = -1
+        EndIf
+
+        String label = SkyrimNetApi.GetJsonString(objJson, "label", "")
+        If label != ""
+            items[count] = objJson
+            menu.AddEntryItem(label, -1, -1, false)
+            count += 1
+        EndIf
+    EndWhile
+
+    If count == 0
+        Debug.Notification("Вокруг нет видимых ориентиров или NPC.")
+        Return
+    EndIf
+
+    menu.OpenMenu(None, None)
+    Int choice = menu.GetResultInt()
+    If choice < 1 || choice > count
+        Return
+    EndIf
+
+    String chosenJson = items[choice - 1]
+    String chosenLabel = SkyrimNetApi.GetJsonString(chosenJson, "label", "")
+    Int chosenFid = SkyrimNetApi.GetJsonInt(chosenJson, "form_id", 0)
+    String chosenDesc = "Игрок указывает на: " + chosenLabel + ". Игрок лишь указывает на это жестом и коротко реагирует; он НЕ описывает внешность, одежду или детали объекта вслух."
+
+    Actor targetActor = None
+    If chosenFid != 0
+        targetActor = Game.GetFormEx(chosenFid) as Actor
+    EndIf
+
+    skynet_ChoiceOverlay co = (Game.GetFormFromFile(0x001300, "SkyrimNet.esp") as Quest) as skynet_ChoiceOverlay
+    If co
+        co.OnVoiceActivityDetected(targetActor)
+    EndIf
+
+    SkyrimNetApi.TriggerCaptureCrosshairReleased(0.1)
+    Utility.Wait(0.35)
+
+    Actor playerRef = Game.GetPlayer()
+    SkyrimNetApi.RegisterShortLivedEvent("point_at_entity", "custom_action", chosenDesc, chosenDesc, 15000, playerRef, targetActor)
+    Debug.Notification("Вы указали на: " + chosenLabel)
+    SkyrimNetApi.TriggerPlayerDialogue()
 
 EndFunction
 

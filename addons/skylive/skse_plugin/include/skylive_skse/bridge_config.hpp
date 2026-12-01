@@ -90,6 +90,8 @@ struct SandboxManifestData {
 };
 
 BridgeConfig load_bridge_config_ini(const std::string& ini_path);
+bool apply_skyrimnet_skylive_settings_yaml(const std::string& settings_yaml_path, BridgeConfig& cfg);
+std::string derive_skyrimnet_skylive_settings_yaml_path(const BridgeConfig& cfg);
 SandboxManifestData load_sandbox_manifest_json(const std::string& json_path);
 
 }  // namespace skylive::skse

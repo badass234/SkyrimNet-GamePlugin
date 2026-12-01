@@ -1,0 +1,64 @@
+{%- if exists("id") and isString(id) and id != "" -%}
+{%- set _dyn = read_json("SkyLive/world/dynamic.json") -%}
+{%- set _pfx = "::" + id -%}
+{%- set _found = false -%}
+{%- set _rec = {} -%}
+{%- if isObject(_dyn) and existsIn(_dyn, id) -%}
+  {%- set _rec = at(_dyn, id) -%}{%- set _found = true -%}
+{%- elif contains(_pfx, "::npc:") or contains(_pfx, "::virtual:") or contains(_pfx, "::generic:") -%}
+  {%- set _db = read_json("SkyLive/world/npcs.json") -%}
+  {%- if isObject(_db) and existsIn(_db, id) -%}{%- set _rec = at(_db, id) -%}{%- set _found = true -%}{%- endif -%}
+{%- elif contains(_pfx, "::loc:") -%}
+  {%- set _db = read_json("SkyLive/world/locs.json") -%}
+  {%- if isObject(_db) and existsIn(_db, id) -%}{%- set _rec = at(_db, id) -%}{%- set _found = true -%}{%- endif -%}
+{%- elif contains(_pfx, "::fact:") -%}
+  {%- set _db = read_json("SkyLive/world/factions.json") -%}
+  {%- if isObject(_db) and existsIn(_db, id) -%}{%- set _rec = at(_db, id) -%}{%- set _found = true -%}{%- endif -%}
+{%- elif contains(_pfx, "::quest:") -%}
+  {%- set _db = read_json("SkyLive/world/quests.json") -%}
+  {%- if isObject(_db) and existsIn(_db, id) -%}{%- set _rec = at(_db, id) -%}{%- set _found = true -%}{%- endif -%}
+{%- elif contains(_pfx, "::item:") -%}
+  {%- set _db = read_json("SkyLive/world/items.json") -%}
+  {%- if isObject(_db) and existsIn(_db, id) -%}{%- set _rec = at(_db, id) -%}{%- set _found = true -%}{%- endif -%}
+{%- endif -%}
+{%- if _found and isObject(_rec) and existsIn(_rec, "name") -%}
+  {%- set _case = "nom" -%}
+  {%- if exists("case") and isString(case) and case != "" -%}{%- set _case = case -%}{%- endif -%}
+  {%- set _lang = "ru" -%}
+  {%- if exists("lang") and isString(lang) and lang != "" -%}{%- set _lang = lang -%}{%- endif -%}
+  {%- set _part_first = (exists("part") and isString(part) and part == "first") -%}
+  {%- set _disp = _rec.name -%}
+  {%- if _lang == "en" -%}
+    {%- if _part_first and existsIn(_rec, "first_cases_en") and isObject(_rec.first_cases_en) and existsIn(_rec.first_cases_en, _case) -%}
+      {%- set _disp = at(_rec.first_cases_en, _case) -%}
+    {%- elif existsIn(_rec, "cases_en") and isObject(_rec.cases_en) and existsIn(_rec.cases_en, _case) -%}
+      {%- set _disp = at(_rec.cases_en, _case) -%}
+    {%- elif existsIn(_rec, "name_en") and isString(_rec.name_en) and _rec.name_en != "" -%}
+      {%- set _disp = _rec.name_en -%}
+    {%- endif -%}
+  {%- elif _part_first and existsIn(_rec, "first_cases") and isObject(_rec.first_cases) and existsIn(_rec.first_cases, _case) -%}
+    {%- set _disp = at(_rec.first_cases, _case) -%}
+  {%- elif existsIn(_rec, "cases") and isObject(_rec.cases) and existsIn(_rec.cases, _case) -%}
+    {%- set _disp = at(_rec.cases, _case) -%}
+  {%- endif -%}
+  {%- set _st = "" -%}
+  {%- if existsIn(_rec, "status") and isString(_rec.status) -%}{%- set _st = _rec.status -%}{%- endif -%}
+  {%- set _rep_id = "" -%}
+  {%- if existsIn(_rec, "replaced_by_id") and isString(_rec.replaced_by_id) -%}{%- set _rep_id = _rec.replaced_by_id -%}{%- endif -%}
+  {%- if (_st == "past" or _st == "dead") and _rep_id != "" -%}
+    {%- set _npcs = read_json("SkyLive/world/npcs.json") -%}
+    {%- set _rep_name = _rep_id -%}
+    {%- if isObject(_dyn) and existsIn(_dyn, _rep_id) -%}
+      {%- set _ro = at(_dyn, _rep_id) -%}
+      {%- if isObject(_ro) and existsIn(_ro, "name") -%}{%- set _rep_name = _ro.name -%}{%- endif -%}
+    {%- elif isObject(_npcs) and existsIn(_npcs, _rep_id) -%}
+      {%- set _ro = at(_npcs, _rep_id) -%}
+      {%- if isObject(_ro) and existsIn(_ro, "name") -%}{%- set _rep_name = _ro.name -%}{%- endif -%}
+    {%- endif -%}<ref id="{{ id }}" status="{{ _st }}" replaced_by="{{ _rep_id }}" replaced_name="{{ _rep_name }}">{{ _disp }}</ref>
+  {%- elif _st == "past" or _st == "dead" -%}<ref id="{{ id }}" status="{{ _st }}">{{ _disp }}</ref>
+  {%- elif exists("tense") and isString(tense) and tense == "past" -%}<ref id="{{ id }}" tense="past">{{ _disp }}</ref>
+  {%- else -%}<ref id="{{ id }}">{{ _disp }}</ref>
+  {%- endif -%}
+{%- else -%}<ref id="{{ id }}">{{ id }}</ref>
+{%- endif -%}
+{%- endif -%}

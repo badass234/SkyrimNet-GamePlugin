@@ -1,0 +1,28 @@
+{#- SkyLive LoreObject Owner=npc:3dnpc.esp:0x24CF0B Gen=0 -#}
+
+{% block summary %}{{ render_template("obj\\npc_summary", {"id":"npc:3dnpc.esp:0x24CF0B"}) }} На 17 Последнего зерна, 4Э 211, 08:00 числится погибшим: пал 26 Начала морозов, 4Э 202 (причина: Шайка: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x08E1B7"}) }}).{% endblock %}
+
+{% block interject_summary %}{{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x24CF0B","tense":"past"}) }} охотно вступает в разговор, когда речь заходит о событиях в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x0192A2"}) }}», делах фракции «{{ render_template("obj\\ref", {"id":"fact:skylive:Mercenaries"}) }}», опасностях на дорогах, контрактах и наградах, а также о заметных переменах последних лет в Скайриме.{% endblock %}
+
+{% block background %}За минувшее десятилетие (до 17 Последнего зерна, 4Э 211, 08:00) {{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x24CF0B","tense":"past"}) }} прожил неспокойные годы гражданских перемен и нападений чудовищ, закрепившись за локацией «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x0192A2"}) }}» ({{ render_template("obj\\ref", {"id":"fact:skylive:Mercenaries"}) }}). Ключевые вехи биографии по хроникам: [27 Огня очага, 4Э 202] Выполнил(а) контракт «Зачистка логова: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x080F28"}) }}» и получил(а) 180 зол.; [2 Начала морозов, 4Э 202] Выполнил(а) контракт «Зачистка логова: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x046BAC"}) }}» и получил(а) 180 зол.; [4 Начала морозов, 4Э 202] Исследовал(а) урочище «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x0D5677"}) }}» и собрал(а) находки; [4 Начала морозов, 4Э 202] Продал(а) трофеи из экспедиции в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x05254B"}) }}» на 36 зол.; [8 Начала морозов, 4Э 202] Выполнил(а) контракт «Зачистка логова: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x019187"}) }}» и получил(а) 180 зол.; [17 Начала морозов, 4Э 202] Исследовал(а) урочище «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x0D567B"}) }}» и собрал(а) находки; [19 Начала морозов, 4Э 202] Продал(а) трофеи из экспедиции в «{{ render_template("obj\\ref", {"id":"loc:dragonborn.esm:0x0143BA"}) }}» на 45 зол.; [24 Начала морозов, 4Э 202] Выполнил(а) контракт «Зачистка логова: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x01918D"}) }}» и получил(а) 180 зол.. На счету {{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x24CF0B","tense":"past"}) }}: выполненных мировых контрактов — 8, автономных экспедиций — 70, подтверждённых побед в боях — 0. Жизненный путь оборвался 26 Начала морозов, 4Э 202: Шайка: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x08E1B7"}) }}.{% endblock %}
+
+{% block personality %}Закалённый, решительный и привыкший рассчитывать на сталь и выдержку характер. {{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x24CF0B","tense":"past"}) }} уважает тех, кто держит слово в трудный час. Ценит твёрдый расчёт и приберегает заработанное (234 зол. в кошеле). В разговоре опирается на собственный опыт жизни в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x0192A2"}) }}».{% endblock %}
+
+{% block appearance %}{{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x24CF0B","tense":"past"}) }} выглядит как типичный аргонианин зрелого склада, со следами жизни под северным небом Скайрима; выделяется качественной сталью и добротной бронёй опытного мастера. Во взгляде читается привычка внимательно оценивать собеседника.{% endblock %}
+
+{% block aspirations %}- Упрочить своё положение в локации «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x0192A2"}) }}» и пережить неспокойные времена в Скайриме
+- Браться за прибыльные контракты владения и исследовать опасные руины без напрасного риска
+- Преумножить уже заработанную славу (текущая известность: 612){% endblock %}
+
+{% block relationships %}
+{{ render_template("obj\\rel", {"relation":"должник","tense":"past","to":"npc:skyrim.esm:0x0136B6"}) }}
+{{ render_template("obj\\rel", {"relation":"должник","to":"npc:skylivesandbox.esp:0x0008BF"}) }}
+{% endblock %}
+
+{% block occupation %}{{ render_template("obj\\npc_occupation", {"id":"npc:3dnpc.esp:0x24CF0B"}) }}{% endblock %}
+
+{% block skills %}- Мастерство в деле «авантюрист» (общий уровень подготовки: 24, снаряжение ранга 3)
+- Тактический бой на трактах, владение оружием и оценка угроз в развалинах
+- Осведомлённость о свежих слухах: «{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x000881"}) }} завершил(а) контракт «Торговая доставка: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A49"}) }} — {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x01927C"}) }}» (награда 95 зол.)»{% endblock %}
+
+{% block speech_style %}Держится уверенно и веско, как человек, видевший немало схваток и дальних дорог. Говорит живо и хвастливо, но за байками прячется трезвый расчёт и память о паре смертельных ошибок. В речи — аргонианская ровность: ирония, привычка к чужой холодности и тяжёлому труду. В разговоре опирается на дела «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x0192A2"}) }}» и то, что слышал на дорогах. Пример реплики: «Руины? Плата вперёд. И если я не вернусь к закату — считай, что тебе повезло».{% endblock %}

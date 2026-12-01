@@ -1,0 +1,27 @@
+{#- SkyLive LoreObject Owner=npc:skyrim.esm:0x01D4BA Gen=0 -#}
+
+{% block summary %}{{ render_template("obj\\npc_summary", {"id":"npc:skyrim.esm:0x01D4BA"}) }} На 17 Последнего зерна, 4Э 211, 08:00 числится погибшим: пал 8 Середины года, 4Э 202 (причина: Стая вампиров из «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x01914D"}) }}»).{% endblock %}
+
+{% block interject_summary %}{{ render_template("obj\\ref", {"id":"npc:skyrim.esm:0x01D4BA","tense":"past"}) }} охотно вступает в разговор, когда речь заходит о событиях в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A56"}) }}», делах фракции «{{ render_template("obj\\ref", {"id":"fact:skylive:Mercenaries"}) }}», опасностях на дорогах, контрактах и наградах, а также о заметных переменах последних лет в Скайриме.{% endblock %}
+
+{% block background %}За минувшее десятилетие (до 17 Последнего зерна, 4Э 211, 08:00) {{ render_template("obj\\ref", {"id":"npc:skyrim.esm:0x01D4BA","tense":"past"}) }} прожил неспокойные годы гражданских перемен и нападений чудовищ, закрепившись за локацией «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A56"}) }}» ({{ render_template("obj\\ref", {"id":"fact:skylive:Mercenaries"}) }}). Ключевые вехи биографии по хроникам: [25 Вечерней звезды, 4Э 201] Занял(а) 90 зол. у {{ render_template("obj\\ref", {"id":"npc:skyrim.esm:0x013266","tense":"past"}) }}; [26 Вечерней звезды, 4Э 201] Выполнил(а) контракт «Патрулирование дорог: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x05254B"}) }} — {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A5A"}) }}» и получил(а) 47 зол.; [26 Вечерней звезды, 4Э 201] Погасил(а) долг 90 зол. после контракта; [13 Первого зерна, 4Э 202] Выполнил(а) контракт «Патрулирование дорог: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A4E"}) }} — {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A5A"}) }}» и получил(а) 47 зол.; [20 Первого зерна, 4Э 202] Выполнил(а) контракт «Патрулирование дорог: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A54"}) }} — {{ render_template("obj\\ref", {"id":"loc:dragonborn.esm:0x0143BA"}) }}» и получил(а) 47 зол.; [26 Руки дождя, 4Э 202] Выполнил(а) контракт «Патрулирование дорог: {{ render_template("obj\\ref", {"id":"loc:dragonborn.esm:0x0143B9"}) }} — {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x057971"}) }}» и получил(а) 47 зол.; [23 Второго зерна, 4Э 202] Выполнил(а) контракт «Патрулирование дорог: {{ render_template("obj\\ref", {"id":"loc:hearthfires.esm:0x00308A"}) }} — {{ render_template("obj\\ref", {"id":"loc:hearthfires.esm:0x00520A"}) }}» и получил(а) 23 зол.; [30 Второго зерна, 4Э 202] Выполнил(а) контракт «Патрулирование дорог: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A57"}) }} — {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A46"}) }}» и получил(а) 47 зол.. На счету {{ render_template("obj\\ref", {"id":"npc:skyrim.esm:0x01D4BA","tense":"past"}) }}: выполненных мировых контрактов — 9, автономных экспедиций — 0, подтверждённых побед в боях — 0. Жизненный путь оборвался 8 Середины года, 4Э 202: Стая вампиров из «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x01914D"}) }}».{% endblock %}
+
+{% block personality %}Закалённый, решительный и привыкший рассчитывать на сталь и выдержку характер. {{ render_template("obj\\ref", {"id":"npc:skyrim.esm:0x01D4BA","tense":"past"}) }} уважает тех, кто держит слово в трудный час. К золоту относится бережливо, помня о ценах на еду и кров. В разговоре опирается на собственный опыт жизни в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A56"}) }}».{% endblock %}
+
+{% block appearance %}{{ render_template("obj\\ref", {"id":"npc:skyrim.esm:0x01D4BA","tense":"past"}) }} выглядит как типичный имперец зрелого склада, со следами жизни под северным небом Скайрима; одет в добротное укреплённое снаряжение, удобное для дальних переходов. Во взгляде читается привычка внимательно оценивать собеседника.{% endblock %}
+
+{% block aspirations %}- Упрочить своё положение в локации «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A56"}) }}» и пережить неспокойные времена в Скайриме
+- Браться за прибыльные контракты владения и исследовать опасные руины без напрасного риска
+- Заслужить доброе имя среди горожан и путников{% endblock %}
+
+{% block relationships %}
+{{ render_template("obj\\rel", {"relation":"должник","tense":"past","to":"npc:skyrim.esm:0x013266"}) }}
+{% endblock %}
+
+{% block occupation %}{{ render_template("obj\\npc_occupation", {"id":"npc:skyrim.esm:0x01D4BA"}) }}{% endblock %}
+
+{% block skills %}- Мастерство в деле «наёмник» (общий уровень подготовки: 3, снаряжение ранга 2)
+- Тактический бой на трактах, владение оружием и оценка угроз в развалинах
+- Осведомлённость о свежих слухах: «{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x0008AB"}) }} завершил(а) контракт «Торговая доставка: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x019282"}) }} — {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A58"}) }}» (награда 95 зол.)»{% endblock %}
+
+{% block speech_style %}Говорит о плате, ранах и дележе добычи; романтики не признаёт, но и в грязь лицом не падает. В речи — имперская расчётливость: закон, деньги и умение говорить с кем угодно. В разговоре опирается на дела «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A56"}) }}» и то, что слышал на дорогах. Пример реплики: «Сначала задаток. Потом я рискну шеей — и то, если цена будет честной».{% endblock %}

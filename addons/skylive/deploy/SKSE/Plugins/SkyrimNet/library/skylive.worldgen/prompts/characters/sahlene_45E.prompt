@@ -1,0 +1,30 @@
+{#- SkyLive LoreObject Owner=npc:3dnpc.esp:0x1EB36B Gen=0 -#}
+
+{% block summary %}{{ render_template("obj\\npc_summary", {"id":"npc:3dnpc.esp:0x1EB36B"}) }} На 17 Последнего зерна, 4Э 211, 08:00 числится погибшей: пала 4 Утренней звезды, 4Э 202 (причина: {{ render_template("obj\\ref", {"id":"npc:dawnguard.esm:0x01541D","tense":"past"}) }} (Гарнизон: {{ render_template("obj\\ref", {"id":"loc:dawnguard.esm:0x004C1F"}) }})).{% endblock %}
+
+{% block interject_summary %}{{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x1EB36B","tense":"past"}) }} охотно вступает в разговор, когда речь заходит о событиях в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A56"}) }}», делах фракции «{{ render_template("obj\\ref", {"id":"fact:skylive:Mercenaries"}) }}», опасностях на дорогах, контрактах и наградах, а также о заметных переменах последних лет в Скайриме.{% endblock %}
+
+{% block background %}За минувшее десятилетие (до 17 Последнего зерна, 4Э 211, 08:00) {{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x1EB36B","tense":"past"}) }} прожила неспокойные годы гражданских перемен и нападений чудовищ, закрепившись за локацией «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A56"}) }}» ({{ render_template("obj\\ref", {"id":"fact:skylive:Mercenaries"}) }}). Ключевые вехи биографии по хроникам: [3 Огня очага, 4Э 201] Едва выжил(а) в бою против «Драугры руин: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x01929D"}) }}»; [16 Начала морозов, 4Э 201] Выполнил(а) контракт «Торговая доставка: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A53"}) }} — {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x03444E"}) }}» и получил(а) 23 зол.; [22 Начала морозов, 4Э 201] Выполнил(а) контракт «Торговая доставка: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x013163"}) }} — {{ render_template("obj\\ref", {"id":"loc:dragonborn.esm:0x0143BB"}) }}» и получил(а) 47 зол.; [27 Начала морозов, 4Э 201] Занял(а) 90 зол. у {{ render_template("obj\\ref", {"case":"gen","id":"npc:skylivesandbox.esp:0x000802"}) }}; [29 Тёмных сумерек, 4Э 201] Выполнил(а) контракт «Зачистка логова: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x01919B"}) }}» и получил(а) 90 зол.; [29 Тёмных сумерек, 4Э 201] Погасил(а) долг 90 зол. после контракта; [29 Тёмных сумерек, 4Э 201] Занял(а) 90 зол. у {{ render_template("obj\\ref", {"id":"npc:skyrim.esm:0x013398","tense":"past"}) }}; [30 Тёмных сумерек, 4Э 201] Едва выжил(а) в бою против «Отряд изгоев: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x01925F"}) }}». На счету {{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x1EB36B","tense":"past"}) }}: выполненных мировых контрактов — 3, автономных экспедиций — 0, подтверждённых побед в боях — 0. Жизненный путь оборвался 4 Утренней звезды, 4Э 202: {{ render_template("obj\\ref", {"id":"npc:dawnguard.esm:0x01541D","tense":"past"}) }} (Гарнизон: {{ render_template("obj\\ref", {"id":"loc:dawnguard.esm:0x004C1F"}) }}).{% endblock %}
+
+{% block personality %}Закалённый, решительный и привыкший рассчитывать на сталь и выдержку характер. {{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x1EB36B","tense":"past"}) }} уважает тех, кто держит слово в трудный час. Испытывает тревогу из-за долга (90 зол. перед {{ render_template("obj\\ref", {"id":"npc:skyrim.esm:0x013398","tense":"past"}) }}) и ищет способ расплатиться. В разговоре опирается на собственный опыт жизни в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A56"}) }}».{% endblock %}
+
+{% block appearance %}{{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x1EB36B","tense":"past"}) }} выглядит как типичная редгардка зрелого склада, со следами жизни под северным небом Скайрима; одета в добротное укреплённое снаряжение, удобное для дальних переходов. Во взгляде читается привычка внимательно оценивать собеседника.{% endblock %}
+
+{% block aspirations %}- Упрочить своё положение в локации «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A56"}) }}» и пережить неспокойные времена в Скайриме
+- Закрыть долг в 90 зол. перед {{ render_template("obj\\ref", {"id":"npc:skyrim.esm:0x013398","tense":"past"}) }}
+- Браться за прибыльные контракты владения и исследовать опасные руины без напрасного риска
+- Заслужить доброе имя среди горожан и путников{% endblock %}
+
+{% block relationships %}
+{{ render_template("obj\\rel", {"relation":"должник","to":"npc:skylivesandbox.esp:0x000802"}) }}
+{{ render_template("obj\\rel", {"relation":"должник","tense":"past","to":"npc:skyrim.esm:0x013398"}) }}
+{{ render_template("obj\\rel", {"relation":"связь","tense":"past","to":"npc:skyrim.esm:0x013398"}) }} — кредитор, которому {{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x1EB36B","tense":"past"}) }} должна 90 зол.
+{% endblock %}
+
+{% block occupation %}{{ render_template("obj\\npc_occupation", {"id":"npc:3dnpc.esp:0x1EB36B"}) }}{% endblock %}
+
+{% block skills %}- Мастерство в деле «наёмник» (общий уровень подготовки: 12, снаряжение ранга 2)
+- Тактический бой на трактах, владение оружием и оценка угроз в развалинах
+- Осведомлённость о свежих слухах: «{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x0008AB"}) }} завершил(а) контракт «Торговая доставка: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x019282"}) }} — {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A58"}) }}» (награда 95 зол.)»{% endblock %}
+
+{% block speech_style %}Говорит о плате, ранах и дележе добычи; романтики не признаёт, но и в грязь лицом не падает. В речи — красногвардейская гордость: слово, клинок и память о пустыне. В разговоре опирается на дела «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A56"}) }}» и то, что слышал на дорогах. Пример реплики: «Сначала задаток. Потом я рискну шеей — и то, если цена будет честной».{% endblock %}

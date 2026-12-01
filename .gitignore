@@ -65,6 +65,8 @@ SKSE/Plugins/SkyrimNet/overlay/entities/*
 addons/skylive/build/
 addons/skylive/build-win64/
 addons/skylive/output/
+addons/skylive/lore_compiler/target/
+omnisight_npc_cache.json
 **/__pycache__/
 *.pyc
 *.db

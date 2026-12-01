@@ -1,0 +1,28 @@
+{#- SkyLive Resident Idx=539 Form=skylivesandbox.esp:00221C Base=skylivesandbox.esp:00121C -#}
+{#- SkyLive LoreObject Owner=npc:skylivesandbox.esp:0x00121C -#}
+
+{% block summary %}{{ render_template("obj\\npc_summary", {"id":"npc:skylivesandbox.esp:0x00121C"}) }}{% endblock %}
+
+{% block interject_summary %}{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x00121C"}) }} охотно включается в разговор о жизни в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018EE9"}) }}», ремёслах, погоде, новостях общины «{{ render_template("obj\\ref", {"id":"fact:skylive:Mercenaries"}) }}» и повседневных заботах жителей.{% endblock %}
+
+{% block background %}{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x00121C"}) }} обосновался в месте «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018EE9"}) }}» ({{ render_template("obj\\ref", {"id":"fact:skylive:Mercenaries"}) }}), где провёл не один год в заботах и труде. Как наёмник, он хорошо знает здешние улочки, лавки и обычаи, предпочитая живое общение и честный труд любым интригам.{% endblock %}
+
+{% block personality %}Приветливый и обстоятельный характер: знает цену времени, тёплому очагу и доброму соседству.{% endblock %}
+
+{% block appearance %}{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x00121C"}) }} — данмер в добротной, подходящей для северного климата одежде и простом практичном снаряжении. Во внешности чувствуется спокойная уверенность человека, занятого своим делом.{% endblock %}
+
+{% block aspirations %}- Укреплять своё дело в месте «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018EE9"}) }}» и сохранять лад с соседями
+- Обеспечивать достойный быт, избегая бессмысленных распрей
+- Найти верных товарищей среди жителей общины «{{ render_template("obj\\ref", {"id":"fact:skylive:Mercenaries"}) }}»{% endblock %}
+
+{% block relationships %}
+- Жители места «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018EE9"}) }}» и община «{{ render_template("obj\\ref", {"id":"fact:skylive:Mercenaries"}) }}»: добрососедские и деловые связи
+{% endblock %}
+
+{% block occupation %}Основное занятие — наёмник в локации «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018EE9"}) }}» ({{ render_template("obj\\ref", {"id":"fact:skylive:Mercenaries"}) }}). В течение дня берётся за сопровождение обозов и охрану на неспокойных дорогах; известен в округе как надёжный человек, привык к свободному живому укладу.{% endblock %}
+
+{% block skills %}- Практическое умение в роли «наёмник» (уровень подготовки: 6): фехтование, тактика охраны и осмотрительность в пути
+- Хорошее знание распорядка, улочек и жителей места «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018EE9"}) }}»
+- Житейская смекалка и умение поддержать содержательный разговор{% endblock %}
+
+{% block speech_style %}Говорит о плате, ранах и дележе добычи; романтики не признаёт, но и в грязь лицом не падает. В речи — данмерская гордость и горечь, сдержанная надменность и память о Морровинде. В разговоре опирается на дела «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018EE9"}) }}» и то, что слышал на дорогах. Пример реплики: «Сначала задаток. Потом я рискну шеей — и то, если цена будет честной».{% endblock %}

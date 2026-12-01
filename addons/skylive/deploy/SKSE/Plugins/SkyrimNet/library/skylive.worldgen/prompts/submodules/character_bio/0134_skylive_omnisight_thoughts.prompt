@@ -1,0 +1,9 @@
+{% if render_mode == "thoughts" or render_mode == "transform" %}
+{% if actorUUID and actorUUID != 0 and not is_player(actorUUID) and not actor_has_keyword(actorUUID, "ActorTypeAnimal") and not actor_has_keyword(actorUUID, "ActorTypeCreature") %}
+{% set _omni_thought_sight = dq_real_entities(actorUUID) %}
+{% if _omni_thought_sight and length(_omni_thought_sight) > 0 %}
+## Что ты реально видишь рядом со своего места
+{{ _omni_thought_sight }}
+{% endif %}
+{% endif %}
+{% endif %}

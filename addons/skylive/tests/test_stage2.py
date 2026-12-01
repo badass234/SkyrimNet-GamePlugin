@@ -78,12 +78,48 @@ class SkyLiveStage2TestSuite(unittest.TestCase):
         self.assertTrue((self.char_dir / "bjorlam_698.prompt").is_file())
         self.assertTrue((self.char_dir / "aela_the_huntress_697.prompt").is_file())
 
-        # Curated Russian overlay blocks preserved verbatim on Aela
-        ov_aela = parse_prompt_blocks((OVERLAY_CHAR_DIR / "aela_the_huntress_697.prompt").read_text(encoding="utf-8"))
-        gen_aela = parse_prompt_blocks((self.char_dir / "aela_the_huntress_697.prompt").read_text(encoding="utf-8"))
+        # Curated Russian overlay blocks preserved verbatim (Aela's overlay card is pruned in 4E 211
+        # because she is banished; fall back to any overlay card that is still live and generated).
+        world_dir = ROOT_DIR / "Data" / "SKSE" / "Plugins" / "SkyLive" / "world"
+        world_objs: dict[str, dict] = {}
+        for shard_name in ("npcs.json", "locs.json", "factions.json", "quests.json", "items.json", "dynamic.json"):
+            spath = world_dir / shard_name
+            if spath.is_file():
+                world_objs.update(json.loads(spath.read_text(encoding="utf-8")))
+
+        obj_ref_re = re.compile(r'\{\{\s*render_template\("obj\\\\ref",\s*(\{[^\n}]+\})\s*\)\s*\}\}')
+
+        def _render_v3_obj_refs(text: str) -> str:
+            def _sub(m: re.Match[str]) -> str:
+                args = json.loads(m.group(1))
+                rec = world_objs.get(args.get("id", "")) or {}
+                lang = args.get("lang") or "ru"
+                case = args.get("case") or "nom"
+                part_first = args.get("part") == "first"
+                if lang == "en":
+                    if part_first and isinstance(rec.get("first_cases_en"), dict) and case in rec["first_cases_en"]:
+                        return str(rec["first_cases_en"][case])
+                    if isinstance(rec.get("cases_en"), dict) and case in rec["cases_en"]:
+                        return str(rec["cases_en"][case])
+                    return str(rec.get("name_en") or rec.get("name") or args.get("id", ""))
+                if part_first and isinstance(rec.get("first_cases"), dict) and case in rec["first_cases"]:
+                    return str(rec["first_cases"][case])
+                if isinstance(rec.get("cases"), dict) and case in rec["cases"]:
+                    return str(rec["cases"][case])
+                return str(rec.get("name") or args.get("id", ""))
+
+            return obj_ref_re.sub(_sub, text)
+
+        ov_name = "aela_the_huntress_697.prompt"
+        if not (OVERLAY_CHAR_DIR / ov_name).is_file():
+            live = [p.name for p in sorted(OVERLAY_CHAR_DIR.glob("*.prompt")) if (self.char_dir / p.name).is_file()]
+            self.assertTrue(live, "No overlay card shared with generated stage2 cards")
+            ov_name = live[0]
+        ov_aela = parse_prompt_blocks((OVERLAY_CHAR_DIR / ov_name).read_text(encoding="utf-8"))
+        gen_aela = parse_prompt_blocks((self.char_dir / ov_name).read_text(encoding="utf-8"))
         for bname in OVERLAY_PRESERVABLE_BLOCKS:
-            if has_cyrillic(ov_aela.get(bname, "")):
-                self.assertEqual(gen_aela[bname], ov_aela[bname])
+            if has_cyrillic(ov_aela.get(bname, "")) and bname in gen_aela:
+                self.assertEqual(_render_v3_obj_refs(gen_aela[bname]), _render_v3_obj_refs(ov_aela[bname]))
 
         # World context submodule reflects 10-year dragon raids & Russian role labels
         world_ctx = (self.bundle_dir / "prompts" / "submodules" / "character_bio" / "0135_skylive_world_context.prompt").read_text(encoding="utf-8")

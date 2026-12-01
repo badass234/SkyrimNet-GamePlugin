@@ -1,0 +1,28 @@
+{#- SkyLive Migrant Slot=114 Gen=1 Form=skylive_sandbox.esp:000873 -#}
+{#- SkyLive LoreObject Owner=npc:skylivesandbox.esp:0x000873 Gen=1 -#}
+
+{% block summary %}{{ render_template("obj\\npc_summary", {"id":"npc:skylivesandbox.esp:0x000873"}) }} Переселенец из региона «Ротгариан и Джеханна, Хай Рок» (ремесленник, ищущий свободную кузню или лавку), прибыл в Скайрим и обосновался в локации «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A50"}) }}».{% endblock %}
+
+{% block interject_summary %}{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x000873"}) }} охотно вступает в разговор, когда речь заходит о событиях в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A50"}) }}», делах фракции «{{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Pale"}) }}», опасностях на дорогах, контрактах и наградах, а также о заметных переменах последних лет в Скайриме.{% endblock %}
+
+{% block background %}За минувшее десятилетие (до 17 Последнего зерна, 4Э 211, 08:00) {{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x000873"}) }} прожил неспокойные годы гражданских перемен и нападений чудовищ, закрепившись за локацией «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A50"}) }}» ({{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Pale"}) }}). Родом не из Скайрима: путь привёл его из региона «Ротгариан и Джеханна, Хай Рок» (ремесленник, ищущий свободную кузню или лавку; слот мигранта #114, поколение 1). Ключевые вехи биографии по хроникам: [18 Высокого солнца, 4Э 211] Выполнил(а) контракт «Зачистка логова: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x019295"}) }}» и получил(а) 180 зол.; [21 Высокого солнца, 4Э 211] Выполнил(а) контракт «Торговая доставка: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A59"}) }} — {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x013163"}) }}» и получил(а) 95 зол.; [26 Высокого солнца, 4Э 211] Выполнил(а) контракт «Торговая доставка: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x013163"}) }} — {{ render_template("obj\\ref", {"id":"loc:hearthfires.esm:0x00520A"}) }}» и получил(а) 95 зол.; [30 Высокого солнца, 4Э 211] Выполнил(а) контракт «Торговая доставка: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A4C"}) }} — {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x076F3A"}) }}» и получил(а) 95 зол.; [2 Последнего зерна, 4Э 211] Выполнил(а) контракт «Зачистка логова: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x019159"}) }}» и получил(а) 180 зол.; [6 Последнего зерна, 4Э 211] Выполнил(а) контракт «Зачистка логова: {{ render_template("obj\\ref", {"id":"loc:dragonborn.esm:0x0142AA"}) }}» и получил(а) 180 зол.; [8 Последнего зерна, 4Э 211] Выполнил(а) контракт «Зачистка логова: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018EE2"}) }}» и получил(а) 180 зол.; [12 Последнего зерна, 4Э 211] Выполнил(а) контракт «Зачистка логова: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018EEB"}) }}» и получил(а) 180 зол.. На счету {{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x000873"}) }}: выполненных мировых контрактов — 218, автономных экспедиций — 0, подтверждённых побед в боях — 0.{% endblock %}
+
+{% block personality %}Закалённый, решительный и привыкший рассчитывать на сталь и выдержку характер. {{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x000873"}) }} уважает тех, кто держит слово в трудный час. Ценит твёрдый расчёт и приберегает заработанное (835 зол. в кошеле). В разговоре опирается на собственный опыт жизни в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A50"}) }}».{% endblock %}
+
+{% block appearance %}{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x000873"}) }} выглядит как типичный норд зрелого склада, со следами жизни под северным небом Скайрима; носитель основательной экипировки высокого разбора. Во взгляде читается привычка внимательно оценивать собеседника.{% endblock %}
+
+{% block aspirations %}- Упрочить своё положение в локации «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A50"}) }}» и пережить неспокойные времена в Скайриме
+- Браться за прибыльные контракты владения и исследовать опасные руины без напрасного риска
+- Преумножить уже заработанную славу (текущая известность: 4074){% endblock %}
+
+{% block relationships %}
+{{ render_template("obj\\rel", {"relation":"должник","tense":"past","to":"npc:skyrim.esm:0x013655"}) }}
+{% endblock %}
+
+{% block occupation %}{{ render_template("obj\\npc_occupation", {"id":"npc:skylivesandbox.esp:0x000873"}) }}{% endblock %}
+
+{% block skills %}- Мастерство в деле «наёмник» (общий уровень подготовки: 23, снаряжение ранга 4)
+- Тактический бой на трактах, владение оружием и оценка угроз в развалинах
+- Осведомлённость о свежих слухах: «{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x000810"}) }} завершил(а) контракт «Патрулирование дорог: {{ render_template("obj\\ref", {"id":"loc:dragonborn.esm:0x0143BB"}) }} — {{ render_template("obj\\ref", {"id":"loc:hearthfires.esm:0x00308A"}) }}» (награда 95 зол.)»{% endblock %}
+
+{% block speech_style %}Держится уверенно и веско, как человек, видевший немало схваток и дальних дорог. Говорит о плате, ранах и дележе добычи; романтики не признаёт, но и в грязь лицом не падает. В речи — нордская прямота, упрямство и вера в старые обычаи. В разговоре опирается на дела «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A50"}) }}» и то, что слышал на дорогах. Пример реплики: «Сначала задаток. Потом я рискну шеей — и то, если цена будет честной».{% endblock %}

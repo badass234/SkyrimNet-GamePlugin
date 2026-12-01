@@ -936,14 +936,34 @@ def load_world_grounding(
                 dead_norm.update(c.lower() for c in candidate_node_ids(fk))
 
     manifest_residents_by_idx: dict[int, dict[str, Any]] = {}
+    ban_names_low: set[str] = {"фиада", "роггвир", "гулум-ай", "фолк огнебород", "элисиф прекрасная", "сибилла стентор"}
     if sandbox_manifest_path and sandbox_manifest_path.is_file():
         try:
             sm = json.loads(sandbox_manifest_path.read_text(encoding="utf-8"))
             for entry in sm.get("resident_replacements") or []:
-                if isinstance(entry, dict) and "resident_index" in entry:
+                if not isinstance(entry, dict):
+                    continue
+                if "resident_index" in entry:
                     manifest_residents_by_idx[int(entry["resident_index"])] = entry
+                sn = entry.get("stock_npc") if isinstance(entry.get("stock_npc"), dict) else None
+                if sn and sn.get("form_key"):
+                    dead_norm.update(c.lower() for c in candidate_node_ids(str(sn["form_key"])))
+            for b in sm.get("banish_stock_refs") or []:
+                bfk = str(b.get("form_key") if isinstance(b, dict) else b or "").strip()
+                if bfk:
+                    dead_norm.update(c.lower() for c in candidate_node_ids(bfk))
         except (OSError, ValueError, json.JSONDecodeError):
             pass
+
+    def _is_placed_achr_dup(node_id_str: str) -> bool:
+        parts = node_id_str.lower().split(":", 1)
+        if len(parts) != 2 or parts[0] not in ("skylivesandbox.esp", "skylive_sandbox.esp"):
+            return False
+        try:
+            lid = int(parts[1], 16) & 0x00FFFFFF
+        except ValueError:
+            return False
+        return 0x000A00 <= lid <= 0x000BFF
 
     sandbox_npcs: list[dict[str, Any]] = []
     seen_fk: set[str] = set()
@@ -960,6 +980,8 @@ def load_world_grounding(
             ).fetchall()
             for node_id, name, gender, is_alive, loc_ru, fac_json, meta_json in rows:
                 if not is_alive or not name:
+                    continue
+                if _is_placed_achr_dup(node_id):
                     continue
                 if node_id.lower() in dead_norm:
                     continue
@@ -1083,9 +1105,11 @@ def load_world_grounding(
         "npc_by_name": npc_by_name,
         "live_rumors": [
             str(r.get("summary_ru") or "").strip()
-            for r in (live_data.get("recent_rumors") or [])[:10]
-            if isinstance(r, dict) and r.get("summary_ru")
-        ],
+            for r in (live_data.get("recent_rumors") or [])[:12]
+            if isinstance(r, dict)
+            and r.get("summary_ru")
+            and not any(bn in str(r.get("summary_ru")).lower() for bn in ban_names_low)
+        ][:10],
         "world_date_ru": str(live_data.get("date_ru") or snapshot_data.get("date_ru") or "17 Последнего зерна, 4Э 211"),
     }
 
@@ -1119,12 +1143,28 @@ def select_grounded_candidate_pool(
     seed_val = _seed_int(seed_key)
 
     terrains = list(grounding["terrains_by_id"].values())
-    settlements = [t for t in terrains if t["terrain_type"] in ("City", "Town", "Village", "BorderPort", "Inn")]
-    wild_sites = [t for t in terrains if t["terrain_type"] in ("NordicRuin", "DwarvenRuin", "VampireLair", "Fort", "Mine", "Landmark", "BanditCamp", "DragonLair")]
+    start_loc = str(init_event.get("start_location_edid") or "").strip()
+    start_ru = str(init_event.get("start_location_ru") or "").strip()
+    start_tid = grounding["location_edid_to_tid"].get(start_loc.lower())
+    if not start_tid and start_ru:
+        start_tid = grounding["name_ru_to_tid"].get(normalize_name_key(start_ru))
+    start_terrain = grounding["terrains_by_id"].get(start_tid) if start_tid else None
+    player_level = int(init_event.get("player_level") or 1)
+    exclude_remote = player_level <= 5 and not (start_terrain and start_terrain.get("is_solstheim"))
+
+    def _terrain_allowed(t: dict[str, Any]) -> bool:
+        tid = str(t.get("terrain_id") or "")
+        if exclude_remote and (t.get("is_solstheim") or tid.startswith("BYOHHouse")):
+            return False
+        return True
+
+    filtered_terrains = [t for t in terrains if _terrain_allowed(t)] or terrains
+    settlements = [t for t in filtered_terrains if t["terrain_type"] in ("City", "Town", "Village", "BorderPort", "Inn")]
+    wild_sites = [t for t in filtered_terrains if t["terrain_type"] in ("NordicRuin", "DwarvenRuin", "VampireLair", "Fort", "Mine", "Landmark", "BanditCamp", "DragonLair")]
     if not settlements:
-        settlements = terrains
+        settlements = filtered_terrains
     if not wild_sites:
-        wild_sites = terrains
+        wild_sites = filtered_terrains
 
     settlements_sorted = sorted(settlements, key=lambda t: _clean_terrain_score(t, seed_val), reverse=True)
     wild_sorted = sorted(wild_sites, key=lambda t: _clean_terrain_score(t, seed_val + 17), reverse=True)
@@ -1132,8 +1172,6 @@ def select_grounded_candidate_pool(
     chosen_locs: list[dict[str, Any]] = []
     seen_tids: set[str] = set()
 
-    start_loc = str(init_event.get("start_location_edid") or "").strip()
-    start_tid = grounding["location_edid_to_tid"].get(start_loc.lower())
     if start_tid and start_tid in grounding["terrains_by_id"] and not start_tid.startswith("AbandonedPrison"):
         chosen_locs.append(grounding["terrains_by_id"][start_tid])
         seen_tids.add(start_tid)
@@ -1762,7 +1800,11 @@ def render_rare_deity_prompt_card(
             raise ValueError(f"Rare deity card validation failed for {deity['deity_key']}: {errs2}")
 
     header = f"SkyLive Rare Patron Deity={deity['deity_key']} Entity={e_name}"
-    return render_prompt_card(blocks, header_comment=header)
+    return render_prompt_card(
+        blocks,
+        header_comment=header,
+        lore_owner=f"virtual:deity:{deity['deity_key']}",
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -1885,6 +1927,11 @@ def _validate_and_repair_chapters(
         npc_fks = [n["form_key"] for n in valid_npcs]
         npc_names = [n["name_ru"] for n in valid_npcs]
         min_lvl = int(src_rule.get("min_player_level") or fb["unlock_rule"].get("min_player_level") or 1)
+        prev_max_lvl = max((ch["unlock_rule"]["min_player_level"] for ch in validated), default=0)
+        if idx == 1:
+            min_lvl = 1
+        elif min_lvl < prev_max_lvl:
+            min_lvl = prev_max_lvl
 
         def _str_or_fb(key: str) -> str:
             val = str(src.get(key) or "").strip()
@@ -2391,7 +2438,7 @@ def evaluate_destiny_progression(
             visited_low.add(t.lower())
             visited.append(t)
 
-    max_level = 1
+    max_level = int(prog.get("max_player_level") or 1)
     dungeon_probes: list[dict[str, Any]] = []
     for pr in location_probes or []:
         for k in ("cell_edid", "location_edid", "terrain_id", "location_ru"):
@@ -2399,6 +2446,7 @@ def evaluate_destiny_progression(
         max_level = max(max_level, int(pr.get("player_level") or 1))
         if pr.get("is_dungeon"):
             dungeon_probes.append(pr)
+    prog["max_player_level"] = max_level
 
     whisper_anchors: set[str] = set()
     for w in whisper_events or []:
@@ -2452,14 +2500,18 @@ def evaluate_destiny_progression(
         elif kind == "npc_dialogue":
             satisfied = npc_hit or whisper_hit
         elif kind == "statue_or_dungeon_probe":
-            satisfied = loc_hit or whisper_hit or (
-                bool(dungeon_probes)
-                and max_level >= int(rule.get("min_player_level") or 1)
-                and any(
-                    str(dp.get("location_edid") or "").lower() in target_edids
-                    or str(dp.get("terrain_id") or "").lower() in target_tids
-                    or normalize_name_key(str(dp.get("location_ru") or "")) in target_loc_names
-                    for dp in dungeon_probes
+            min_req = int(rule.get("min_player_level") or 1)
+            satisfied = max_level >= min_req and (
+                loc_hit
+                or whisper_hit
+                or (
+                    bool(dungeon_probes)
+                    and any(
+                        str(dp.get("location_edid") or "").lower() in target_edids
+                        or str(dp.get("terrain_id") or "").lower() in target_tids
+                        or normalize_name_key(str(dp.get("location_ru") or "")) in target_loc_names
+                        for dp in dungeon_probes
+                    )
                 )
             )
         if not satisfied:
@@ -2485,9 +2537,9 @@ def evaluate_destiny_progression(
 def _match_anchor_npc_death(anchor: dict[str, Any], death_ev: dict[str, Any]) -> bool:
     v_fk = str(death_ev.get("victim_form_key") or "").strip()
     v_cands = {c.lower() for c in candidate_node_ids(v_fk)}
-    a_cands = {c.lower() for c in ([anchor.get("form_key", "")] + list(anchor.get("alt_form_keys") or []))}
-    if v_cands and (v_cands & a_cands):
-        return True
+    a_cands = {c.lower() for c in ([anchor.get("form_key", "")] + list(anchor.get("alt_form_keys") or [])) if c}
+    if v_cands and a_cands:
+        return bool(v_cands & a_cands)
     v_name = normalize_name_key(str(death_ev.get("victim_name_ru") or ""))
     return bool(v_name and v_name == normalize_name_key(str(anchor.get("name_ru") or "")))
 
@@ -3097,6 +3149,26 @@ def write_destiny_outputs(
         assert_safe_destiny_target(cpath, allow_live_data=allow_live_data)
         atomic_write_text(cpath, str(dossier["rare_deity_prompt_card"]))
         rare_card_path = str(cpath)
+        if allow_live_data:
+            lorec_bin = Path(__file__).resolve().parents[3] / "Data" / "SKSE" / "Plugins" / "SkyLive" / "skylive-lorec"
+            data_dir = Path(__file__).resolve().parents[3] / "Data"
+            if lorec_bin.is_file() and data_dir.is_dir():
+                import subprocess
+                subprocess.run(
+                    [str(lorec_bin), "migrate", "--game-data", str(data_dir), "--file", str(cpath)],
+                    check=False,
+                    capture_output=True,
+                )
+                subprocess.run(
+                    [str(lorec_bin), "build-graph", "--game-data", str(data_dir)],
+                    check=False,
+                    capture_output=True,
+                )
+                subprocess.run(
+                    [str(lorec_bin), "check", "--game-data", str(data_dir), "--file", str(cpath)],
+                    check=False,
+                    capture_output=True,
+                )
         if graph_db_path is not None:
             deity_info = resolve_deity_info(
                 d_key,

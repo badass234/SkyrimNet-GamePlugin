@@ -1,0 +1,38 @@
+{#- SkyLive LoreObject Owner=npc:3dnpc.esp:0x06A2FB Gen=0 -#}
+
+{% block summary %}{{ render_template("obj\\npc_summary", {"id":"npc:3dnpc.esp:0x06A2FB"}) }} На 17 Последнего зерна, 4Э 211, 08:00 числится погибшей: пала 11 Второго зерна, 4Э 204 (причина: Автоматоны руин: {{ render_template("obj\\ref", {"id":"loc:dawnguard.esm:0x004D6D"}) }}).{% endblock %}
+
+{% block interject_summary %}{{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x06A2FB","tense":"past"}) }} охотно вступает в разговор, когда речь заходит о событиях в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A56"}) }}», делах фракции «{{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Whiterun"}) }}», опасностях на дорогах, контрактах и наградах, а также о заметных переменах последних лет в Скайриме.{% endblock %}
+
+{% block background %}За минувшее десятилетие (до 17 Последнего зерна, 4Э 211, 08:00) {{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x06A2FB","tense":"past"}) }} прожила неспокойные годы гражданских перемен и нападений чудовищ, закрепившись за локацией «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A56"}) }}» ({{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Whiterun"}) }}). Ключевые вехи биографии по хроникам: [6 Руки дождя, 4Э 204] Выполнил(а) контракт «Торговая доставка: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A47"}) }} — {{ render_template("obj\\ref", {"id":"loc:hearthfires.esm:0x00520A"}) }}» и получил(а) 95 зол.; [11 Руки дождя, 4Э 204] Выполнил(а) контракт «Торговая доставка: {{ render_template("obj\\ref", {"id":"loc:hearthfires.esm:0x00520A"}) }} — {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A53"}) }}» и получил(а) 95 зол.; [17 Руки дождя, 4Э 204] Выполнил(а) контракт «Торговая доставка: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A53"}) }} — {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A57"}) }}» и получил(а) 95 зол.; [23 Руки дождя, 4Э 204] Выполнил(а) контракт «Торговая доставка: {{ render_template("obj\\ref", {"id":"loc:hearthfires.esm:0x00520A"}) }} — {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A4D"}) }}» и получил(а) 95 зол.; [25 Руки дождя, 4Э 204] Выполнил(а) контракт «Торговая доставка: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A56"}) }} — {{ render_template("obj\\ref", {"id":"loc:hearthfires.esm:0x00520A"}) }}» и получил(а) 95 зол.; [28 Руки дождя, 4Э 204] Выполнил(а) контракт «Торговая доставка: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A4B"}) }} — {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x019263"}) }}» и получил(а) 95 зол.; [5 Второго зерна, 4Э 204] Выполнил(а) контракт «Торговая доставка: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A4F"}) }} — {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A59"}) }}» и получил(а) 95 зол.; [10 Второго зерна, 4Э 204] Выполнил(а) контракт «Торговая доставка: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A46"}) }} — {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x03444E"}) }}» и получил(а) 95 зол.. На счету {{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x06A2FB","tense":"past"}) }}: выполненных мировых контрактов — 69, автономных экспедиций — 6, подтверждённых побед в боях — 0. Жизненный путь оборвался 11 Второго зерна, 4Э 204: Автоматоны руин: {{ render_template("obj\\ref", {"id":"loc:dawnguard.esm:0x004D6D"}) }}.{% endblock %}
+
+{% block personality %}На людях она язвительна и высокомерна, особенно с теми, кого считает умственно убогими. Привычка изображать пресыщенную вином циничку служит ей удобной ширмой, отводящей взгляд от её настоящих целей. Внутри это холодная элитаристка с цепким умом, убеждённая, что толпа создана для того, чтобы ею правили те, кто владеет силой. Обыденные разговоры и пустые люди быстро нагоняют на неё тоску. Её остроумие — не способ развлечься, а тонкий хлыст, которым она ставит собеседника на место. Выше всего она ставит ум и магическую мощь.{% endblock %}
+
+{% block appearance %}Высокая, поджарая альтмерка с золотистой кожей и высокими скулами. Резкие, точёные черты лица и проницательный, оценивающий взгляд, от которого неуютно. На пальцах и ладонях заметны тонкие старые ожоги от многолетней работы с пламенем. В каждом движении читается врождённая, холодная спесь.{% endblock %}
+
+{% block aspirations %}- Упрочить своё положение в локации «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A56"}) }}» и пережить неспокойные времена в Скайриме
+- Браться за прибыльные контракты владения и исследовать опасные руины без напрасного риска
+- Преумножить уже заработанную славу (текущая известность: 1362){% endblock %}
+
+{% block relationships %}
+{{ render_template("obj\\rel", {"relation":"должник","to":"npc:skylivesandbox.esp:0x000823"}) }}
+{{ render_template("obj\\rel", {"relation":"должник","to":"npc:skylivesandbox.esp:0x0008E4"}) }}
+{{ render_template("obj\\rel", {"relation":"должник","tense":"past","to":"npc:skyrim.esm:0x013627"}) }}
+{{ render_template("obj\\rel", {"relation":"должник","tense":"past","to":"npc:skyrim.esm:0x013365"}) }}
+{{ render_template("obj\\rel", {"relation":"должник","to":"npc:skylivesandbox.esp:0x000802"}) }}
+{{ render_template("obj\\rel", {"relation":"должник","to":"npc:skylivesandbox.esp:0x000911"}) }}
+- {{ render_template("obj\\ref", {"id":"npc:skyrim.esm:0x019E1C","tense":"past"}) }} (Debtor, трактирщик из «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x019263"}) }}», статус: прежний в 4Э 201, в 4Э 211 сменён на {{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x0011A7"}) }})
+{{ render_template("obj\\rel", {"relation":"должник","tense":"past","to":"npc:skyrim.esm:0x01C183"}) }}
+{% endblock %}
+
+{% block occupation %}{{ render_template("obj\\npc_occupation", {"id":"npc:3dnpc.esp:0x06A2FB"}) }}{% endblock %}
+
+{% block skills %}- Мастерство в деле «авантюрист» (общий уровень подготовки: 52, снаряжение ранга 4)
+- Тактический бой на трактах, владение оружием и оценка угроз в развалинах
+- Осведомлённость о свежих слухах: «{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x0008AB"}) }} завершил(а) контракт «Торговая доставка: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x019282"}) }} — {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A58"}) }}» (награда 95 зол.)»{% endblock %}
+
+{% block speech_style %}Говорит отчётливо, с лёгким альтмерским акцентом. Бьёт словом аккуратно и почти ласково — яд спрятан в самой сути фразы, без крика и кривляний. О магии и власти рассуждает сухим, изысканным слогом; в таверне слегка опускает тон, чтобы не слишком резать ухо местному сброду. Любит выдерживать долгие, презрительные паузы. Когда что-то пробивает её напускную лень, голос становится ровным, холодным и безжалостно серьёзным.
+Примеры реплик:
+- «Называть это кислое пойло вином — всё равно что называть местную драку на палках искусством войны. Впрочем, для тех, кто привык пить из лужи, сойдёт и такое».
+- «Норды так боятся магии, будто она кусается, а потом сами же бегут к чародею, когда сталь не берёт. Удивительно, как страх у вас легко уживается с глупостью».
+- «Не трать моё время на сказки о чести. Сила либо есть, либо её нет — и если ты умеешь только махать топором, не лезь туда, где воздух пахнет пеплом».{% endblock %}

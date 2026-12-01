@@ -66,7 +66,68 @@ uint32_t parse_hex_u32(std::string_view sv) {
         t = t.substr(2);
     }
     if (t.empty()) return 0;
-    return static_cast<uint32_t>(std::stoul(t, nullptr, 16)) & 0x00FFFFFFU;
+    try {
+        const unsigned long raw = std::stoul(t, nullptr, 16);
+        const uint32_t val = static_cast<uint32_t>(raw);
+        if ((val >> 24U) == 0xFEU) {
+            return val & 0x00000FFFU;
+        }
+        return val & 0x00FFFFFFU;
+    } catch (...) {
+        return 0;
+    }
+}
+
+std::string strip_ini_comment(std::string_view line) {
+    bool in_quotes = false;
+    for (size_t i = 0; i < line.size(); ++i) {
+        const char ch = line[i];
+        if (ch == '"') {
+            in_quotes = !in_quotes;
+        } else if (!in_quotes && (ch == ';' || ch == '#')) {
+            if (i == 0 || std::isspace(static_cast<unsigned char>(line[i - 1]))) {
+                return std::string(line.substr(0, i));
+            }
+        }
+    }
+    return std::string(line);
+}
+
+bool try_parse_double(std::string_view sv, double& out) {
+    try {
+        std::string s = trim(sv);
+        if (s.empty()) return false;
+        size_t pos = 0;
+        const double val = std::stod(s, &pos);
+        if (pos != s.size() || !std::isfinite(val)) return false;
+        out = val;
+        return true;
+    } catch (...) {
+        return false;
+    }
+}
+
+bool try_parse_u32(std::string_view sv, uint32_t& out) {
+    try {
+        std::string s = trim(sv);
+        if (s.empty() || s.front() == '-') return false;
+        size_t pos = 0;
+        const unsigned long val = std::stoul(s, &pos, 10);
+        if (pos != s.size()) return false;
+        out = static_cast<uint32_t>(val);
+        return true;
+    } catch (...) {
+        return false;
+    }
+}
+
+std::string unquote_yaml(std::string_view sv) {
+    std::string s = trim(sv);
+    if (s.size() >= 2 &&
+        ((s.front() == '"' && s.back() == '"') || (s.front() == '\'' && s.back() == '\''))) {
+        return s.substr(1, s.size() - 2);
+    }
+    return s;
 }
 
 }  // namespace
@@ -101,9 +162,18 @@ BridgeConfig load_bridge_config_ini(const std::string& ini_path) {
         throw std::runtime_error("Cannot open SkyLiveSKSE INI: " + ini_path);
     }
     std::string line;
+    bool first_line = true;
     while (std::getline(ifs, line)) {
-        auto hash = line.find_first_of(";#");
-        if (hash != std::string::npos) line.resize(hash);
+        if (first_line) {
+            first_line = false;
+            if (line.size() >= 3 &&
+                static_cast<unsigned char>(line[0]) == 0xEF &&
+                static_cast<unsigned char>(line[1]) == 0xBB &&
+                static_cast<unsigned char>(line[2]) == 0xBF) {
+                line.erase(0, 3);
+            }
+        }
+        line = strip_ini_comment(line);
         std::string s = trim(line);
         if (s.empty() || s.front() == '[') continue;
         size_t eq = s.find('=');
@@ -111,69 +181,66 @@ BridgeConfig load_bridge_config_ini(const std::string& ini_path) {
         std::string k = trim(std::string_view(s).substr(0, eq));
         std::string v = trim(std::string_view(s).substr(eq + 1));
 
+        double dval = 0.0;
+        uint32_t uval = 0;
         if (k == "sDataDir") cfg.data_dir = v;
         else if (k == "sConfigDir") cfg.config_dir = v;
         else if (k == "sWorldgenSklvPath") cfg.worldgen_sklv_path = v;
         else if (k == "sSandboxManifestPath") cfg.sandbox_manifest_path = v;
         else if (k == "sRuntimeEventLogPath") cfg.runtime_event_log_path = v;
         else if (k == "sLiveStateJsonPath") cfg.live_state_json_path = v;
-        else if (k == "fOnlineRadius") cfg.online_radius = std::stod(v);
-        else if (k == "fOfflineRadius") cfg.offline_radius = std::stod(v);
-        else if (k == "fTimeScale") {
-            const double ts = std::stod(v);
-            if (std::isfinite(ts)) {
-                cfg.time_scale = (ts <= 0.0) ? 0.0 : std::clamp(ts, 1.0, 100.0);
-            }
+        else if (k == "fOnlineRadius" && try_parse_double(v, dval)) {
+            cfg.online_radius = std::max(512.0, dval);
         }
-        else if (k == "uMaxMaterializationsPerPump") cfg.max_materializations_per_pump = static_cast<uint32_t>(std::stoul(v));
-        else if (k == "uMaxTicksPerPump") cfg.max_ticks_per_pump = static_cast<uint32_t>(std::stoul(v));
-        else if (k == "uWorkerPollMs") cfg.worker_poll_ms = static_cast<uint32_t>(std::stoul(v));
-        else if (k == "uLiveStateExportIntervalTicks") {
-            cfg.live_state_export_interval_ticks = std::max<uint32_t>(1U, static_cast<uint32_t>(std::stoul(v)));
+        else if (k == "fOfflineRadius" && try_parse_double(v, dval)) {
+            cfg.offline_radius = std::max(512.0, dval);
+        }
+        else if (k == "fTimeScale" && try_parse_double(v, dval)) {
+            cfg.time_scale = (dval <= 0.0) ? 0.0 : std::clamp(dval, 1.0, 100.0);
+        }
+        else if (k == "uMaxMaterializationsPerPump" && try_parse_u32(v, uval)) {
+            cfg.max_materializations_per_pump = std::max<uint32_t>(1U, uval);
+        }
+        else if (k == "uMaxTicksPerPump" && try_parse_u32(v, uval)) {
+            cfg.max_ticks_per_pump = std::max<uint32_t>(1U, uval);
+        }
+        else if (k == "uWorkerPollMs" && try_parse_u32(v, uval)) {
+            cfg.worker_poll_ms = std::clamp<uint32_t>(uval, 25U, 10000U);
+        }
+        else if (k == "uLiveStateExportIntervalTicks" && try_parse_u32(v, uval)) {
+            cfg.live_state_export_interval_ticks = std::max<uint32_t>(1U, uval);
         }
         else if (k == "bEnableHudNotifications") cfg.enable_hud_notifications = (v == "1" || ascii_iequals(v, "true"));
         else if (k == "bEnableStatueProximity") cfg.enable_statue_proximity = (v == "1" || ascii_iequals(v, "true"));
-        else if (k == "fStatueProximityRadius") {
-            const double r = std::stod(v);
-            if (std::isfinite(r)) {
-                cfg.statue_proximity_radius = std::clamp(r, 35.0, 2048.0);
-            }
+        else if (k == "fStatueProximityRadius" && try_parse_double(v, dval)) {
+            cfg.statue_proximity_radius = std::clamp(dval, 35.0, 2048.0);
         }
-        else if (k == "fStatueExitRadius") {
-            const double r = std::stod(v);
-            if (std::isfinite(r)) {
-                cfg.statue_exit_radius = std::clamp(r, 35.0, 4096.0);
-            }
+        else if (k == "fStatueExitRadius" && try_parse_double(v, dval)) {
+            cfg.statue_exit_radius = std::clamp(dval, 35.0, 4096.0);
         }
         else if (k == "sSkyrimNetEntitiesDir") cfg.skyrimnet_entities_dir = v;
         else if (k == "bEnablePatronVoice") cfg.enable_patron_voice = (v == "1" || ascii_iequals(v, "true"));
         else if (k == "bAllowInitOnExistingSave") cfg.allow_init_on_existing_save = (v == "1" || ascii_iequals(v, "true"));
-        else if (k == "fPatronSolitudeRadius") {
-            const double r = std::stod(v);
-            if (std::isfinite(r)) {
-                cfg.patron_solitude_radius = std::clamp(r, 100.0, 10000.0);
-            }
+        else if (k == "fPatronSolitudeRadius" && try_parse_double(v, dval)) {
+            cfg.patron_solitude_radius = std::clamp(dval, 100.0, 10000.0);
         }
-        else if (k == "fPatronInterruptNpcRadius") {
-            const double r = std::stod(v);
-            if (std::isfinite(r)) {
-                cfg.patron_interrupt_npc_radius = std::clamp(r, 50.0, 10000.0);
-            }
+        else if (k == "fPatronInterruptNpcRadius" && try_parse_double(v, dval)) {
+            cfg.patron_interrupt_npc_radius = std::clamp(dval, 50.0, 10000.0);
         }
-        else if (k == "uPatronWhisperMinMinutes") {
-            cfg.patron_whisper_min_minutes = static_cast<uint32_t>(std::stoul(v));
+        else if (k == "uPatronWhisperMinMinutes" && try_parse_u32(v, uval)) {
+            cfg.patron_whisper_min_minutes = std::max<uint32_t>(1U, uval);
         }
-        else if (k == "uPatronWhisperMaxMinutes") {
-            cfg.patron_whisper_max_minutes = static_cast<uint32_t>(std::stoul(v));
+        else if (k == "uPatronWhisperMaxMinutes" && try_parse_u32(v, uval)) {
+            cfg.patron_whisper_max_minutes = std::max<uint32_t>(1U, uval);
         }
-        else if (k == "uPatronAnchorCooldownMinutes") {
-            cfg.patron_anchor_cooldown_minutes = static_cast<uint32_t>(std::stoul(v));
+        else if (k == "uPatronAnchorCooldownMinutes" && try_parse_u32(v, uval)) {
+            cfg.patron_anchor_cooldown_minutes = uval;
         }
-        else if (k == "uPatronDialogWindowSeconds") {
-            cfg.patron_dialog_window_seconds = std::max<uint32_t>(1U, static_cast<uint32_t>(std::stoul(v)));
+        else if (k == "uPatronDialogWindowSeconds" && try_parse_u32(v, uval)) {
+            cfg.patron_dialog_window_seconds = std::max<uint32_t>(1U, uval);
         }
-        else if (k == "uPatronWintersunGraceSeconds") {
-            cfg.patron_wintersun_grace_seconds = static_cast<uint32_t>(std::stoul(v));
+        else if (k == "uPatronWintersunGraceSeconds" && try_parse_u32(v, uval)) {
+            cfg.patron_wintersun_grace_seconds = uval;
         }
         else if (k == "bPatronAnswerSolitudeSpeech") {
             cfg.patron_answer_solitude_speech = (v == "1" || ascii_iequals(v, "true"));
@@ -199,6 +266,131 @@ std::string BridgeConfig::effective_patron_hints_json_path() const {
         return patron_hints_json_path;
     }
     return derive_patron_hints_from_event_log(runtime_event_log_path);
+}
+
+std::string derive_skyrimnet_skylive_settings_yaml_path(const BridgeConfig& cfg) {
+    if (!cfg.skyrimnet_entities_dir.empty()) {
+        std::filesystem::path p = std::filesystem::path(cfg.skyrimnet_entities_dir).lexically_normal();
+        if (p.filename().empty()) {
+            p = p.parent_path();
+        }
+        // Expected .../SkyrimNet/overlay/entities -> .../SkyrimNet
+        if (p.filename() == "entities") {
+            p = p.parent_path();
+            if (p.filename() == "overlay") {
+                p = p.parent_path();
+            }
+            if (!p.empty()) {
+                return (p / "config" / "plugins" / "SkyLive" / "settings.yaml").string();
+            }
+        }
+    }
+    return "Data/SKSE/Plugins/SkyrimNet/config/plugins/SkyLive/settings.yaml";
+}
+
+bool apply_skyrimnet_skylive_settings_yaml(const std::string& settings_yaml_path, BridgeConfig& cfg) {
+    if (settings_yaml_path.empty()) {
+        return false;
+    }
+    std::ifstream ifs(settings_yaml_path);
+    if (!ifs) {
+        return false;
+    }
+
+    std::string section;
+    std::string line;
+    bool first_line = true;
+    bool any_applied = false;
+    while (std::getline(ifs, line)) {
+        if (first_line) {
+            first_line = false;
+            if (line.size() >= 3 &&
+                static_cast<unsigned char>(line[0]) == 0xEF &&
+                static_cast<unsigned char>(line[1]) == 0xBB &&
+                static_cast<unsigned char>(line[2]) == 0xBF) {
+                line.erase(0, 3);
+            }
+        }
+        // Strip inline # comments (outside quotes)
+        bool in_sq = false;
+        bool in_dq = false;
+        for (size_t i = 0; i < line.size(); ++i) {
+            const char ch = line[i];
+            if (ch == '\'' && !in_dq) in_sq = !in_sq;
+            else if (ch == '"' && !in_sq) in_dq = !in_dq;
+            else if (ch == '#' && !in_sq && !in_dq &&
+                     (i == 0 || std::isspace(static_cast<unsigned char>(line[i - 1])))) {
+                line.resize(i);
+                break;
+            }
+        }
+
+        size_t indent = 0;
+        while (indent < line.size() && (line[indent] == ' ' || line[indent] == '\t')) {
+            ++indent;
+        }
+        std::string trimmed = trim(std::string_view(line).substr(indent));
+        if (trimmed.empty()) {
+            continue;
+        }
+        const size_t colon = trimmed.find(':');
+        if (colon == std::string::npos) {
+            continue;
+        }
+        std::string key = unquote_yaml(std::string_view(trimmed).substr(0, colon));
+        std::string val = unquote_yaml(std::string_view(trimmed).substr(colon + 1));
+
+        if (indent == 0 && val.empty()) {
+            section = key;
+            continue;
+        }
+        std::string full_key = key;
+        if (indent > 0 && !section.empty() && key.find('.') == std::string::npos) {
+            full_key = section + "." + key;
+        }
+
+        auto parse_bool_val = [&](bool& dst) {
+            if (ascii_iequals(val, "true") || val == "1" || ascii_iequals(val, "yes") || ascii_iequals(val, "on")) {
+                dst = true;
+                any_applied = true;
+            } else if (ascii_iequals(val, "false") || val == "0" || ascii_iequals(val, "no") || ascii_iequals(val, "off")) {
+                dst = false;
+                any_applied = true;
+            }
+        };
+
+        uint32_t uval = 0;
+        double dval = 0.0;
+        if (full_key == "patron_voice.enabled" || (section == "patron_voice" && key == "enabled")) {
+            parse_bool_val(cfg.enable_patron_voice);
+        } else if (full_key == "patron_voice.answer_solitude_speech" ||
+                   (section == "patron_voice" && key == "answer_solitude_speech")) {
+            parse_bool_val(cfg.patron_answer_solitude_speech);
+        } else if (full_key == "patron_voice.whisper_min_minutes" ||
+                   (section == "patron_voice" && key == "whisper_min_minutes")) {
+            if (try_parse_u32(val, uval) || (try_parse_double(val, dval) && dval >= 0.0)) {
+                const uint32_t v = try_parse_u32(val, uval) ? uval : static_cast<uint32_t>(std::lround(dval));
+                cfg.patron_whisper_min_minutes = std::clamp<uint32_t>(v, 1U, 1440U);
+                any_applied = true;
+            }
+        } else if (full_key == "patron_voice.whisper_max_minutes" ||
+                   (section == "patron_voice" && key == "whisper_max_minutes")) {
+            if (try_parse_u32(val, uval) || (try_parse_double(val, dval) && dval >= 0.0)) {
+                const uint32_t v = try_parse_u32(val, uval) ? uval : static_cast<uint32_t>(std::lround(dval));
+                cfg.patron_whisper_max_minutes = std::clamp<uint32_t>(v, 1U, 1440U);
+                any_applied = true;
+            }
+        } else if (full_key == "patron_voice.dialog_window_seconds" ||
+                   (section == "patron_voice" && key == "dialog_window_seconds")) {
+            if (try_parse_u32(val, uval) || (try_parse_double(val, dval) && dval >= 0.0)) {
+                const uint32_t v = try_parse_u32(val, uval) ? uval : static_cast<uint32_t>(std::lround(dval));
+                cfg.patron_dialog_window_seconds = std::clamp<uint32_t>(v, 5U, 3600U);
+                any_applied = true;
+            }
+        }
+    }
+    cfg.patron_whisper_max_minutes = std::max(cfg.patron_whisper_max_minutes, cfg.patron_whisper_min_minutes);
+    return any_applied;
 }
 
 SandboxManifestData load_sandbox_manifest_json(const std::string& json_path) {

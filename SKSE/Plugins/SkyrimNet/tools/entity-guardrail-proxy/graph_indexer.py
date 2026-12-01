@@ -231,27 +231,28 @@ def _canon_fid(
 
 
 def _load_skypatcher_ru_names(data_dir: str) -> dict[str, str]:
-    """Read fullName=~...~ rules from Data/SKSE/Plugins/SkyPatcher/npc/SkyrimNet_RuNames/*.ini."""
+    """Read fullName=~...~ rules from SkyPatcher SkyrimNet_RuNames and SkyLive INIs."""
     out: dict[str, str] = {}
     if not data_dir:
         return out
-    ini_dir = os.path.join(data_dir, "SKSE", "Plugins", "SkyPatcher", "npc", "SkyrimNet_RuNames")
-    if not os.path.isdir(ini_dir):
-        return out
-    for ini_path in sorted(glob.glob(os.path.join(ini_dir, "*.ini"))):
-        with open(ini_path, "r", encoding="utf-8", errors="replace") as fh:
-            for line in fh:
-                stripped = line.strip()
-                if not stripped or stripped.startswith((";", "#")):
-                    continue
-                m = _SKYPATCHER_RULE_RE.match(stripped)
-                if not m:
-                    continue
-                plugin = m.group(1).strip().lower()
-                local_id = int(m.group(2), 16) & 0x00FFFFFF
-                ru_name = m.group(3).strip()
-                if ru_name:
-                    out[f"{plugin}:{local_id:06X}"] = ru_name
+    for sub_dir in ("SkyrimNet_RuNames", "SkyLive"):
+        ini_dir = os.path.join(data_dir, "SKSE", "Plugins", "SkyPatcher", "npc", sub_dir)
+        if not os.path.isdir(ini_dir):
+            continue
+        for ini_path in sorted(glob.glob(os.path.join(ini_dir, "*.ini"))):
+            with open(ini_path, "r", encoding="utf-8", errors="replace") as fh:
+                for line in fh:
+                    stripped = line.strip()
+                    if not stripped or stripped.startswith((";", "#")):
+                        continue
+                    m = _SKYPATCHER_RULE_RE.match(stripped)
+                    if not m:
+                        continue
+                    plugin = m.group(1).strip().lower()
+                    local_id = int(m.group(2), 16) & 0x00FFFFFF
+                    ru_name = m.group(3).strip()
+                    if ru_name:
+                        out[f"{plugin}:{local_id:06X}"] = ru_name
     return out
 
 
@@ -807,6 +808,41 @@ def build_graph(
     }
 
 
+def _canonicalize_runtime_nid(mod: str, lid: int) -> str:
+    mod_l = (mod or "skyrim.esm").strip().lower()
+    if mod_l in ("skylive_sandbox.esp", "skylivesandbox.esp"):
+        if 0x000A01 <= lid <= 0x000BFF:
+            return f"skylive_sandbox.esp:{(lid - 0x200):06X}"
+        if 0x000801 <= lid <= 0x0009FF:
+            return f"skylive_sandbox.esp:{lid:06X}"
+        if 0x002001 <= lid <= 0x002FFF:
+            return f"skylivesandbox.esp:{(lid - 0x1000):06X}"
+        if 0x001001 <= lid <= 0x001FFF:
+            return f"skylivesandbox.esp:{lid:06X}"
+    return f"{mod_l}:{lid:06X}"
+
+
+def _load_banished_nids_for_db(db_path: str) -> set[str]:
+    ban: set[str] = {"bpufxelzazfollower.esp:0198b7", "skyrim.esm:013363", "skyrim.esm:01b07c"}
+    data_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(db_path)))))
+    manifest_p = os.path.join(data_dir, "SKSE", "Plugins", "SkyLive", "skylive_sandbox_manifest.json")
+    if os.path.isfile(manifest_p):
+        try:
+            with open(manifest_p, "r", encoding="utf-8") as fh:
+                sm = json.load(fh)
+            for rr in sm.get("resident_replacements") or []:
+                sn = rr.get("stock_npc") if isinstance(rr, dict) else None
+                if isinstance(sn, dict) and sn.get("form_key"):
+                    ban.add(str(sn["form_key"]).strip().lower())
+            for b in sm.get("banish_stock_refs") or []:
+                bfk = str(b.get("form_key") if isinstance(b, dict) else b or "").strip().lower()
+                if bfk:
+                    ban.add(bfk)
+        except Exception:
+            pass
+    return ban
+
+
 def _resolve_runtime_target_nid(
     store: EntityGraphStore,
     raw_nid: str,
@@ -814,9 +850,17 @@ def _resolve_runtime_target_nid(
     bio_template: str,
 ) -> str:
     """Resolve a runtime uuid_mappings row to an existing canonical node_id when appropriate."""
-    mapped = _SPECIAL_ACHR_TO_BASE.get(raw_nid, raw_nid)
+    mapped = _SPECIAL_ACHR_TO_BASE.get(raw_nid.lower(), raw_nid)
     if mapped in store.nodes:
         return mapped
+    if mapped.startswith("skylivesandbox.esp:"):
+        alt = "skylive_sandbox.esp:" + mapped.split(":", 1)[1]
+        if alt in store.nodes:
+            return alt
+    elif mapped.startswith("skylive_sandbox.esp:"):
+        alt = "skylivesandbox.esp:" + mapped.split(":", 1)[1]
+        if alt in store.nodes:
+            return alt
 
     if not _GENERIC_BIO_PREFIX_RE.match(bio_template or ""):
         matches = store.resolve_name(name, prefer_unique=True)
@@ -833,6 +877,7 @@ def ingest_skyrimnet_db(store: EntityGraphStore, db_path: str) -> dict[str, int]
 
     stats = {"uuid_nodes": 0, "runtime_edges": 0}
     uuid_to_node: dict[str, str] = {}
+    banished_nids = _load_banished_nids_for_db(db_path)
 
     con = sqlite3.connect(db_path, timeout=10.0)
     try:
@@ -847,13 +892,19 @@ def ingest_skyrimnet_db(store: EntityGraphStore, db_path: str) -> dict[str, int]
 
             mod = (mod_file or "skyrim.esm").lower()
             lid = int(local_fid) if local_fid is not None else (int(form_id) & 0x00FFFFFF)
-            raw_nid = f"{mod}:{lid:06X}"
+            raw_nid = _canonicalize_runtime_nid(mod, lid)
+            if raw_nid.lower() in banished_nids:
+                continue
             nid = _resolve_runtime_target_nid(store, raw_nid, name, str(bio_tpl or ""))
+            if nid.lower() in banished_nids:
+                continue
             uuid_str = str(uuid_val)
             uuid_to_node[uuid_str] = nid
 
             existing = store.nodes.get(nid)
             if existing:
+                if not existing.is_alive or existing.metadata.get("banished_by_skylive"):
+                    continue
                 new_aliases = list(existing.aliases)
                 new_name = existing.name
                 new_meta = dict(existing.metadata)

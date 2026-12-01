@@ -1,0 +1,29 @@
+{#- SkyLive LoreObject Owner=npc:skyrim.esm:0x01411D Gen=0 -#}
+
+{% block summary %}{{ render_template("obj\\npc_summary", {"id":"npc:skyrim.esm:0x01411D"}) }} На 17 Последнего зерна, 4Э 211, 08:00 числится погибшей: пала 22 Первого зерна, 4Э 203 (причина: Шайка: {{ render_template("obj\\ref", {"id":"loc:dragonborn.esm:0x0142C2"}) }}).{% endblock %}
+
+{% block interject_summary %}{{ render_template("obj\\ref", {"id":"npc:skyrim.esm:0x01411D","tense":"past"}) }} охотно вступает в разговор, когда речь заходит о событиях в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x02008E"}) }}», делах фракции «{{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Haafingar"}) }}», опасностях на дорогах, контрактах и наградах, а также о заметных переменах последних лет в Скайриме.{% endblock %}
+
+{% block background %}За минувшее десятилетие (до 17 Последнего зерна, 4Э 211, 08:00) {{ render_template("obj\\ref", {"id":"npc:skyrim.esm:0x01411D","tense":"past"}) }} прожила неспокойные годы гражданских перемен и нападений чудовищ, закрепившись за локацией «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x02008E"}) }}» ({{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Haafingar"}) }}). Ключевые вехи биографии по хроникам: [2 Первого зерна, 4Э 203] Исследовал(а) урочище «{{ render_template("obj\\ref", {"id":"loc:3dnpc.esp:0x13A8F3"}) }}» и собрал(а) находки; [4 Первого зерна, 4Э 203] Исследовал(а) урочище «{{ render_template("obj\\ref", {"id":"loc:dawnguard.esm:0x004C20"}) }}» и собрал(а) находки; [5 Первого зерна, 4Э 203] Продал(а) трофеи из экспедиции в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018E30"}) }}» на 34 зол.; [6 Первого зерна, 4Э 203] Исследовал(а) урочище «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x0B238D"}) }}» и собрал(а) находки; [8 Первого зерна, 4Э 203] Исследовал(а) урочище «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x0EF0A9"}) }}» и собрал(а) находки; [10 Первого зерна, 4Э 203] Исследовал(а) урочище «{{ render_template("obj\\ref", {"id":"loc:dawnguard.esm:0x00A87A"}) }}» и собрал(а) находки; [14 Первого зерна, 4Э 203] Исследовал(а) урочище «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x0192BB"}) }}» и собрал(а) находки; [21 Первого зерна, 4Э 203] Выполнил(а) контракт «Зачистка логова: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x019150"}) }}» и получил(а) 180 зол.. На счету {{ render_template("obj\\ref", {"id":"npc:skyrim.esm:0x01411D","tense":"past"}) }}: выполненных мировых контрактов — 1, автономных экспедиций — 216, подтверждённых побед в боях — 0. Жизненный путь оборвался 22 Первого зерна, 4Э 203: Шайка: {{ render_template("obj\\ref", {"id":"loc:dragonborn.esm:0x0142C2"}) }}.{% endblock %}
+
+{% block personality %}Закалённый, решительный и привыкший рассчитывать на сталь и выдержку характер. {{ render_template("obj\\ref", {"id":"npc:skyrim.esm:0x01411D","tense":"past"}) }} уважает тех, кто держит слово в трудный час. Ценит твёрдый расчёт и приберегает заработанное (142 зол. в кошеле). В разговоре опирается на собственный опыт жизни в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x02008E"}) }}».{% endblock %}
+
+{% block appearance %}{{ render_template("obj\\ref", {"id":"npc:skyrim.esm:0x01411D","tense":"past"}) }} выглядит как типичная имперка зрелого склада, со следами жизни под северным небом Скайрима; выделяется качественной сталью и добротной бронёй опытного мастера. Во взгляде читается привычка внимательно оценивать собеседника.{% endblock %}
+
+{% block aspirations %}- Упрочить своё положение в локации «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x02008E"}) }}» и пережить неспокойные времена в Скайриме
+- Браться за прибыльные контракты владения и исследовать опасные руины без напрасного риска
+- Преумножить уже заработанную славу (текущая известность: 1326){% endblock %}
+
+{% block relationships %}
+{{ render_template("obj\\rel", {"relation":"близкий друг","tense":"past","to":"npc:skyrim.esm:0x01413B"}) }}
+{{ render_template("obj\\rel", {"relation":"наниматель","tense":"past","to":"npc:skyrim.esm:0x01327A"}) }}
+{{ render_template("obj\\rel", {"relation":"должник","tense":"past","to":"npc:skyrim.esm:0x0136B6"}) }}
+{% endblock %}
+
+{% block occupation %}{{ render_template("obj\\npc_occupation", {"id":"npc:skyrim.esm:0x01411D"}) }}{% endblock %}
+
+{% block skills %}- Мастерство в деле «авантюрист» (общий уровень подготовки: 22, снаряжение ранга 3)
+- Тактический бой на трактах, владение оружием и оценка угроз в развалинах
+- Осведомлённость о свежих слухах: «{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x00083F"}) }} завершил(а) контракт «Зачистка логова: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x019286"}) }}» (награда 180 зол.)»{% endblock %}
+
+{% block speech_style %}Держится уверенно и веско, как человек, видевший немало схваток и дальних дорог. Говорит живо и хвастливо, но за байками прячется трезвый расчёт и память о паре смертельных ошибок. В речи — имперская расчётливость: закон, деньги и умение говорить с кем угодно. В разговоре опирается на дела «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x02008E"}) }}» и то, что слышал на дорогах. Пример реплики: «Руины? Плата вперёд. И если я не вернусь к закату — считай, что тебе повезло».{% endblock %}

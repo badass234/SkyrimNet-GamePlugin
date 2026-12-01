@@ -90,7 +90,7 @@
 {% if scene_plan.current_beat %}
 - **Тип:** {{ scene_plan.current_beat.type }}
 - **Направление:** {{ scene_plan.current_beat.description }}
-- **Персонажи:** {{ scene_plan.current_beat.primary_characters | join(", ") }}
+- **Персонажи:** {{ join(scene_plan.current_beat.primary_characters, ", ") }}
 - **Цель:** {{ scene_plan.current_beat.purpose }}
 {% endif %}
 
@@ -104,7 +104,7 @@
 **Руководство:** интерпретируй бит творчески. Адаптируйся, если игрок сделал что-то неожиданное. Соблюдай тип бита (Narrate для "narration/environmental", диалоговые действия для "dialogue").
 
 {% if scene_plan.potential_escalations and length(scene_plan.potential_escalations) > 0 %}
-**Варианты эскалации:** {{ scene_plan.potential_escalations | join("; ") }}
+**Варианты эскалации:** {{ join(scene_plan.potential_escalations, "; ") }}
 {% endif %}
 {% endif %}
 

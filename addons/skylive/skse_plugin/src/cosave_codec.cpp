@@ -174,6 +174,7 @@ CosaveResult save_impl(
             append_pod(ptrn_payload, patron->last_whisper_game_days);
             append_pod(ptrn_payload, patron->whispers_delivered);
             append_pod(ptrn_payload, patron->next_whisper_delay_sec);
+            append_pod(ptrn_payload, patron->whisper_elapsed_sec);
 
             std::vector<uint8_t> framed_ptrn = frame_payload(ptrn_payload);
             if (!writer.write_record(
@@ -237,6 +238,7 @@ CosaveResult CosaveCodec::load(
         SkyLiveWorld staged_world;
         BridgePersistState staged_state;
         PatronPersistState staged_patron;
+        std::string optional_warn;
 
         uint32_t type = 0, version = 0, length = 0;
         while (reader.get_next_record_info(type, version, length)) {
@@ -245,6 +247,10 @@ CosaveResult CosaveCodec::load(
             }
             std::vector<uint8_t> raw(length);
             if (length > 0 && reader.read_record_data(raw.data(), length) != length) {
+                if (got_world) {
+                    optional_warn = "Truncated trailing optional cosave record stream";
+                    break;
+                }
                 return CosaveResult{false, 0, total_read, "Truncated cosave record stream"};
             }
             total_read += length;
@@ -261,7 +267,10 @@ CosaveResult CosaveCodec::load(
                 std::vector<uint8_t> payload;
                 std::string err;
                 if (!unframe_payload(raw, payload, err)) {
-                    return CosaveResult{false, 0, total_read, err};
+                    optional_warn = "Ignored corrupt BRDG chunk: " + err;
+                    staged_state = BridgePersistState{};
+                    got_bridge = false;
+                    continue;
                 }
                 size_t off = 0;
                 uint8_t init_flag = 0;
@@ -271,36 +280,53 @@ CosaveResult CosaveCodec::load(
                     !read_pod(payload, off, staged_state.worldgen_seed) ||
                     !read_pod(payload, off, staged_state.reincarnation_epoch) ||
                     !read_pod(payload, off, sq_cnt)) {
-                    return CosaveResult{false, 0, total_read, "Corrupt BRDG header layout"};
+                    optional_warn = "Ignored corrupt BRDG header layout";
+                    staged_state = BridgePersistState{};
+                    got_bridge = false;
+                    continue;
                 }
                 staged_state.world_initialized = (init_flag != 0);
                 if (sq_cnt > 50000U || off + sq_cnt * sizeof(uint32_t) > payload.size()) {
-                    return CosaveResult{false, 0, total_read, "Corrupt BRDG online_squad_ids list"};
+                    optional_warn = "Ignored corrupt BRDG online_squad_ids list";
+                    staged_state = BridgePersistState{};
+                    got_bridge = false;
+                    continue;
                 }
                 staged_state.online_squad_ids.resize(sq_cnt);
                 for (uint32_t i = 0; i < sq_cnt; ++i) {
                     read_pod(payload, off, staged_state.online_squad_ids[i]);
                 }
                 staged_state.swapped_resident_indices.clear();
+                bool brdg_ok = true;
                 if (off < payload.size()) {
                     uint32_t swap_cnt = 0;
                     if (!read_pod(payload, off, swap_cnt)) {
-                        return CosaveResult{false, 0, total_read, "Corrupt BRDG swapped_resident_indices count"};
-                    }
-                    if (swap_cnt > 50000U || off + swap_cnt * sizeof(uint32_t) != payload.size()) {
-                        return CosaveResult{false, 0, total_read, "Corrupt BRDG swapped_resident_indices list"};
-                    }
-                    staged_state.swapped_resident_indices.resize(swap_cnt);
-                    for (uint32_t i = 0; i < swap_cnt; ++i) {
-                        read_pod(payload, off, staged_state.swapped_resident_indices[i]);
+                        optional_warn = "Ignored corrupt BRDG swapped_resident_indices count";
+                        brdg_ok = false;
+                    } else if (swap_cnt > 50000U || off + swap_cnt * sizeof(uint32_t) != payload.size()) {
+                        optional_warn = "Ignored corrupt BRDG swapped_resident_indices list";
+                        brdg_ok = false;
+                    } else {
+                        staged_state.swapped_resident_indices.resize(swap_cnt);
+                        for (uint32_t i = 0; i < swap_cnt; ++i) {
+                            read_pod(payload, off, staged_state.swapped_resident_indices[i]);
+                        }
                     }
                 }
-                got_bridge = true;
+                if (brdg_ok) {
+                    got_bridge = true;
+                } else {
+                    staged_state = BridgePersistState{};
+                    got_bridge = false;
+                }
             } else if (type == kRecordPatronState) {
                 std::vector<uint8_t> payload;
                 std::string err;
                 if (!unframe_payload(raw, payload, err)) {
-                    return CosaveResult{false, 0, total_read, err};
+                    optional_warn = "Ignored corrupt PTRN chunk: " + err;
+                    staged_patron = PatronPersistState{};
+                    got_patron = false;
+                    continue;
                 }
                 size_t off = 0;
                 uint8_t ptrn_init = 0;
@@ -316,16 +342,31 @@ CosaveResult CosaveCodec::load(
                     !read_string(payload, off, staged_patron.destiny_save_id) ||
                     !read_pod(payload, off, staged_patron.last_whisper_game_days) ||
                     !read_pod(payload, off, staged_patron.whispers_delivered)) {
-                    return CosaveResult{false, 0, total_read, "Corrupt PTRN chunk layout"};
+                    optional_warn = "Ignored corrupt PTRN chunk layout";
+                    staged_patron = PatronPersistState{};
+                    got_patron = false;
+                    continue;
                 }
                 staged_patron.initialized = (ptrn_init != 0);
                 staged_patron.ever_betrayed = (ptrn_betrayed != 0);
+                bool ptrn_ok = true;
                 if (off < payload.size()) {
-                    if (!read_pod(payload, off, staged_patron.next_whisper_delay_sec) || off != payload.size()) {
-                        return CosaveResult{false, 0, total_read, "Corrupt PTRN trailing delay field"};
+                    if (!read_pod(payload, off, staged_patron.next_whisper_delay_sec)) {
+                        optional_warn = "Ignored corrupt PTRN trailing delay field";
+                        ptrn_ok = false;
+                    } else if (off < payload.size()) {
+                        if (!read_pod(payload, off, staged_patron.whisper_elapsed_sec) || off != payload.size()) {
+                            optional_warn = "Ignored corrupt PTRN trailing elapsed field";
+                            ptrn_ok = false;
+                        }
                     }
                 }
-                got_patron = true;
+                if (ptrn_ok) {
+                    got_patron = true;
+                } else {
+                    staged_patron = PatronPersistState{};
+                    got_patron = false;
+                }
             }
         }
 
@@ -337,7 +378,7 @@ CosaveResult CosaveCodec::load(
             state = std::move(staged_state);
         }
         patron = got_patron ? std::move(staged_patron) : PatronPersistState{};
-        return CosaveResult{true, 0, total_read, "", world.current_tick()};
+        return CosaveResult{true, 0, total_read, optional_warn, world.current_tick()};
     } catch (const std::exception& ex) {
         return CosaveResult{false, 0, 0, ex.what()};
     } catch (...) {

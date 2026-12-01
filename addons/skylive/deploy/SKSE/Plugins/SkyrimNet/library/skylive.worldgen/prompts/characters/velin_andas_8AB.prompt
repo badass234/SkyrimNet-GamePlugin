@@ -1,0 +1,29 @@
+{#- SkyLive Migrant Slot=170 Gen=3 Form=skylive_sandbox.esp:0008ab -#}
+{#- SkyLive LoreObject Owner=npc:skylivesandbox.esp:0x0008AB Gen=3 -#}
+
+{% block summary %}{{ render_template("obj\\npc_summary", {"id":"npc:skylivesandbox.esp:0x0008AB"}) }} Переселенец из региона «побережье Морровинда» (ремесленник, ищущий свободную кузню или лавку), прибыл в Скайрим и обосновался в локации «{{ render_template("obj\\ref", {"id":"loc:dragonborn.esm:0x0143B9"}) }}».{% endblock %}
+
+{% block interject_summary %}{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x0008AB"}) }} охотно вступает в разговор, когда речь заходит о событиях в «{{ render_template("obj\\ref", {"id":"loc:dragonborn.esm:0x0143B9"}) }}», делах фракции «{{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Solstheim"}) }}», опасностях на дорогах, контрактах и наградах, а также о заметных переменах последних лет в Скайриме.{% endblock %}
+
+{% block background %}За минувшее десятилетие (до 17 Последнего зерна, 4Э 211, 08:00) {{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x0008AB"}) }} прожил неспокойные годы гражданских перемен и нападений чудовищ, закрепившись за локацией «{{ render_template("obj\\ref", {"id":"loc:dragonborn.esm:0x0143B9"}) }}» ({{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Solstheim"}) }}). Родом не из Скайрима: путь привёл его из региона «побережье Морровинда» (ремесленник, ищущий свободную кузню или лавку; слот мигранта #170, поколение 3). Ключевые вехи биографии по хроникам: [24 Высокого солнца, 4Э 211] Выполнил(а) контракт «Торговая доставка: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A4F"}) }} — {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A56"}) }}» и получил(а) 95 зол.; [28 Высокого солнца, 4Э 211] Выполнил(а) контракт «Патрулирование дорог: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A5A"}) }} — {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A4F"}) }}» и получил(а) 95 зол.; [30 Высокого солнца, 4Э 211] Выполнил(а) контракт «Патрулирование дорог: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A57"}) }} — {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A52"}) }}» и получил(а) 95 зол.; [1 Последнего зерна, 4Э 211] Едва выжил(а) в бою против «Стая вампиров из «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x0ECF53"}) }}»»; [5 Последнего зерна, 4Э 211] Выполнил(а) контракт «Торговая доставка: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A56"}) }} — {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x019429"}) }}» и получил(а) 95 зол.; [7 Последнего зерна, 4Э 211] Выполнил(а) контракт «Патрулирование дорог: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x019171"}) }} — {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A47"}) }}» и получил(а) 95 зол.; [10 Последнего зерна, 4Э 211] Выполнил(а) контракт «Торговая доставка: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A4E"}) }} — {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x019171"}) }}» и получил(а) 95 зол.; [14 Последнего зерна, 4Э 211] Выполнил(а) контракт «Торговая доставка: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A54"}) }} — {{ render_template("obj\\ref", {"id":"loc:dragonborn.esm:0x0143BC"}) }}» и получил(а) 95 зол.. На счету {{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x0008AB"}) }}: выполненных мировых контрактов — 183, автономных экспедиций — 0, подтверждённых побед в боях — 0.{% endblock %}
+
+{% block personality %}Закалённый, решительный и привыкший рассчитывать на сталь и выдержку характер. {{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x0008AB"}) }} уважает тех, кто держит слово в трудный час. Ценит твёрдый расчёт и приберегает заработанное (499 зол. в кошеле). В разговоре опирается на собственный опыт жизни в «{{ render_template("obj\\ref", {"id":"loc:dragonborn.esm:0x0143B9"}) }}».{% endblock %}
+
+{% block appearance %}{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x0008AB"}) }} выглядит как типичный данмер зрелого склада, со следами жизни под северным небом Скайрима; носитель основательной экипировки высокого разбора. Во взгляде читается привычка внимательно оценивать собеседника.{% endblock %}
+
+{% block aspirations %}- Упрочить своё положение в локации «{{ render_template("obj\\ref", {"id":"loc:dragonborn.esm:0x0143B9"}) }}» и пережить неспокойные времена в Скайриме
+- Браться за прибыльные контракты владения и исследовать опасные руины без напрасного риска
+- Преумножить уже заработанную славу (текущая известность: 3300){% endblock %}
+
+{% block relationships %}
+{{ render_template("obj\\rel", {"relation":"должник","tense":"past","to":"npc:skyrim.esm:0x01B1D0"}) }}
+{{ render_template("obj\\rel", {"relation":"должник","tense":"past","to":"npc:skyrim.esm:0x013B76"}) }}
+{% endblock %}
+
+{% block occupation %}{{ render_template("obj\\npc_occupation", {"id":"npc:skylivesandbox.esp:0x0008AB"}) }}{% endblock %}
+
+{% block skills %}- Мастерство в деле «наёмник» (общий уровень подготовки: 17, снаряжение ранга 4)
+- Тактический бой на трактах, владение оружием и оценка угроз в развалинах
+- Осведомлённость о свежих слухах: «{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x0008AB"}) }} завершил(а) контракт «Патрулирование дорог: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A5A"}) }} — {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A47"}) }}» (награда 95 зол.)»{% endblock %}
+
+{% block speech_style %}Говорит о плате, ранах и дележе добычи; романтики не признаёт, но и в грязь лицом не падает. В речи — данмерская гордость и горечь, сдержанная надменность и память о Морровинде. В разговоре опирается на дела «{{ render_template("obj\\ref", {"id":"loc:dragonborn.esm:0x0143B9"}) }}» и то, что слышал на дорогах. Пример реплики: «Сначала задаток. Потом я рискну шеей — и то, если цена будет честной».{% endblock %}

@@ -1,0 +1,29 @@
+{#- SkyLive LoreObject Owner=npc:3dnpc.esp:0x2BD122 Gen=0 -#}
+
+{% block summary %}{{ render_template("obj\\npc_summary", {"id":"npc:3dnpc.esp:0x2BD122"}) }} На 17 Последнего зерна, 4Э 211, 08:00 числится погибшим: пал 29 Вечерней звезды, 4Э 201 (причина: Шайка: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018EEA"}) }}).{% endblock %}
+
+{% block interject_summary %}{{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x2BD122","tense":"past"}) }} охотно вступает в разговор, когда речь заходит о событиях в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A58"}) }}», делах фракции «{{ render_template("obj\\ref", {"id":"fact:skylive:Mercenaries"}) }}», опасностях на дорогах, контрактах и наградах, а также о заметных переменах последних лет в Скайриме.{% endblock %}
+
+{% block background %}За минувшее десятилетие (до 17 Последнего зерна, 4Э 211, 08:00) {{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x2BD122","tense":"past"}) }} прожил неспокойные годы гражданских перемен и нападений чудовищ, закрепившись за локацией «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A58"}) }}» ({{ render_template("obj\\ref", {"id":"fact:skylive:Mercenaries"}) }}). Ключевые вехи биографии по хроникам: [17 Начала морозов, 4Э 201] Выполнил(а) контракт «Торговая доставка: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A46"}) }} — {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x019171"}) }}» и получил(а) 47 зол.; [25 Начала морозов, 4Э 201] Выполнил(а) контракт «Торговая доставка: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A55"}) }} — {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A54"}) }}» и получил(а) 47 зол.; [13 Тёмных сумерек, 4Э 201] Выполнил(а) контракт «Зачистка логова: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x0192C1"}) }}» и получил(а) 90 зол.; [14 Тёмных сумерек, 4Э 201] Едва выжил(а) в бою против «Драугры руин: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x0C2EED"}) }}»; [23 Тёмных сумерек, 4Э 201] Едва выжил(а) в бою против «Шайка: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x019187"}) }}»; [1 Вечерней звезды, 4Э 201] Выполнил(а) контракт «Торговая доставка: {{ render_template("obj\\ref", {"id":"loc:dragonborn.esm:0x0143BB"}) }} — {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x019429"}) }}» и получил(а) 47 зол.; [1 Вечерней звезды, 4Э 201] Едва выжил(а) в бою против «Шайка: {{ render_template("obj\\ref", {"id":"loc:dragonborn.esm:0x014294"}) }}»; [29 Вечерней звезды, 4Э 201] Выполнил(а) контракт «Торговая доставка: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A51"}) }} — {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A53"}) }}» и получил(а) 47 зол.. На счету {{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x2BD122","tense":"past"}) }}: выполненных мировых контрактов — 8, автономных экспедиций — 3, подтверждённых побед в боях — 0. Жизненный путь оборвался 29 Вечерней звезды, 4Э 201: Шайка: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018EEA"}) }}.{% endblock %}
+
+{% block personality %}Закалённый, решительный и привыкший рассчитывать на сталь и выдержку характер. {{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x2BD122","tense":"past"}) }} уважает тех, кто держит слово в трудный час. Испытывает тревогу из-за долга (90 зол. перед {{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x00089E"}) }}) и ищет способ расплатиться. В разговоре опирается на собственный опыт жизни в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A58"}) }}».{% endblock %}
+
+{% block appearance %}{{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x2BD122","tense":"past"}) }} выглядит как типичный норд зрелого склада, со следами жизни под северным небом Скайрима; одет в добротное укреплённое снаряжение, удобное для дальних переходов. Во взгляде читается привычка внимательно оценивать собеседника.{% endblock %}
+
+{% block aspirations %}- Упрочить своё положение в локации «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A58"}) }}» и пережить неспокойные времена в Скайриме
+- Закрыть долг в 90 зол. перед {{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x00089E"}) }}
+- Браться за прибыльные контракты владения и исследовать опасные руины без напрасного риска
+- Заслужить доброе имя среди горожан и путников{% endblock %}
+
+{% block relationships %}
+{{ render_template("obj\\rel", {"relation":"должник","to":"npc:skylivesandbox.esp:0x00089E"}) }}
+{{ render_template("obj\\rel", {"relation":"связь","to":"npc:skylivesandbox.esp:0x00089E"}) }} — кредитор, которому {{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x2BD122","tense":"past"}) }} должен 90 зол.
+{% endblock %}
+
+{% block occupation %}{{ render_template("obj\\npc_occupation", {"id":"npc:3dnpc.esp:0x2BD122"}) }}{% endblock %}
+
+{% block skills %}- Мастерство в деле «авантюрист» (общий уровень подготовки: 13, снаряжение ранга 2)
+- Тактический бой на трактах, владение оружием и оценка угроз в развалинах
+- Осведомлённость о свежих слухах: «{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x0008AB"}) }} завершил(а) контракт «Торговая доставка: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x019282"}) }} — {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A4C"}) }}» (награда 95 зол.)»{% endblock %}
+
+{% block speech_style %}Говорит живо и хвастливо, но за байками прячется трезвый расчёт и память о паре смертельных ошибок. В речи — нордская прямота, упрямство и вера в старые обычаи. В разговоре опирается на дела «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A58"}) }}» и то, что слышал на дорогах. Пример реплики: «Руины? Плата вперёд. И если я не вернусь к закату — считай, что тебе повезло».{% endblock %}

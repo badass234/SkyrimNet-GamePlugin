@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "skylive-lorec": {
+      "command": "/home/user/.local/share/Steam/steamapps/common/Skyrim Special Edition/Data/SKSE/Plugins/SkyLive/skylive-lorec",
+      "args": [
+        "mcp",
+        "--stdio",
+        "--game-data",
+        "/home/user/.local/share/Steam/steamapps/common/Skyrim Special Edition/Data"
+      ]
+    }
+  }
+}

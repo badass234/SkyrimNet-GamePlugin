@@ -1,0 +1,29 @@
+{#- SkyLive LoreObject Owner=npc:3dnpc.esp:0x0C63C7 Gen=0 -#}
+
+{% block summary %}{{ render_template("obj\\npc_summary", {"id":"npc:3dnpc.esp:0x0C63C7"}) }} На 17 Последнего зерна, 4Э 211, 08:00 числится погибшей: пала 30 Руки дождя, 4Э 202 (причина: Драугры руин: {{ render_template("obj\\ref", {"id":"loc:dragonborn.esm:0x0142DA"}) }}).{% endblock %}
+
+{% block interject_summary %}{{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x0C63C7","tense":"past"}) }} охотно вступает в разговор, когда речь заходит о событиях в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x076F3A"}) }}», делах фракции «{{ render_template("obj\\ref", {"id":"fact:skylive:CollegeOfWinterhold"}) }}», опасностях на дорогах, контрактах и наградах, а также о заметных переменах последних лет в Скайриме.{% endblock %}
+
+{% block background %}За минувшее десятилетие (до 17 Последнего зерна, 4Э 211, 08:00) {{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x0C63C7","tense":"past"}) }} прожила неспокойные годы гражданских перемен и нападений чудовищ, закрепившись за локацией «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x076F3A"}) }}» ({{ render_template("obj\\ref", {"id":"fact:skylive:CollegeOfWinterhold"}) }}). Ключевые вехи биографии по хроникам: [11 Первого зерна, 4Э 202] Исследовал(а) урочище «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x0192AC"}) }}» и собрал(а) находки; [20 Первого зерна, 4Э 202] Исследовал(а) урочище «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x02D51C"}) }}» и собрал(а) находки; [27 Первого зерна, 4Э 202] Исследовал(а) урочище «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x0C33AF"}) }}» и собрал(а) находки; [9 Руки дождя, 4Э 202] Исследовал(а) урочище «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x0D5675"}) }}» и собрал(а) находки; [13 Руки дождя, 4Э 202] Занял(а) 90 зол. у {{ render_template("obj\\ref", {"id":"npc:skyrim.esm:0x0136BB","tense":"past"}) }}; [25 Руки дождя, 4Э 202] Выполнил(а) контракт «Зачистка логова: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018EEC"}) }}» и получил(а) 90 зол.; [29 Руки дождя, 4Э 202] Выполнил(а) контракт «Зачистка логова: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x019150"}) }}» и получил(а) 90 зол.; [29 Руки дождя, 4Э 202] Погасил(а) долг 90 зол. после контракта. На счету {{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x0C63C7","tense":"past"}) }}: выполненных мировых контрактов — 4, автономных экспедиций — 44, подтверждённых побед в боях — 0. Жизненный путь оборвался 30 Руки дождя, 4Э 202: Драугры руин: {{ render_template("obj\\ref", {"id":"loc:dragonborn.esm:0x0142DA"}) }}.{% endblock %}
+
+{% block personality %}Закалённый, решительный и привыкший рассчитывать на сталь и выдержку характер. {{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x0C63C7","tense":"past"}) }} уважает тех, кто держит слово в трудный час. К золоту относится бережливо, помня о ценах на еду и кров. В разговоре опирается на собственный опыт жизни в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x076F3A"}) }}».{% endblock %}
+
+{% block appearance %}{{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x0C63C7","tense":"past"}) }} выглядит как типичная орсимерка зрелого склада, со следами жизни под северным небом Скайрима; выделяется качественной сталью и добротной бронёй опытного мастера. Во взгляде читается привычка внимательно оценивать собеседника.{% endblock %}
+
+{% block aspirations %}- Упрочить своё положение в локации «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x076F3A"}) }}» и пережить неспокойные времена в Скайриме
+- Браться за прибыльные контракты владения и исследовать опасные руины без напрасного риска
+- Преумножить уже заработанную славу (текущая известность: 360){% endblock %}
+
+{% block relationships %}
+{{ render_template("obj\\rel", {"relation":"должник","tense":"past","to":"npc:skyrim.esm:0x0135E9"}) }}
+{{ render_template("obj\\rel", {"relation":"должник","to":"npc:skylivesandbox.esp:0x00086E"}) }}
+{{ render_template("obj\\rel", {"relation":"должник","tense":"past","to":"npc:skyrim.esm:0x0136BB"}) }}
+{% endblock %}
+
+{% block occupation %}{{ render_template("obj\\npc_occupation", {"id":"npc:3dnpc.esp:0x0C63C7"}) }}{% endblock %}
+
+{% block skills %}- Мастерство в деле «авантюрист» (общий уровень подготовки: 16, снаряжение ранга 3)
+- Тактический бой на трактах, владение оружием и оценка угроз в развалинах
+- Осведомлённость о свежих слухах: «{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x00084E"}) }} завершил(а) контракт «Торговая доставка: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x076F3A"}) }} — {{ render_template("obj\\ref", {"id":"loc:dragonborn.esm:0x0143BA"}) }}» (награда 95 зол.)»{% endblock %}
+
+{% block speech_style %}Держится уверенно и веско, как человек, видевший немало схваток и дальних дорог. Говорит живо и хвастливо, но за байками прячется трезвый расчёт и память о паре смертельных ошибок. В речи — орочья прямота: сила, клан и немногословность. В разговоре опирается на дела «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x076F3A"}) }}» и то, что слышал на дорогах. Пример реплики: «Руины? Плата вперёд. И если я не вернусь к закату — считай, что тебе повезло».{% endblock %}

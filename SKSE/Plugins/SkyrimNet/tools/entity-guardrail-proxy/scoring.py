@@ -65,12 +65,59 @@ def edge_weight(edge: GraphEdge, ctx: QueryContext) -> float:
     return base * specificity * context_mult * recency_mult
 
 
+_ANIMAL_ENTITY_RE = (
+    "puppy",
+    "щенок",
+    "собак",
+    "пёс",
+    "пес",
+    "dog",
+    "hound",
+    "horse",
+    "лошад",
+    "wolf",
+    "волк",
+    "fox",
+    "лис",
+    "cow",
+    "коров",
+    "goat",
+    "коз",
+    "chicken",
+    "куриц",
+    "deer",
+    "олен",
+    "meeko",
+    "мико",
+    "vigilance",
+    "barbas",
+    "барбас",
+    "skeever",
+    "mudcrab",
+    "spider",
+)
+
+
+def _is_animal_node(node: EntityNode | None) -> bool:
+    if node is None:
+        return False
+    if node.metadata.get("is_animal") or node.metadata.get("is_child"):
+        return True
+    hay = " ".join([node.name, node.editor_id, *node.aliases]).lower()
+    if any(tok in hay for tok in _ANIMAL_ENTITY_RE):
+        # Avoid matching surnames like "Морской Волк" if humanoid actor
+        if "морской волк" in hay or "wolf" in node.name.lower() and " " in node.name.strip():
+            return bool(node.metadata.get("is_animal"))
+        return True
+    return False
+
+
 def _eligible_candidate(node: EntityNode | None, ctx: QueryContext, excluded: set[str]) -> bool:
     if node is None:
         return False
     if node.node_id == ctx.speaker_id or node.node_id in excluded:
         return False
-    if not node.is_alive or not node.is_unique:
+    if not node.is_alive or not node.is_unique or _is_animal_node(node):
         return False
     return True
 

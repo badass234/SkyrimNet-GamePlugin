@@ -1,0 +1,17 @@
+pub mod bsa;
+pub mod candidates;
+pub mod compiler;
+pub mod dyn_registry;
+pub mod graph_export;
+pub mod lifter;
+pub mod lore_ir;
+pub mod mcp_server;
+pub mod migrator;
+pub mod morphology_ru;
+pub mod skypatcher;
+pub mod swarm_runner;
+pub mod syntax;
+pub mod tes5;
+pub mod types;
+pub mod validator;
+pub mod world_index;

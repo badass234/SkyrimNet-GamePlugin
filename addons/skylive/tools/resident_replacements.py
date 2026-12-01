@@ -556,23 +556,78 @@ def _infer_hold_location(cell_name: str, cell_edid: str, wrld_name: str, lctn_na
 
 def _infer_hold_faction_id(cell_edid: str, location_ru: str, stock_plugin: str) -> str:
     probe = f"{cell_edid} {location_ru}".lower()
+    for realm_tok in (
+        "sovngarde", "совнгард",
+        "soulcairn", "dlc01soulcairn", "каирн душ",
+        "azurastar", "da01azurasstar", "звезда азуры",
+        "apocrypha", "апокриф",
+        "skuldafn", "скульдафн",
+        "japhetsfolly", "blackreach", "чёрный предел", "черный предел",
+        "qasmoke", "holdingcell", "maiq",
+    ):
+        if realm_tok in probe:
+            return ""
     for prefix, faction_id in (
         ("solitude", "Hold_Haafingar"),
         ("солитьюд", "Hold_Haafingar"),
+        ("dragonbridge", "Hold_Haafingar"),
+        ("драконий мост", "Hold_Haafingar"),
+        ("thalmor", "Hold_Haafingar"),
+        ("талморск", "Hold_Haafingar"),
+        ("karthspire", "Hold_Reach"),
         ("windhelm", "Hold_Eastmarch"),
         ("виндхельм", "Hold_Eastmarch"),
+        ("kynesgrove", "Hold_Eastmarch"),
+        ("роща кин", "Hold_Eastmarch"),
+        ("darkwater", "Hold_Eastmarch"),
+        ("mixwater", "Hold_Eastmarch"),
+        ("narzulbur", "Hold_Eastmarch"),
         ("riften", "Hold_Rift"),
         ("рифтен", "Hold_Rift"),
+        ("ivarstead", "Hold_Rift"),
+        ("айварстед", "Hold_Rift"),
+        ("shorsstone", "Hold_Rift"),
+        ("камень шора", "Hold_Rift"),
+        ("heartwood", "Hold_Rift"),
+        ("dawnguard", "Hold_Rift"),
+        ("стражи рассвета", "Hold_Rift"),
+        ("largashbur", "Hold_Rift"),
         ("markarth", "Hold_Reach"),
         ("маркарт", "Hold_Reach"),
+        ("karthwasten", "Hold_Reach"),
+        ("картвастен", "Hold_Reach"),
+        ("oldhroldan", "Hold_Reach"),
+        ("хролдан", "Hold_Reach"),
+        ("lefthand", "Hold_Reach"),
         ("falkreath", "Hold_Falkreath"),
         ("фолкрит", "Hold_Falkreath"),
+        ("helgen", "Hold_Falkreath"),
+        ("хэлген", "Hold_Falkreath"),
+        ("хейлген", "Hold_Falkreath"),
+        ("halfmoon", "Hold_Falkreath"),
+        ("полулунн", "Hold_Falkreath"),
+        ("pinewatch", "Hold_Falkreath"),
         ("morthal", "Hold_Hjaalmarch"),
         ("морфал", "Hold_Hjaalmarch"),
+        ("stonehills", "Hold_Hjaalmarch"),
+        ("каменные холмы", "Hold_Hjaalmarch"),
         ("dawnstar", "Hold_Pale"),
         ("данстар", "Hold_Pale"),
+        ("nightgate", "Hold_Pale"),
+        ("loreius", "Hold_Pale"),
         ("winterhold", "Hold_Winterhold"),
         ("винтерхолд", "Hold_Winterhold"),
+        ("whistlingmine", "Hold_Winterhold"),
+        ("whiterun", "Hold_Whiterun"),
+        ("вайтран", "Hold_Whiterun"),
+        ("riverwood", "Hold_Whiterun"),
+        ("ривервуд", "Hold_Whiterun"),
+        ("rorikstead", "Hold_Whiterun"),
+        ("рорикстед", "Hold_Whiterun"),
+        ("pelagia", "Hold_Whiterun"),
+        ("honningbrew", "Hold_Whiterun"),
+        ("chillfurrow", "Hold_Whiterun"),
+        ("battleborn", "Hold_Whiterun"),
         ("dlc2", "Hold_Solstheim"),
         ("ravenrock", "Hold_Solstheim"),
         ("solstheim", "Hold_Solstheim"),
@@ -583,7 +638,36 @@ def _infer_hold_faction_id(cell_edid: str, location_ru: str, stock_plugin: str) 
             return faction_id
     if stock_plugin.lower() == "dragonborn.esm":
         return "Hold_Solstheim"
-    return "Hold_Whiterun"
+    return ""
+
+
+_GENERIC_VTYP_MAP: dict[tuple[str, bool, bool], int] = {
+    ("nord", False, False): 0x00013AE6,       # MaleNord
+    ("nord", True, False): 0x00013AE7,        # FemaleNord
+    ("dunmer", False, False): 0x00013AF2,     # MaleDarkElf
+    ("dunmer", True, False): 0x00013AF3,      # FemaleDarkElf
+    ("altmer", False, False): 0x00013AF0,     # MaleElfHaughty
+    ("altmer", True, False): 0x00013AF1,      # FemaleElfHaughty
+    ("bosmer", False, False): 0x00013AD2,     # MaleEvenToned
+    ("bosmer", True, False): 0x00013ADD,      # FemaleEvenToned
+    ("orsimer", False, False): 0x00013AEA,    # MaleOrc
+    ("orsimer", True, False): 0x00013AEB,     # FemaleOrc
+    ("khajiit", False, False): 0x00013AEC,    # MaleKhajiit
+    ("khajiit", True, False): 0x00013AED,     # FemaleKhajiit
+    ("argonian", False, False): 0x00013AEE,   # MaleArgonian
+    ("argonian", True, False): 0x00013AEF,    # FemaleArgonian
+}
+
+
+def _fallback_generic_vtck(race_key: str, is_female: bool, is_child: bool) -> int:
+    if is_child:
+        return 0x00013AE9 if is_female else 0x00013AE8  # FemaleChild / MaleChild
+    if race_key == "elder":
+        return 0x00013AE2 if is_female else 0x00013AD7  # FemaleOldGrumpy / MaleOldGrumpy
+    mapped = _GENERIC_VTYP_MAP.get((race_key, is_female, False))
+    if mapped:
+        return mapped
+    return 0x00013ADD if is_female else 0x00013AD2      # FemaleEvenToned / MaleEvenToned
 
 
 def extract_stock_residents(
@@ -597,6 +681,7 @@ def extract_stock_residents(
     """
     dpath = Path(data_dir)
     races: dict[int, str] = {}
+    vtyps: dict[int, str] = {}
     npcs: dict[int, dict[str, Any]] = {}
     lvln_fids: set[int] = set()
     cells: dict[int, dict[str, Any]] = {}
@@ -655,6 +740,13 @@ def extract_stock_residents(
                                 "",
                             )
                             races[rfid] = edid
+                        elif sig == b"VTYP":
+                            subs = _subs_at(pos, rs, fl)
+                            edid = next(
+                                (d.rstrip(b"\x00").decode("latin1", "replace") for t, d in subs if t == b"EDID"),
+                                "",
+                            )
+                            vtyps[rfid] = edid
                         elif sig == b"LCTN":
                             subs = _subs_at(pos, rs, fl)
                             lctns[rfid] = _read_full_text(subs, localized, str_table)
@@ -819,6 +911,9 @@ def extract_stock_residents(
         vtck_rfid = _resolve_chain(base_fid, npcs, lvln_fids, "vtck")
         if vtck_rfid == 0:
             continue
+        vtck_edid = vtyps.get(vtck_rfid, "")
+        if "unique" in vtck_edid.lower() or not vtck_edid:
+            vtck_rfid = _fallback_generic_vtck(race_key, is_female, is_child)
         doft_rfid = _resolve_chain(base_fid, npcs, lvln_fids, "doft")
         if doft_rfid == 0:
             doft_rfid = OTFT_CHILD_CLOTHES if is_child else OTFT_FARM_CLOTHES
@@ -892,6 +987,15 @@ def extract_stock_residents(
                 "faction_id": faction_id,
                 "location_ru": location_ru,
                 "cell_edid": cell_edid,
+            }
+        )
+
+    if (dpath / "BPUFXelzazFollower.esp").is_file() or (dpath / "bpufxelzazfollower.esp").is_file():
+        banish_stock_refs.append(
+            {
+                "plugin": "BPUFXelzazFollower.esp",
+                "form_id_hex": "0198B7",
+                "form_key": "bpufxelzazfollower.esp:0198B7",
             }
         )
 

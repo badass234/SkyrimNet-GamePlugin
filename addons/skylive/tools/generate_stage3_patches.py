@@ -64,11 +64,8 @@ def generate_stage3_patches(
     sp_dir.mkdir(parents=True, exist_ok=True)
 
     no_essential_lines: list[str] = [
-        "; SkyLive Stage 3: Remove Essential & Protected flags world-wide (Player excluded)",
-        "; Preserves NPC visual mods (Bijin/FDE/3DNPC/CBBE) by patching via SkyPatcher",
-        "filterByEssential=true:filterByNpcsExcluded=Skyrim.esm|000007:setEssential=false:setProtected=false",
-        "filterByProtected=true:filterByNpcsExcluded=Skyrim.esm|000007:setProtected=false",
-        "",
+        "; SkyLive Stage 3: Remove Essential & Protected flags on simulated SkyLive NPCs only",
+        "; Preserves external mod companions and vanilla quest NPCs untouched by SkyLive",
         "; Explicit per-NPC guarantees for all simulated SkyLive baseline residents",
     ]
 
@@ -150,7 +147,10 @@ def generate_stage3_patches(
                 if not lhs.lower().startswith("filterbynpcs="):
                     continue
                 rhs_ops = [op.strip() for op in rhs.split(":") if op.strip()]
-                if not any(op.lower().startswith(("copyvisualstyle=", "skin=")) for op in rhs_ops):
+                if not any(
+                    op.lower().startswith(("copyvisualstyle=", "skin=", "voicetype=", "setflags=", "removeflags=", "race="))
+                    for op in rhs_ops
+                ):
                     continue
                 npc_spec = lhs.split("=", 1)[1]
                 for item in npc_spec.split(","):

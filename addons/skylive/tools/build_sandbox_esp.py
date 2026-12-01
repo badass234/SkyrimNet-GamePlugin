@@ -66,7 +66,9 @@ OTFT_FARM_CLOTHES = 0x0001DC10
 OTFT_FINE_CLOTHES = 0x0009D5E0
 STAT_XMARKER_HEADING = 0x00000034
 STAT_COC_MARKER_HEADING = 0x00000032
+STAT_HOLDING_FLOOR = 0x000D06CF
 FACT_PLAYER = 0x00000DB1
+DPLT_MASTER_PACKAGE_LIST = 0x00021E81
 CELL_LIGHTING_DEFAULT = 0x000300E2
 CELL_IMAGESPACE_DEFAULT = 0x000A2687
 
@@ -75,6 +77,7 @@ FID_GLOB_BASE = 0x05000940
 FID_CELL_HOLDING = 0x05000950
 FID_REFR_MARKER = 0x05000951
 FID_REFR_COC = 0x05000952
+FID_REFR_FLOOR_BASE = 0x05000953
 FID_FACT_BASE = 0x05000960
 FID_KYWD_BASE = 0x05000970
 FID_PACK_BASE = 0x05000980
@@ -232,6 +235,7 @@ def patch_quest_override(
     strings_tbl: dict[int, str],
     dlstrings_tbl: dict[int, str],
     clear_start_game: bool,
+    ussep_dnam: bytes | None = None,
 ) -> bytes:
     """
     Create an SSE Form Version 44 override of a `Skyrim.esm` `QUST` record.
@@ -239,15 +243,17 @@ def patch_quest_override(
     Resolves localized 4-byte StringIDs (`FULL`/`NNAM` from `.strings`, `CNAM`
     from `.dlstrings`) into literal UTF-8 strings, clears `Essential` (`0x0004`)
     and `Protected` (`0x0008`) bits in every alias `FNAM`, and optionally clears
-    `Start Game Enabled` (`0x0001`) in `DNAM`.
+    `Start Game Enabled` (`0x0001`) in `DNAM` while preserving USSEP scalar DNAM
+    bytes when present.
     """
     patched_subs: list[tuple[bytes, bytes]] = []
     for st, sd in rec["subs"]:
         if st == b"DNAM" and len(sd) >= 2:
-            qflags = struct.unpack_from("<H", sd, 0)[0]
+            src_dnam = ussep_dnam if (ussep_dnam and len(ussep_dnam) >= 4) else sd
+            qflags = struct.unpack_from("<H", src_dnam, 0)[0]
             if clear_start_game:
                 qflags &= ~0x0001
-            patched_subs.append((b"DNAM", struct.pack("<H", qflags) + sd[2:]))
+            patched_subs.append((b"DNAM", struct.pack("<H", qflags) + src_dnam[2:]))
         elif st == b"FNAM" and len(sd) >= 4:
             aflags = struct.unpack_from("<I", sd, 0)[0]
             aflags &= ~0x000C  # Clear Essential (0x04) & Protected (0x08)
@@ -455,11 +461,12 @@ def build_sandbox_esp(
             (b"SNAM", struct.pack("<Ib3s", FID_FACT_BASE + 0, 0, b"\x00\x00\x00")),
             (b"VTCK", struct.pack("<I", vtck_fid)),
             (b"TPLT", struct.pack("<I", tplt_fid)),
+            (b"DPLT", struct.pack("<I", DPLT_MASTER_PACKAGE_LIST)),
             (b"RNAM", struct.pack("<I", RACES[race])),
             (b"AIDT", aidt_20),
             (b"PKID", struct.pack("<I", FID_PACK_BASE + 0)),
-            (b"KSIZ", struct.pack("<I", 2)),
-            (b"KWDA", struct.pack("<II", FID_KYWD_BASE + 0, FID_KYWD_BASE + 2)),
+            (b"KSIZ", struct.pack("<I", 3)),
+            (b"KWDA", struct.pack("<III", FID_KYWD_BASE + 0, FID_KYWD_BASE + 2, KYWD_ACTOR_TYPE_NPC)),
             (b"CNAM", struct.pack("<I", cls_fid)),
             (b"FULL", _cstr(full_ru)),
             (b"DATA", b""),
@@ -472,15 +479,17 @@ def build_sandbox_esp(
         ]
         npc_chunks.append(pack_record(b"NPC_", actor_fid, nsubs))
 
-        # Persistent ACHR inside SkyLive_HoldingCell (Persistent=0x0400 so engine initializes AIProcess & anim graph)
-        pos_x = float((i % 15) * 128)
-        pos_y = float((i // 15) * 128)
+        # Persistent InitiallyDisabled ACHR inside SkyLive_HoldingCell floor [-640..+640] (0x0C00)
+        slot_col = i % 33
+        slot_row = i // 33
+        pos_x = float(-608.0 + slot_col * 38.0)
+        pos_y = float(-589.0 + slot_row * 38.0)
         achr_subs: list[tuple[bytes, bytes]] = [
             (b"EDID", _cstr(ref_edid)),
             (b"NAME", struct.pack("<I", actor_fid)),
-            (b"DATA", struct.pack("<6f", pos_x, pos_y, 0.0, 0.0, 0.0, 0.0)),
+            (b"DATA", struct.pack("<6f", pos_x, pos_y, 8.0, 0.0, 0.0, 0.0)),
         ]
-        achr_chunks.append(pack_record(b"ACHR", ref_fid, achr_subs, flags=0x00000400))
+        achr_chunks.append(pack_record(b"ACHR", ref_fid, achr_subs, flags=0x00000C00))
 
         migrant_manifest_slots.append(
             {
@@ -531,6 +540,7 @@ def build_sandbox_esp(
             (b"SNAM", struct.pack("<Ib3s", FID_FACT_BASE + 5, 0, b"\x00\x00\x00")),
             (b"VTCK", struct.pack("<I", int(res["vtck_rfid"]))),
             (b"TPLT", struct.pack("<I", int(res["stock_npc_rfid"]))),
+            (b"DPLT", struct.pack("<I", DPLT_MASTER_PACKAGE_LIST)),
             (b"RNAM", struct.pack("<I", int(res["race_rfid"]))),
             (b"AIDT", aidt_20),
             (b"PKID", struct.pack("<I", FID_PACK_BASE + 6)),
@@ -548,14 +558,15 @@ def build_sandbox_esp(
         ]
         npc_bytes_pre.append(pack_record(b"NPC_", r_actor_fid, r_subs))
 
-        r_pos_x = float((r_idx % 25) * 128)
-        r_pos_y = float(2560 + (r_idx // 25) * 128)
+        r_slot = MIGRANT_POOL_SIZE + r_idx
+        r_pos_x = float(-608.0 + (r_slot % 33) * 38.0)
+        r_pos_y = float(-589.0 + (r_slot // 33) * 38.0)
         r_achr_subs: list[tuple[bytes, bytes]] = [
             (b"EDID", _cstr(r_ref_edid)),
             (b"NAME", struct.pack("<I", r_actor_fid)),
-            (b"DATA", struct.pack("<6f", r_pos_x, r_pos_y, 0.0, 0.0, 0.0, 0.0)),
+            (b"DATA", struct.pack("<6f", r_pos_x, r_pos_y, 8.0, 0.0, 0.0, 0.0)),
         ]
-        achr_chunks.append(pack_record(b"ACHR", r_ref_fid, r_achr_subs, flags=0x00000400))
+        achr_chunks.append(pack_record(b"ACHR", r_ref_fid, r_achr_subs, flags=0x00000C00))
 
         resident_manifest.append(
             {
@@ -605,7 +616,13 @@ def build_sandbox_esp(
 
     # 5. Interior Holding CELL (0x01000950) + Persistent Marker REFRs + 300 Persistent Disabled ACHRs
     ref_cell = cell_by_fid.get(0x001037E7) or cell_by_fid[0x00032AE7]
-    xcll_bytes = next((sd for st, sd in ref_cell["subs"] if st == b"XCLL"), b"\x00" * 92)
+    xcll_raw = next((sd for st, sd in ref_cell["subs"] if st == b"XCLL"), b"\x00" * 92)
+    if len(xcll_raw) >= 4:
+        # Ensure ambient RGB is softly lit so HoldingCell has usable ambient visibility
+        ar, ag, ab, aa = max(56, xcll_raw[0]), max(56, xcll_raw[1]), max(64, xcll_raw[2]), xcll_raw[3]
+        xcll_bytes = bytes([ar, ag, ab, aa]) + xcll_raw[4:]
+    else:
+        xcll_bytes = xcll_raw
     cell_subs: list[tuple[bytes, bytes]] = [
         (b"EDID", _cstr("SkyLive_HoldingCell")),
         (b"FULL", _cstr("Убежище путников SkyLive")),
@@ -623,7 +640,7 @@ def build_sandbox_esp(
         [
             (b"EDID", _cstr("SkyLive_HoldingMarker")),
             (b"NAME", struct.pack("<I", STAT_XMARKER_HEADING)),
-            (b"DATA", struct.pack("<6f", 0.0, 0.0, 0.0, 0.0, 0.0, 0.0)),
+            (b"DATA", struct.pack("<6f", 0.0, 0.0, 8.0, 0.0, 0.0, 0.0)),
         ],
         flags=0x00000400,
     )
@@ -633,11 +650,30 @@ def build_sandbox_esp(
         [
             (b"EDID", _cstr("SkyLive_HoldingCOCMarker")),
             (b"NAME", struct.pack("<I", STAT_COC_MARKER_HEADING)),
-            (b"DATA", struct.pack("<6f", 0.0, -128.0, 0.0, 0.0, 0.0, 0.0)),
+            (b"DATA", struct.pack("<6f", 0.0, -128.0, 8.0, 0.0, 0.0, 0.0)),
         ],
         flags=0x00000400,
     )
-    persistent_children_bytes = marker_holding + marker_coc + b"".join(achr_chunks)
+    floor_chunks: list[bytes] = []
+    floor_idx = 0
+    for gx in (-1, 0, 1):
+        for gy in (-1, 0, 1):
+            floor_idx += 1
+            floor_fid = FID_REFR_FLOOR_BASE + (floor_idx - 1)
+            floor_edid = f"SkyLive_HoldingFloor_{floor_idx:02d}"
+            floor_chunks.append(
+                pack_record(
+                    b"REFR",
+                    floor_fid,
+                    [
+                        (b"EDID", _cstr(floor_edid)),
+                        (b"NAME", struct.pack("<I", STAT_HOLDING_FLOOR)),
+                        (b"DATA", struct.pack("<6f", float(gx * 512.0), float(gy * 512.0), -4.0, 0.0, 0.0, 0.0)),
+                    ],
+                    flags=0x00000400,
+                )
+            )
+    persistent_children_bytes = marker_holding + marker_coc + b"".join(floor_chunks) + b"".join(achr_chunks)
     cell_grup_bytes = pack_interior_cell_grup(
         FID_CELL_HOLDING,
         cell_rec_bytes,
@@ -645,19 +681,45 @@ def build_sandbox_esp(
     )
 
     # 6. QUST Overrides + Controller
+    ussep_dnam_by_fid: dict[int, bytes] = {}
+    ussep_esp = Path(data_dir) / "unofficial skyrim special edition patch.esp"
+    if not ussep_esp.is_file():
+        ussep_esp = Path(data_dir) / "Unofficial Skyrim Special Edition Patch.esp"
+    if ussep_esp.is_file():
+        try:
+            ussep_recs = scan_plugin_records(ussep_esp, {"QUST"})
+            for uq in ussep_recs.get("QUST", []):
+                ufid = int(uq["fid"]) & 0x00FFFFFF
+                for st, sd in uq["subs"]:
+                    if st == b"DNAM" and len(sd) >= 4:
+                        ussep_dnam_by_fid[ufid] = sd
+                        break
+        except Exception:
+            ussep_dnam_by_fid = {}
+
     qust_chunks: list[bytes] = []
     suppressed_manifest: list[dict[str, Any]] = []
 
     for qfid in SILENCE_AND_DEESSENTIALIZE_QUSTS:
         rec = qust_by_fid[qfid]
-        qust_chunks.append(patch_quest_override(rec, strings_tbl, dlstrings_tbl, clear_start_game=True))
+        qust_chunks.append(
+            patch_quest_override(
+                rec, strings_tbl, dlstrings_tbl, clear_start_game=True,
+                ussep_dnam=ussep_dnam_by_fid.get(qfid),
+            )
+        )
         suppressed_manifest.append(
             {"edid": rec["edid"], "form_id": f"0x{qfid:08X}", "action": "cleared_start_game_and_essential_aliases"}
         )
 
     for qfid in DEESSENTIALIZE_ALIAS_ONLY_QUSTS:
         rec = qust_by_fid[qfid]
-        qust_chunks.append(patch_quest_override(rec, strings_tbl, dlstrings_tbl, clear_start_game=False))
+        qust_chunks.append(
+            patch_quest_override(
+                rec, strings_tbl, dlstrings_tbl, clear_start_game=False,
+                ussep_dnam=ussep_dnam_by_fid.get(qfid),
+            )
+        )
         suppressed_manifest.append(
             {"edid": rec["edid"], "form_id": f"0x{qfid:08X}", "action": "cleared_essential_aliases_only"}
         )

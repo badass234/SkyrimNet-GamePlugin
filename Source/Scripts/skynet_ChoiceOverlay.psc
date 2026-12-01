@@ -102,9 +102,9 @@ Event OnUpdate()
     If _dialogueViewOpen || _uiVoiceActive || _lastObservedRecording
         RegisterForSingleUpdate(0.25)
     ElseIf HasAnyHeldActor()
-        RegisterForSingleUpdate(1.0)
+        RegisterForSingleUpdate(0.4)
     Else
-        RegisterForSingleUpdate(1.5)
+        RegisterForSingleUpdate(0.6)
     EndIf
 EndEvent
 
@@ -236,10 +236,13 @@ Function RegisterVoiceHoldKeys()
     Int vkRecord = SkyrimNetApi.GetConfigInt("Hotkey", "recordSpeech", 115)
     Int vkDirect = SkyrimNetApi.GetConfigInt("Hotkey", "voiceDirectInput", 79)
     Int vkTrans = SkyrimNetApi.GetConfigInt("Hotkey", "voiceDialogueTransform", 118)
+    Int vkText = SkyrimNetApi.GetConfigInt("Hotkey", "textInput", 112)
 
     _dxRecordSpeech = VkToDxScanCode(vkRecord)
     _dxDirectInput = VkToDxScanCode(vkDirect)
     _dxTransform = VkToDxScanCode(vkTrans)
+    Int dxText = VkToDxScanCode(vkText)
+    StorageUtil.SetIntValue(None, "SN_ConvoHold_DxText", dxText)
 
     If _dxRecordSpeech > 0
         RegisterForKey(_dxRecordSpeech)
@@ -249,6 +252,12 @@ Function RegisterVoiceHoldKeys()
     EndIf
     If _dxTransform > 0 && _dxTransform != _dxRecordSpeech && _dxTransform != _dxDirectInput
         RegisterForKey(_dxTransform)
+    EndIf
+    If dxText > 0 && dxText != _dxRecordSpeech && dxText != _dxDirectInput && dxText != _dxTransform
+        RegisterForKey(dxText)
+    EndIf
+    If DX_TOGGLE_CLASSIC > 0
+        RegisterForKey(DX_TOGGLE_CLASSIC)
     EndIf
 EndFunction
 
@@ -267,7 +276,7 @@ EndFunction
 
 Float Function GetReleaseDistance()
     If IsWhisperModeActive()
-        Return 420.0
+        Return 550.0
     EndIf
     Return 650.0
 EndFunction
@@ -320,12 +329,44 @@ Bool Function HasAnyHeldActor()
     Return False
 EndFunction
 
+Package Function GetHoldWaitPackage()
+    Return Game.GetFormFromFile(0x0005DA58, "SeverActions.esp") as Package
+EndFunction
+
+Function ApplyConversationFacing(Actor akActor, Actor akPlayer, Bool abInitial)
+    If !akActor || !akPlayer
+        Return
+    EndIf
+    If akActor.GetSitState() == 0 && akActor.GetSleepState() == 0 && !akActor.IsSwimming() && !akActor.IsOnMount()
+        Float dh = akActor.GetHeadingAngle(akPlayer)
+        Float threshold = 30.0
+        If abInitial
+            threshold = 18.0
+        EndIf
+        If Math.Abs(dh) > threshold
+            Float newZ = akActor.GetAngleZ() + dh
+            If newZ < 0.0
+                newZ += 360.0
+            ElseIf newZ >= 360.0
+                newZ -= 360.0
+            EndIf
+            akActor.SetAngle(0.0, 0.0, newZ)
+        EndIf
+    EndIf
+    akActor.SetHeadTracking(True)
+    akActor.SetLookAt(akPlayer, False)
+EndFunction
+
 Function ReleaseAllPersistedHolds()
+    Package waitPkg = GetHoldWaitPackage()
     Int n = StorageUtil.FormListCount(None, KEY_HELD_LIST)
     Int i = 0
     While i < n
         Actor a = StorageUtil.FormListGet(None, KEY_HELD_LIST, i) as Actor
         If a
+            If waitPkg
+                ActorUtil.RemovePackageOverride(a, waitPkg)
+            EndIf
             a.SetDontMove(False)
             a.ClearLookAt()
             SkyrimNetApi.ReleaseHeldPackages(a, HOLD_OWNER)
@@ -344,6 +385,10 @@ Function ReleaseSlot(Int aiSlot)
     _heldActors[aiSlot] = None
     _heldUntil[aiSlot] = 0.0
     If a
+        Package waitPkg = GetHoldWaitPackage()
+        If waitPkg
+            ActorUtil.RemovePackageOverride(a, waitPkg)
+        EndIf
         a.SetDontMove(False)
         a.ClearLookAt()
         SkyrimNetApi.ReleaseHeldPackages(a, HOLD_OWNER)
@@ -357,9 +402,14 @@ Function ReleaseHeldActor(Actor akActor)
     If idx >= 0
         ReleaseSlot(idx)
     ElseIf akActor
+        Package waitPkg = GetHoldWaitPackage()
+        If waitPkg
+            ActorUtil.RemovePackageOverride(akActor, waitPkg)
+        EndIf
         akActor.SetDontMove(False)
         akActor.ClearLookAt()
         SkyrimNetApi.ReleaseHeldPackages(akActor, HOLD_OWNER)
+        akActor.EvaluatePackage()
         StorageUtil.FormListRemove(None, KEY_HELD_LIST, akActor, True)
     EndIf
 EndFunction
@@ -373,8 +423,7 @@ Function HoldConversationActor(Actor akActor)
     Int existing = FindHeldSlot(akActor)
     If existing >= 0
         _heldUntil[existing] = until
-        akActor.SetDontMove(True)
-        akActor.SetLookAt(player, False)
+        ApplyConversationFacing(akActor, player, False)
         Return
     EndIf
 
@@ -403,10 +452,15 @@ Function HoldConversationActor(Actor akActor)
     _heldActors[freeIdx] = akActor
     _heldUntil[freeIdx] = until
     StorageUtil.FormListAdd(None, KEY_HELD_LIST, akActor, False)
-    SkyrimNetApi.HoldPackages(akActor, HOLD_OWNER)
-    akActor.SetDontMove(True)
-    akActor.SetLookAt(player, False)
-    akActor.EvaluatePackage()
+    Package waitPkg = GetHoldWaitPackage()
+    If waitPkg
+        ActorUtil.AddPackageOverride(akActor, waitPkg, 95, 1)
+        akActor.EvaluatePackage()
+    Else
+        akActor.SetDontMove(True)
+        akActor.EvaluatePackage()
+    EndIf
+    ApplyConversationFacing(akActor, player, True)
 EndFunction
 
 Bool Function IsIntentionalMovementPackage(String asPkg)
@@ -426,10 +480,10 @@ Actor Function FindVoiceTarget()
     EndIf
     Bool whisper = IsWhisperModeActive()
     Float maxCross = 910.0
-    Float maxScan = 420.0
+    Float maxScan = 520.0
     If whisper
-        maxCross = 380.0
-        maxScan = 325.0
+        maxCross = 550.0
+        maxScan = 420.0
     EndIf
 
     Actor cross = Game.GetCurrentCrosshairRef() as Actor
@@ -449,13 +503,17 @@ Actor Function FindVoiceTarget()
         If CanHoldActor(a)
             Float d = player.GetDistance(a)
             If d <= maxScan
-                Float score = d
-                If a.GetDialogueTarget() == player
-                    score = d - 200.0
-                EndIf
-                If score < bestScore
-                    bestScore = score
-                    best = a
+                Float ang = Math.Abs(player.GetHeadingAngle(a))
+                Bool talkingToMe = (a.GetDialogueTarget() == player)
+                If talkingToMe || ang <= 95.0
+                    Float score = d + ang * 8.0
+                    If talkingToMe
+                        score -= 250.0
+                    EndIf
+                    If score < bestScore
+                        bestScore = score
+                        best = a
+                    EndIf
                 EndIf
             EndIf
         EndIf
@@ -479,8 +537,7 @@ Function OnVoiceActivityDetected(Actor akExplicitTarget)
             If a
                 If CanHoldActor(a) && a.GetParentCell() == pCell && player.GetDistance(a) <= maxDist
                     _heldUntil[i] = until
-                    a.SetDontMove(True)
-                    a.SetLookAt(player, False)
+                    ApplyConversationFacing(a, player, False)
                 Else
                     ReleaseSlot(i)
                 EndIf
@@ -518,8 +575,9 @@ Event OnSkyrimNetDialogueSignal(String eventName, String strArg, Float numArg, F
     Bool alreadyHeld = (FindHeldSlot(spk) >= 0)
     Float dist = player.GetDistance(spk)
     Bool recentVoice = ((Utility.GetCurrentRealTime() - _lastVoiceSignalTime) <= 75.0 && dist <= GetReleaseDistance())
+    Bool targetIsPlayer = (spk.GetDialogueTarget() == player && dist <= GetReleaseDistance())
     Bool whisperClose = (IsWhisperModeActive() && dist <= 325.0 && (spk == (Game.GetCurrentCrosshairRef() as Actor) || spk.GetDialogueTarget() == player))
-    If alreadyHeld || UI.IsMenuOpen("Dialogue Menu") || recentVoice || whisperClose
+    If alreadyHeld || UI.IsMenuOpen("Dialogue Menu") || recentVoice || targetIsPlayer || whisperClose
         HoldConversationActor(spk)
     EndIf
 EndEvent
@@ -543,6 +601,7 @@ Function TickConversationHold()
     Bool recording = SkyrimNetApi.IsRecordingInput()
     Bool queued = (SkyrimNetApi.GetSpeechQueueSize() > 0)
     Bool dlgOpen = UI.IsMenuOpen("Dialogue Menu")
+    Bool inMenu = Utility.IsInMenuMode()
 
     If recording
         OnVoiceActivityDetected(None)
@@ -562,11 +621,13 @@ Function TickConversationHold()
         If a
             If !CanHoldActor(a) || a.GetParentCell() != pCell || player.GetDistance(a) > maxDist
                 ReleaseSlot(i)
-            ElseIf recording || queued || dlgOpen || _dialogueViewOpen
-                _heldUntil[i] = now + 300.0
-                a.SetDontMove(True)
+            ElseIf recording || queued || dlgOpen || _dialogueViewOpen || inMenu
+                _heldUntil[i] = now + GetHoldDuration()
+                ApplyConversationFacing(a, player, False)
             ElseIf now >= _heldUntil[i]
                 ReleaseSlot(i)
+            Else
+                ApplyConversationFacing(a, player, False)
             EndIf
         EndIf
         i += 1
@@ -970,7 +1031,8 @@ String Function ExtractJsonObject(String asText)
 EndFunction
 
 Event OnKeyDown(Int keyCode)
-    If keyCode > 0 && (keyCode == _dxRecordSpeech || keyCode == _dxDirectInput || keyCode == _dxTransform)
+    Int dxText = StorageUtil.GetIntValue(None, "SN_ConvoHold_DxText", 59)
+    If keyCode > 0 && (keyCode == _dxRecordSpeech || keyCode == _dxDirectInput || keyCode == _dxTransform || keyCode == dxText)
         OnVoiceActivityDetected(None)
         Return
     EndIf

@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <cmath>
 #include <format>
 #include <fstream>
 #include <sstream>
@@ -120,37 +121,37 @@ std::string build_destiny_save_id(
 
 const std::vector<DeityInfo>& build_base_registry() {
     static const std::vector<DeityInfo> kBase = {
-        {"akatosh", "Akatosh", "Акатош", "femalecondescending", false},
-        {"arkay", "Arkay", "Аркей", "femalecondescending", false},
-        {"auriel", "Auriel", "Ауриэль", "femalecondescending", false},
+        {"akatosh", "Akatosh", "Акатош", "malecondescending", false},
+        {"arkay", "Arkay", "Аркей", "malecondescending", false},
+        {"auriel", "Auriel", "Ауриэль", "malecondescending", false},
         {"azura", "Azura", "Азура", "femalecondescending", false},
         {"boethiah", "Boethiah", "Боэтия", "femalecondescending", false},
-        {"clavicus_vile", "Clavicus Vile", "Клавикус Вайл", "femalecondescending", false},
+        {"clavicus_vile", "Clavicus Vile", "Клавикус Вайл", "malecondescending", false},
         {"dibella", "Dibella", "Дибелла", "femalecondescending", false},
-        {"hermaeus_mora", "Hermaeus Mora", "Хермеус Мора", "femalecondescending", false},
-        {"hircine", "Hircine", "Хирсин", "femalecondescending", false},
-        {"julianos", "Julianos", "Юлианос", "femalecondescending", false},
-        {"jyggalag", "Jyggalag", "Джиггалаг", "femalecondescending", false},
+        {"hermaeus_mora", "Hermaeus Mora", "Хермеус Мора", "malecondescending", false},
+        {"hircine", "Hircine", "Хирсин", "malecondescending", false},
+        {"julianos", "Julianos", "Юлианос", "malecondescending", false},
+        {"jyggalag", "Jyggalag", "Джиггалаг", "malecondescending", false},
         {"kynareth", "Kynareth", "Кинарет", "femalecondescending", false},
-        {"magnus", "Magnus", "Магнус", "femalecondescending", false},
-        {"malacath", "Malacath", "Малакат", "femalecondescending", false},
+        {"magnus", "Magnus", "Магнус", "malecondescending", false},
+        {"malacath", "Malacath", "Малакат", "malecondescending", false},
         {"mara", "Mara", "Мара", "femalecondescending", false},
-        {"mehrunes_dagon", "Mehrunes Dagon", "Мехрунес Дагон", "femalecondescending", false},
+        {"mehrunes_dagon", "Mehrunes Dagon", "Мехрунес Дагон", "malecondescending", false},
         {"mephala", "Mephala", "Мефала", "femalecondescending", false},
         {"meridia", "Meridia", "Меридия", "femalecondescending", false},
-        {"molag_bal", "Molag Bal", "Молаг Бал", "femalecondescending", false},
+        {"molag_bal", "Molag Bal", "Молаг Бал", "malecondescending", false},
         {"namira", "Namira", "Намира", "femalecondescending", false},
         {"nocturnal", "Nocturnal", "Ноктюрнал", "femalecondescending", false},
-        {"peryite", "Peryite", "Периит", "femalecondescending", false},
-        {"sanguine", "Sanguine", "Сангвин", "femalecondescending", false},
-        {"sheogorath", "Sheogorath", "Шеогорат", "femalecondescending", false},
-        {"shor", "Shor", "Шор", "femalecondescending", false},
-        {"sithis", "Sithis", "Ситис", "femalecondescending", false},
-        {"stendarr", "Stendarr", "Стандарр", "femalecondescending", false},
-        {"talos", "Talos", "Талос", "femalecondescending", false},
+        {"peryite", "Peryite", "Периит", "malecondescending", false},
+        {"sanguine", "Sanguine", "Сангвин", "malecondescending", false},
+        {"sheogorath", "Sheogorath", "Шеогорат", "malecondescending", false},
+        {"shor", "Shor", "Шор", "malecondescending", false},
+        {"sithis", "Sithis", "Ситис", "malecondescending", false},
+        {"stendarr", "Stendarr", "Стандарр", "malecondescending", false},
+        {"talos", "Talos", "Талос", "malecondescending", false},
         {"vaermina", "Vaermina", "Ваэрмина", "femalecondescending", false},
-        {"yffre", "Yffre", "И'ффре", "femalecondescending", false},
-        {"zenithar", "Zenithar", "Зенитар", "femalecondescending", false},
+        {"yffre", "Yffre", "И'ффре", "malecondescending", false},
+        {"zenithar", "Zenithar", "Зенитар", "malecondescending", false},
     };
     return kBase;
 }
@@ -159,26 +160,26 @@ const std::vector<DeityInfo>& build_all_registry() {
     static const std::vector<DeityInfo> kAll = [] {
         std::vector<DeityInfo> v = build_base_registry();
         const std::vector<DeityInfo> rare = {
-            {"syrabane", "Syrabane", "Сирабейн", "femalecondescending", true},
-            {"phynaster", "Phynaster", "Финастер", "femalecondescending", true},
-            {"trinimac", "Trinimac", "Тринимак", "femalecondescending", true},
-            {"xarxes", "Xarxes", "Зарксес", "femalecondescending", true},
-            {"zen", "Z'en", "З'ен", "femalecondescending", true},
-            {"tall_papa", "Tall Papa", "Высокий Папа", "femalecondescending", true},
-            {"hoon_ding", "HoonDing", "ХунДинг", "femalecondescending", true},
-            {"ebonarm", "Ebonarm", "Эбонарм", "femalecondescending", true},
-            {"baan_dar", "Baan Dar", "Баан Дар", "femalecondescending", true},
-            {"rajhin", "Rajhin", "Раджин", "femalecondescending", true},
+            {"syrabane", "Syrabane", "Сирабейн", "malecondescending", true},
+            {"phynaster", "Phynaster", "Финастер", "malecondescending", true},
+            {"trinimac", "Trinimac", "Тринимак", "malecondescending", true},
+            {"xarxes", "Xarxes", "Зарксес", "malecondescending", true},
+            {"zen", "Z'en", "З'ен", "malecondescending", true},
+            {"tall_papa", "Tall Papa", "Высокий Папа", "malecondescending", true},
+            {"hoon_ding", "HoonDing", "ХунДинг", "malecondescending", true},
+            {"ebonarm", "Ebonarm", "Эбонарм", "malecondescending", true},
+            {"baan_dar", "Baan Dar", "Баан Дар", "malecondescending", true},
+            {"rajhin", "Rajhin", "Раджин", "malecondescending", true},
             {"morwha", "Morwha", "Морва", "femalecondescending", true},
-            {"totems", "The Old Ways", "Древние Пути", "femalecondescending", true},
-            {"riddle_thar", "Riddle'Thar", "Риддл'Тар", "femalecondescending", true},
-            {"satakal", "Satakal", "Сатакал", "femalecondescending", true},
-            {"sai", "Sai", "Сай", "femalecondescending", true},
+            {"totems", "The Old Ways", "Древние Пути", "malecondescending", true},
+            {"riddle_thar", "Riddle'Thar", "Риддл'Тар", "malecondescending", true},
+            {"satakal", "Satakal", "Сатакал", "malecondescending", true},
+            {"sai", "Sai", "Сай", "malecondescending", true},
             {"leki", "Leki", "Леки", "femalecondescending", true},
-            {"the_hist", "The Hist", "Хист", "femalecondescending", true},
+            {"the_hist", "The Hist", "Хист", "malecondescending", true},
             {"st_alessia", "St. Alessia", "Святая Алессия", "femalecondescending", true},
-            {"mannimarco", "Mannimarco", "Маннимарко", "femalecondescending", true},
-            {"the_all_maker", "The All-Maker", "Создатель Всего", "femalecondescending", true},
+            {"mannimarco", "Mannimarco", "Маннимарко", "malecondescending", true},
+            {"the_all_maker", "The All-Maker", "Создатель Всего", "malecondescending", true},
             {"the_magna_ge", "The Magna-Ge", "Магна-Ге", "femalecondescending", true},
         };
         v.insert(v.end(), rare.begin(), rare.end());
@@ -424,12 +425,38 @@ void PatronVoiceController::set_overlay_entities(std::unordered_map<std::string,
     overlay_deity_to_entity_ = std::move(overlay_deity_to_entity);
 }
 
+void PatronVoiceController::update_config(const BridgeConfig& cfg) {
+    config_.enable_patron_voice = cfg.enable_patron_voice;
+    config_.patron_answer_solitude_speech = cfg.patron_answer_solitude_speech;
+    config_.patron_whisper_min_minutes = std::max<uint32_t>(1U, cfg.patron_whisper_min_minutes);
+    config_.patron_whisper_max_minutes = std::max<uint32_t>(
+        config_.patron_whisper_min_minutes, cfg.patron_whisper_max_minutes);
+    config_.patron_dialog_window_seconds = std::max<uint32_t>(1U, cfg.patron_dialog_window_seconds);
+    config_.patron_anchor_cooldown_minutes = cfg.patron_anchor_cooldown_minutes;
+    config_.patron_solitude_radius = cfg.patron_solitude_radius;
+    config_.patron_interrupt_npc_radius = cfg.patron_interrupt_npc_radius;
+    config_.patron_effect_normal = cfg.patron_effect_normal;
+    config_.patron_effect_apostate = cfg.patron_effect_apostate;
+
+    if (state_.initialized) {
+        const uint64_t min_sec = static_cast<uint64_t>(config_.patron_whisper_min_minutes) * 60ULL;
+        const uint64_t max_sec = static_cast<uint64_t>(config_.patron_whisper_max_minutes) * 60ULL;
+        if (state_.next_whisper_delay_sec < min_sec || state_.next_whisper_delay_sec > max_sec) {
+            state_.next_whisper_delay_sec = std::clamp(state_.next_whisper_delay_sec, min_sec, max_sec);
+        }
+    }
+}
+
 void PatronVoiceController::reset(bool is_loaded_save) {
     state_ = PatronPersistState{};
     is_loaded_save_ = is_loaded_save;
     rare_npc_registered_ = false;
     window_open_ = false;
     has_grace_start_ = false;
+    prev_paused_ = false;
+    has_last_step_tp_ = false;
+    last_step_tp_ = {};
+    window_idle_sec_ = 0.0;
     grace_start_tp_ = {};
     last_whisper_tp_ = now();
     has_anchor_triggered_ = false;
@@ -450,6 +477,9 @@ void PatronVoiceController::reset(bool is_loaded_save) {
 void PatronVoiceController::restore_state(const PatronPersistState& state, bool is_loaded_save) {
     reset(is_loaded_save);
     state_ = state;
+    if (!std::isfinite(state_.whisper_elapsed_sec) || state_.whisper_elapsed_sec < 0.0) {
+        state_.whisper_elapsed_sec = 0.0;
+    }
     if (state_.initialized) {
         if (state_.next_whisper_delay_sec == 0) {
             state_.next_whisper_delay_sec = sample_whisper_delay_sec();
@@ -568,9 +598,22 @@ uint64_t PatronVoiceController::sample_whisper_delay_sec() const {
 
 std::string PatronVoiceController::select_cue_ru(
     std::string_view trigger_kind,
-    const PlayerContextSnapshot& player
+    const PlayerContextSnapshot& player,
+    std::string_view nearest_live_event_ru
 ) const {
     const auto faith = static_cast<PatronFaithState>(state_.faith_state);
+    const DeityInfo* pinfo = find_deity_info(state_.patron_deity_key);
+    const bool is_female_deity = pinfo ? (pinfo->default_voice_id == "femalecondescending") : false;
+    const std::string_view deity_nom = is_female_deity ? "богиня" : "покровитель";
+    const std::string_view deity_gen = is_female_deity ? "богини" : "покровителя";
+    const std::string_view deity_pron = is_female_deity ? "она" : "он";
+    const std::string_view deity_past_verb = is_female_deity ? "приняла" : "принял";
+    const std::string_view deity_forgot_verb = is_female_deity ? "забыла" : "забыл";
+    const std::string_view deity_dat_pron = is_female_deity ? "ей" : "ему";
+    const std::string live_tail = (!nearest_live_event_ru.empty() && faith != PatronFaithState::Apostate)
+        ? std::format(" Также до твоих мыслей долетает живое эхо мира SkyLive: {}.", nearest_live_event_ru)
+        : std::string{};
+
     if (hints_match_current_patron()) {
         std::string hint_cue;
         switch (faith) {
@@ -580,7 +623,7 @@ std::string PatronVoiceController::select_cue_ru(
             case PatronFaithState::Apostate: hint_cue = hints_.cue_apostate_ru; break;
         }
         if (!hint_cue.empty()) {
-            return hint_cue;
+            return hint_cue + live_tail;
         }
     }
 
@@ -597,81 +640,114 @@ std::string PatronVoiceController::select_cue_ru(
             rival_ru = rinfo->display_name_ru;
         }
         return std::format(
-            "Холодный, режущий голос богини {} звучит в твоей голове без тени жалости: "
-            "ты {} ей и склонил{} колени перед чужим алтарём ({}). "
-            "Пока на тебе печать измены, она отказывает тебе в любой помощи, в каждом намёке на путь "
+            "Холодный, режущий голос {} {} звучит в твоей голове без тени жалости: "
+            "ты {} {} и склонил{} колени перед чужим алтарём ({}). "
+            "Пока на тебе печать измены, {} отказывает тебе в любой помощи, в каждом намёке на путь "
             "и в единой крупице забытого прошлого — жди расплаты и искупления.",
+            deity_gen,
             goddess_ru,
             player.is_female ? "изменила" : "изменил",
+            deity_dat_pron,
             player.is_female ? "а" : "",
-            rival_ru.empty() ? "иной покровительницы" : rival_ru
+            rival_ru.empty() ? "иного покровителя" : rival_ru,
+            deity_pron
         );
     }
 
     if (faith == PatronFaithState::Abandoned) {
         return std::format(
-            "Далёкий, отстранённый шёпот богини {} касается памяти среди {}: "
-            "обеты брошены, тепло очага остыло, и лишь старые привычки тела ещё помнят то, от чего ты {}.",
+            "Далёкий, отстранённый шёпот {} {} касается памяти среди {}: "
+            "обеты брошены, тепло очага остыло, и лишь старые привычки тела ещё помнят то, от чего ты {}.{}",
+            deity_gen,
             goddess_ru,
             loc_phrase,
-            player.is_female ? "отвернулась" : "отвернулся"
+            player.is_female ? "отвернулась" : "отвернулся",
+            live_tail
         );
     }
 
     if (faith == PatronFaithState::Faithful) {
         if (state_.ever_betrayed) {
             return std::format(
-                "Голос богини {} сдержан и колюч, словно лёд под золой: "
-                "она приняла твоё возвращение и видит {}, но прошлую измену не забыла. "
-                "Вспомни старый след, пока он ещё не выветрился.",
+                "Голос {} {} сдержан и колюч, словно лёд под золой: "
+                "{} {} твоё возвращение и видит {}, но прошлую измену не {}. "
+                "Вспомни старый след, пока он ещё не выветрился.{}",
+                deity_gen,
                 goddess_ru,
-                loc_phrase
+                deity_pron,
+                deity_past_verb,
+                loc_phrase,
+                deity_forgot_verb,
+                live_tail
             );
         }
         if (trigger_kind == "solitude_speech") {
             return std::format(
-                "Когда в округе нет чужих ушей, богиня {} тихо откликается на твои слова: "
-                "прислушайся к собственной дрожи в руках и к тому, зачем судьба привела тебя в {}.",
+                "Когда в округе нет чужих ушей, {} {} тихо откликается на твои слова: "
+                "прислушайся к собственной дрожи в руках и к тому, зачем судьба привела тебя в {}.{}",
+                deity_nom,
                 goddess_ru,
-                loc_phrase
+                loc_phrase,
+                live_tail
             );
         }
         if (trigger_kind == "anchor") {
             return std::format(
-                "В камне и воздухе {} дрожит старое эхо — богиня {} напоминает, "
-                "что твои пальцы знают эту дорогу лучше, чем твой разум.",
+                "В камне и воздухе {} дрожит старое эхо — {} {} напоминает, "
+                "что твои пальцы знают эту дорогу лучше, чем твой разум.{}",
                 loc_phrase,
-                goddess_ru
+                deity_nom,
+                goddess_ru,
+                live_tail
             );
         }
         return std::format(
-            "В тишине, где никто не слышит, богиня {} касается твоих мыслей: "
-            "вглядись в собственные шрамы и привычки — за ними прячется нить твоей прежней жизни.",
-            goddess_ru
+            "В тишине, где никто не слышит, {} {} касается твоих мыслей: "
+            "вглядись в собственные шрамы и привычки — за ними прячется нить твоей прежней жизни.{}",
+            deity_nom,
+            goddess_ru,
+            live_tail
         );
     }
 
     // Unaligned
     if (trigger_kind == "solitude_speech") {
         return std::format(
-            "На твои слова в пустоте неожиданно отзывается неведомый голос богини {}: "
-            "ты не звал{} её, но она давно наблюдает за тем, как ты идёшь вслепую сквозь {}.",
+            "На твои слова в пустоте неожиданно отзывается неведомый голос {} {}: "
+            "ты не звал{} его, но {} давно наблюдает за тем, как ты идёшь вслепую сквозь {}.{}",
+            deity_gen,
             goddess_ru,
             player.is_female ? "а" : "",
-            loc_phrase
+            deity_pron,
+            loc_phrase,
+            live_tail
         );
     }
     return std::format(
-        "Тихий незваный шёпот богини {} просачивается в мысли сквозь {}: "
-        "ты не помнишь своего прошлого, но кто-то за твоей спиной помнит его до мельчайшей трещины.",
+        "Тихий незваный шёпот {} {} просачивается в мысли сквозь {}: "
+        "ты не помнишь своего прошлого, но кто-то за твоей спиной помнит его до мельчайшей трещины.{}",
+        deity_gen,
         goddess_ru,
-        loc_phrase
+        loc_phrase,
+        live_tail
     );
 }
 
 PatronStepOutput PatronVoiceController::step(const PatronStepInput& in) {
     PatronStepOutput out;
     const auto cur_now = now();
+
+    double dt_sec = 0.0;
+    if (has_last_step_tp_) {
+        dt_sec = std::max(0.0, std::chrono::duration<double>(cur_now - last_step_tp_).count());
+    }
+    has_last_step_tp_ = true;
+    last_step_tp_ = cur_now;
+
+    const bool paused =
+        in.player.blocking_menu_open || in.player.race_menu_open || in.player.message_box_open;
+    const bool count_elapsed = !prev_paused_;
+    prev_paused_ = paused;
 
     auto update_prev_speech = [&]() {
         if (in.speech.valid) {
@@ -684,11 +760,14 @@ PatronStepOutput PatronVoiceController::step(const PatronStepInput& in) {
     if (!config_.enable_patron_voice) {
         if (window_open_) {
             window_open_ = false;
+            window_idle_sec_ = 0.0;
             out.hold_changed = true;
             out.hold_value = false;
             out.hold_deity_key = state_.patron_deity_key;
             out.need_disable_patron_entity = true;
             out.disable_entity_name = state_.patron_entity_name;
+            out.need_clear_voice_effect = true;
+            out.clear_voice_effect_entity_name = state_.patron_entity_name;
         }
         update_prev_speech();
         return out;
@@ -828,7 +907,7 @@ PatronStepOutput PatronVoiceController::step(const PatronStepInput& in) {
                 next_betrayed = true;
                 next_rival = curr_ws;
             }
-        } else {
+        } else if (!in.wintersun.is_committed) {
             next_rival.clear();
             if (state_.origin == static_cast<uint8_t>(PatronOrigin::RandomUnaligned) &&
                 state_.faith_state == static_cast<uint8_t>(PatronFaithState::Unaligned) &&
@@ -893,29 +972,44 @@ PatronStepOutput PatronVoiceController::step(const PatronStepInput& in) {
     if (window_open_) {
         const bool interrupt_close =
             in.player.in_combat ||
+            in.player.dialogue_menu_open ||
             in.player.nearby_npcs_interrupt > 0 ||
             is_lal_prison_context(in.player);
-        const auto window_dur = std::chrono::seconds(std::max<uint32_t>(1U, config_.patron_dialog_window_seconds));
-        const bool timeout_close = (cur_now - window_last_activity_tp_) >= window_dur;
-
-        if (interrupt_close || timeout_close) {
-            window_open_ = false;
-            out.hold_changed = true;
-            out.hold_value = false;
-            out.hold_deity_key = state_.patron_deity_key;
-            out.need_disable_patron_entity = true;
-            out.disable_entity_name = state_.patron_entity_name;
-        } else if (in.speech.valid) {
+        bool active_now = false;
+        if (in.speech.valid) {
             const bool active_speech = (in.speech.speech_queue_size > 0) || in.speech.is_recording_input;
             const bool audio_ended =
                 (prev_speech_queue_size_ > 0 && in.speech.speech_queue_size == 0) ||
                 (in.speech.ms_since_last_audio_ended < prev_ms_since_last_audio_ended_);
             if (active_speech || audio_ended || speech_finished) {
                 window_last_activity_tp_ = cur_now;
+                window_idle_sec_ = 0.0;
+                active_now = true;
             }
+        }
+        if (!active_now && count_elapsed) {
+            window_idle_sec_ += dt_sec;
+        }
+        const double window_limit_sec = static_cast<double>(std::max<uint32_t>(1U, config_.patron_dialog_window_seconds));
+        const bool timeout_close = window_idle_sec_ >= window_limit_sec;
+
+        if (interrupt_close || timeout_close) {
+            window_open_ = false;
+            window_idle_sec_ = 0.0;
+            out.hold_changed = true;
+            out.hold_value = false;
+            out.hold_deity_key = state_.patron_deity_key;
+            out.need_disable_patron_entity = true;
+            out.disable_entity_name = state_.patron_entity_name;
+            out.need_clear_voice_effect = true;
+            out.clear_voice_effect_entity_name = state_.patron_entity_name;
         }
         update_prev_speech();
         return out;
+    }
+
+    if (count_elapsed && state_.next_whisper_delay_sec > 0) {
+        state_.whisper_elapsed_sec += dt_sec;
     }
 
     // 5. Evaluate solitude & wake triggers while asleep
@@ -923,6 +1017,7 @@ PatronStepOutput PatronVoiceController::step(const PatronStepInput& in) {
         in.allow_wake &&
         !is_lal_prison_context(in.player) &&
         !in.player.blocking_menu_open &&
+        !in.player.dialogue_menu_open &&
         !in.player.race_menu_open &&
         !in.player.message_box_open &&
         !in.player.in_combat &&
@@ -948,7 +1043,7 @@ PatronStepOutput PatronVoiceController::step(const PatronStepInput& in) {
         }
     }
     if (trigger_kind.empty() &&
-        (cur_now - last_whisper_tp_) >= std::chrono::seconds(state_.next_whisper_delay_sec)) {
+        state_.whisper_elapsed_sec >= static_cast<double>(state_.next_whisper_delay_sec)) {
         trigger_kind = "ambient";
     }
 
@@ -966,7 +1061,7 @@ PatronStepOutput PatronVoiceController::step(const PatronStepInput& in) {
         out.register_spec.voice_id =
             (hints_match_current_patron() && !hints_.patron_voice_id.empty())
                 ? hints_.patron_voice_id
-                : (pinfo ? pinfo->default_voice_id : std::string("femalecondescending"));
+                : (pinfo ? pinfo->default_voice_id : std::string("malecondescending"));
         out.register_spec.conversation_mode = "private";
         out.register_spec.language = "ru";
         rare_npc_registered_ = true;
@@ -991,11 +1086,12 @@ PatronStepOutput PatronVoiceController::step(const PatronStepInput& in) {
         (state_.faith_state == static_cast<uint8_t>(PatronFaithState::Apostate))
             ? config_.patron_effect_apostate
             : config_.patron_effect_normal;
-    out.narration_cue_ru = select_cue_ru(trigger_kind, in.player);
+    out.narration_cue_ru = select_cue_ru(trigger_kind, in.player, in.nearest_live_event_ru);
 
     ++state_.whispers_delivered;
     state_.last_whisper_game_days = in.current_game_days;
     last_whisper_tp_ = cur_now;
+    state_.whisper_elapsed_sec = 0.0;
     state_.next_whisper_delay_sec = sample_whisper_delay_sec();
     if (trigger_kind == "anchor") {
         last_anchor_trigger_tp_ = cur_now;
@@ -1004,6 +1100,7 @@ PatronStepOutput PatronVoiceController::step(const PatronStepInput& in) {
     window_open_ = true;
     window_opened_tp_ = cur_now;
     window_last_activity_tp_ = cur_now;
+    window_idle_sec_ = 0.0;
 
     PatronPendingEvent wh_ev;
     wh_ev.kind = PatronPendingEvent::Kind::WhisperFired;

@@ -3,6 +3,8 @@
 #include "skylive_skse/bridge_config.hpp"
 #include "skylive_skse/cosave_codec.hpp"
 #include "skylive_skse/engine_backend.hpp"
+#include "skylive_skse/npc_sight.hpp"
+#include "skylive_skse/patron_voice.hpp"
 #include "skylive_skse/runtime_bridge.hpp"
 #include "skylive_skse/statue_proximity.hpp"
 
@@ -248,6 +250,10 @@ public:
     std::vector<skylive::skse::EngineFormKey> banished_stock_actors;
     uint32_t repair_calls = 0;
     size_t last_repair_batch_size = 0;
+    uint32_t sanitize_calls = 0;
+    bool last_sanitize_full_sweep = false;
+    std::vector<skylive::skse::EngineFormKey> last_sanitize_migrants;
+    size_t last_sanitize_swaps_size = 0;
 
     bool swap_stock_resident(const skylive::skse::ResidentSwapCommand& cmd) override {
         resident_swaps.push_back(cmd);
@@ -267,6 +273,84 @@ public:
         ++repair_calls;
         last_repair_batch_size = active_swaps.size();
         return static_cast<uint32_t>(active_swaps.size());
+    }
+
+    uint32_t sanitize_world_and_holding_actors(
+        const std::vector<skylive::skse::ResidentSwapCommand>& active_swaps,
+        const std::vector<skylive::skse::EngineFormKey>& active_migrant_refs,
+        bool force_full_sweep
+    ) override {
+        ++sanitize_calls;
+        last_sanitize_full_sweep = force_full_sweep;
+        last_sanitize_migrants = active_migrant_refs;
+        last_sanitize_swaps_size = active_swaps.size();
+        return static_cast<uint32_t>(active_migrant_refs.size());
+    }
+
+    double configured_solitude_radius = 0.0;
+    double configured_interrupt_radius = 0.0;
+    uint32_t configure_patron_radii_calls = 0;
+    skylive::skse::PlayerContextSnapshot player_context{};
+    skylive::skse::WintersunStateSnapshot wintersun_state{};
+    skylive::skse::SkyrimNetSpeechSnapshot skyrimnet_speech{};
+    std::vector<skylive::skse::VirtualNpcRegisterSpec> registered_virtual_npcs;
+    bool register_virtual_npc_succeeds = true;
+    struct PatronNarrationCall {
+        std::string entity_name;
+        std::string voice_effect_id;
+        std::string cue_ru;
+    };
+    std::vector<PatronNarrationCall> patron_narrations;
+    bool trigger_patron_narration_succeeds = true;
+    std::vector<std::string> cleared_voice_effects;
+    uint32_t rescue_calls = 0;
+    uint32_t deferred_pre_deceased_calls = 0;
+
+    bool rescue_player_from_holding_cell() override {
+        ++rescue_calls;
+        return false;
+    }
+
+    uint32_t process_deferred_pre_deceased() override {
+        ++deferred_pre_deceased_calls;
+        return 0;
+    }
+
+    bool clear_virtual_npc_voice_effect(const std::string& entity_name) override {
+        cleared_voice_effects.push_back(entity_name);
+        return true;
+    }
+
+    void configure_patron_radii(double solitude_radius, double interrupt_radius) override {
+        configured_solitude_radius = solitude_radius;
+        configured_interrupt_radius = interrupt_radius;
+        ++configure_patron_radii_calls;
+    }
+
+    skylive::skse::PlayerContextSnapshot query_player_context() override {
+        return player_context;
+    }
+
+    skylive::skse::WintersunStateSnapshot query_wintersun_state() override {
+        return wintersun_state;
+    }
+
+    skylive::skse::SkyrimNetSpeechSnapshot poll_skyrimnet_speech_state() override {
+        return skyrimnet_speech;
+    }
+
+    bool register_virtual_npc(const skylive::skse::VirtualNpcRegisterSpec& spec) override {
+        registered_virtual_npcs.push_back(spec);
+        return register_virtual_npc_succeeds;
+    }
+
+    bool trigger_patron_narration(
+        const std::string& entity_name,
+        const std::string& voice_effect_id,
+        const std::string& cue_ru
+    ) override {
+        patron_narrations.push_back(PatronNarrationCall{entity_name, voice_effect_id, cue_ru});
+        return trigger_patron_narration_succeeds;
     }
 };
 
@@ -1453,6 +1537,1084 @@ void test_s4_12_statue_reconciliation_races_and_registry_sanitize(const std::fil
     std::cout << "[PASS] S4-12: Active-list probe, in-flight race guard, retry rollback, and content-registry sanitize verified\n";
 }
 
+std::vector<skylive::JsonValue> read_jsonl_events(const std::filesystem::path& log_path) {
+    std::vector<skylive::JsonValue> out;
+    std::ifstream ifs(log_path);
+    std::string line;
+    while (std::getline(ifs, line)) {
+        if (!line.empty()) {
+            out.push_back(skylive::JsonValue::parse(line));
+        }
+    }
+    return out;
+}
+
+skylive::skse::PlayerContextSnapshot make_wilderness_player_ctx(
+    std::string_view cell_edid = "WhiterunExterior01",
+    std::string_view location_edid = "WhiterunHoldLocation",
+    std::string_view location_ru = "Владение Вайтран"
+) {
+    skylive::skse::PlayerContextSnapshot ctx;
+    ctx.valid = true;
+    ctx.player_name = "Эйла";
+    ctx.player_race_edid = "NordRace";
+    ctx.player_race_ru = "Норд";
+    ctx.is_female = true;
+    ctx.level = 3;
+    ctx.cell_edid = std::string(cell_edid);
+    ctx.location_edid = std::string(location_edid);
+    ctx.location_ru = std::string(location_ru);
+    ctx.equipped_items = {"Сыромятная броня", "Железный меч"};
+    return ctx;
+}
+
+skylive::skse::SkyrimNetSpeechSnapshot make_quiet_speech_snap() {
+    skylive::skse::SkyrimNetSpeechSnapshot sp;
+    sp.valid = true;
+    sp.speech_queue_size = 0;
+    sp.ms_since_last_audio_ended = 30000ULL;
+    sp.is_recording_input = false;
+    return sp;
+}
+
+void write_patron_hints_file(
+    const std::filesystem::path& path,
+    const std::string& destiny_save_id,
+    const std::string& deity_key,
+    const std::string& entity_name,
+    const std::string& anchor_loc_edid,
+    const std::string& cue_faithful_ru,
+    const std::string& cue_apostate_ru
+) {
+    std::filesystem::create_directories(path.parent_path());
+    std::ofstream ofs(path, std::ios::binary | std::ios::trunc);
+    ofs << "{\n"
+        << "  \"destiny_save_id\": \"" << destiny_save_id << "\",\n"
+        << "  \"patron_deity_key\": \"" << deity_key << "\",\n"
+        << "  \"patron_entity_name\": \"" << entity_name << "\",\n"
+        << "  \"patron_display_name_ru\": \"" << entity_name << "\",\n"
+        << "  \"patron_voice_id\": \"femalecondescending\",\n"
+        << "  \"current_chapter_index\": 1,\n"
+        << "  \"dossier_ready\": true,\n"
+        << "  \"anchor_location_edids\": [\"" << anchor_loc_edid << "\"],\n"
+        << "  \"anchor_location_names_ru\": [\"Ветреный пик\"],\n"
+        << "  \"anchor_terrain_ids\": [\"BleakFallsBarrowLocation\"],\n"
+        << "  \"cue_faithful_ru\": \"" << cue_faithful_ru << "\",\n"
+        << "  \"cue_unaligned_ru\": \"\",\n"
+        << "  \"cue_abandoned_ru\": \"\",\n"
+        << "  \"cue_apostate_ru\": \"" << cue_apostate_ru << "\"\n"
+        << "}\n";
+}
+
+void test_s4_13_patron_lal_wait_lockin_and_cosave(const std::filesystem::path& root) {
+    namespace fs = std::filesystem;
+    using namespace skylive::skse;
+
+    const fs::path tmp_dir = fs::temp_directory_path() / "skylive_s4_13_test";
+    std::error_code ec;
+    fs::remove_all(tmp_dir, ec);
+    fs::create_directories(tmp_dir, ec);
+
+    const fs::path game_root = root.parent_path().parent_path();
+    const fs::path live_entities_dir = game_root / "Data/SKSE/Plugins/SkyrimNet/overlay/entities";
+
+    auto cfg = load_bridge_config_ini((root / "output/stage4/SkyLiveSKSE.ini").string());
+    make_abs_paths(cfg, root);
+    cfg.skyrimnet_entities_dir = live_entities_dir.string();
+    cfg.runtime_event_log_path = (tmp_dir / "runtime_events.jsonl").string();
+    cfg.patron_wintersun_grace_seconds = 20;
+    auto man = load_sandbox_manifest_json((root / "output/stage3/skylive_sandbox_manifest.json").string());
+
+    // 1. LAL prison & RaceMenu wait -> Wintersun chosen lock-in (Jephre -> yffre)
+    MockEngineBackend backend_chosen;
+    SkyLiveRuntimeBridge bridge_chosen(backend_chosen);
+    bridge_chosen.initialize(cfg, man);
+    S4_CHECK(backend_chosen.configure_patron_radii_calls == 1U &&
+                 backend_chosen.configured_solitude_radius == 1600.0 &&
+                 backend_chosen.configured_interrupt_radius == 850.0,
+             "initialize() must configure patron radii on backend");
+
+    const auto tp0 = std::chrono::steady_clock::time_point(std::chrono::seconds(1000));
+    S4_CHECK(bridge_chosen.on_new_game(0.0), "S4-13 on_new_game failed");
+    bridge_chosen.set_patron_synthetic_now_for_testing(tp0);
+
+    backend_chosen.player_context = make_wilderness_player_ctx("AbandonedPrison01", "", "");
+    backend_chosen.player_context.in_interior = true;
+    backend_chosen.player_context.in_lal_prison = true;
+    backend_chosen.wintersun_state = {true, false, false, "", 0.0};
+    backend_chosen.skyrimnet_speech = make_quiet_speech_snap();
+
+    bridge_chosen.pump_main_thread();
+    bridge_chosen.advance_patron_test_clock_seconds(35);
+    bridge_chosen.pump_main_thread();
+    S4_CHECK(!bridge_chosen.patron_state().initialized,
+             "Patron must NOT initialize while player is inside LAL prison");
+
+    // Leave prison while RaceMenu is still open -> still blocked
+    backend_chosen.player_context = make_wilderness_player_ctx();
+    backend_chosen.player_context.race_menu_open = true;
+    bridge_chosen.advance_patron_test_clock_seconds(25);
+    bridge_chosen.pump_main_thread();
+    S4_CHECK(!bridge_chosen.patron_state().initialized,
+             "Patron must NOT initialize while RaceMenu is open");
+
+    // Close RaceMenu while Wintersun InitialPickInProgress == true -> still blocked
+    backend_chosen.player_context.race_menu_open = false;
+    backend_chosen.wintersun_state.initial_pick_in_progress = true;
+    bridge_chosen.advance_patron_test_clock_seconds(25);
+    bridge_chosen.pump_main_thread();
+    S4_CHECK(!bridge_chosen.patron_state().initialized,
+             "Patron must wait while Wintersun InitialPickInProgress is active");
+
+    // Player commits to Jephre -> canonicalized to yffre immediately
+    backend_chosen.wintersun_state.initial_pick_in_progress = false;
+    backend_chosen.wintersun_state.is_committed = true;
+    backend_chosen.wintersun_state.current_deity_key = "Jephre";
+    backend_chosen.wintersun_state.favor_pct = 15.0;
+    bridge_chosen.pump_main_thread();
+
+    const auto ps_chosen = bridge_chosen.patron_state();
+    S4_CHECK(ps_chosen.initialized, "Expected patron initialized after Wintersun commitment");
+    S4_CHECK(ps_chosen.origin == static_cast<uint8_t>(PatronOrigin::WintersunChosen),
+             "Expected WintersunChosen origin");
+    S4_CHECK(ps_chosen.faith_state == static_cast<uint8_t>(PatronFaithState::Faithful),
+             "Expected Faithful state");
+    S4_CHECK(ps_chosen.patron_deity_key == "yffre",
+             std::format("Expected Jephre canonicalized to yffre, got {}", ps_chosen.patron_deity_key));
+    S4_CHECK(ps_chosen.patron_entity_name == "Yffre",
+             std::format("Expected Yffre overlay entity, got {}", ps_chosen.patron_entity_name));
+    S4_CHECK(!ps_chosen.destiny_save_id.empty(), "destiny_save_id must be non-empty");
+
+    bool saw_init_ev = false;
+    for (const auto& ev : read_jsonl_events(cfg.runtime_event_log_path)) {
+        if (ev.get_string("event") == "player_destiny_init") {
+            saw_init_ev = true;
+            S4_CHECK(ev.get_string("patron_deity_key") == "yffre", "player_destiny_init deity mismatch");
+            S4_CHECK(ev.get_string("patron_origin") == "chosen", "player_destiny_init origin mismatch");
+            S4_CHECK(ev.get_string("faith_state") == "faithful", "player_destiny_init faith_state mismatch");
+            S4_CHECK(ev.get_string("destiny_save_id") == ps_chosen.destiny_save_id, "destiny_save_id mismatch");
+            const auto* eq = ev.get("equipped_items");
+            S4_CHECK(eq && eq->is_array() && eq->as_array().size() == 2U, "equipped_items array mismatch");
+        }
+    }
+    S4_CHECK(saw_init_ev, "Expected player_destiny_init event in runtime_events.jsonl");
+
+    // 2. 'PTRN' cosave round-trip & chunk check
+    MemoryCosaveStream cosave;
+    const auto sres = bridge_chosen.on_save(cosave);
+    S4_CHECK(sres.ok && cosave.chunks.size() == 3U, "Expected 3 chunks (WRLD+BRDG+PTRN) in cosave");
+    S4_CHECK(cosave.chunks[2].type == kRecordPatronState, "Third chunk must be PTRN");
+
+    MockEngineBackend backend_reload;
+    SkyLiveRuntimeBridge bridge_reload(backend_reload);
+    bridge_reload.initialize(cfg, man);
+    cosave.reset_read();
+    const auto lres = bridge_reload.on_load(cosave);
+    S4_CHECK(lres.ok, "on_load with PTRN chunk failed");
+    const auto ps_reloaded = bridge_reload.patron_state();
+    S4_CHECK(ps_reloaded.initialized &&
+                 ps_reloaded.origin == ps_chosen.origin &&
+                 ps_reloaded.faith_state == ps_chosen.faith_state &&
+                 ps_reloaded.patron_deity_key == "yffre" &&
+                 ps_reloaded.patron_entity_name == "Yffre" &&
+                 ps_reloaded.destiny_save_id == ps_chosen.destiny_save_id &&
+                 ps_reloaded.next_whisper_delay_sec == ps_chosen.next_whisper_delay_sec,
+             "Reloaded PTRN state must match saved state exactly");
+
+    // 3. Legacy cosave lacking 'PTRN' loads cleanly with default PatronPersistState
+    skylive::SkyLiveWorld w_leg;
+    w_leg.load_binary(cfg.worldgen_sklv_path);
+    BridgePersistState brdg_leg;
+    brdg_leg.world_initialized = true;
+    brdg_leg.worldgen_seed = 2026ULL;
+    MemoryCosaveStream legacy_stream;
+    S4_CHECK(CosaveCodec::save(w_leg, brdg_leg, legacy_stream).ok, "Legacy 3-arg save failed");
+    S4_CHECK(legacy_stream.chunks.size() == 2U, "Legacy cosave must have only WRLD+BRDG chunks");
+
+    legacy_stream.reset_read();
+    skylive::SkyLiveWorld w_leg_out;
+    BridgePersistState brdg_leg_out;
+    PatronPersistState ptrn_leg_out;
+    ptrn_leg_out.initialized = true;
+    ptrn_leg_out.patron_deity_key = "stale";
+    S4_CHECK(CosaveCodec::load(w_leg_out, brdg_leg_out, ptrn_leg_out, legacy_stream).ok,
+             "4-arg load of legacy cosave lacking PTRN must succeed");
+    S4_CHECK(!ptrn_leg_out.initialized && ptrn_leg_out.patron_deity_key.empty(),
+             "Legacy cosave without PTRN must yield default PatronPersistState");
+
+    // 4. Random unaligned lock-in after grace seconds (and allow_init_on_existing_save check on legacy load)
+    auto cfg_no_existing = cfg;
+    cfg_no_existing.runtime_event_log_path.clear();
+    cfg_no_existing.allow_init_on_existing_save = false;
+    MockEngineBackend backend_no_existing;
+    backend_no_existing.player_context = make_wilderness_player_ctx();
+    backend_no_existing.wintersun_state = {true, false, false, "", 0.0};
+    SkyLiveRuntimeBridge bridge_no_existing(backend_no_existing);
+    bridge_no_existing.initialize(cfg_no_existing, man);
+    legacy_stream.reset_read();
+    S4_CHECK(bridge_no_existing.on_load(legacy_stream).ok, "Legacy load on bridge failed");
+    bridge_no_existing.set_patron_synthetic_now_for_testing(tp0);
+    bridge_no_existing.pump_main_thread();
+    bridge_no_existing.advance_patron_test_clock_seconds(30);
+    bridge_no_existing.pump_main_thread();
+    S4_CHECK(!bridge_no_existing.patron_state().initialized,
+             "bAllowInitOnExistingSave=0 must prevent initialization on legacy save");
+
+    auto cfg_rand = cfg;
+    cfg_rand.runtime_event_log_path = (tmp_dir / "rand_events.jsonl").string();
+    MockEngineBackend backend_rand;
+    backend_rand.player_context = make_wilderness_player_ctx();
+    backend_rand.wintersun_state = {true, false, false, "", 0.0};
+    SkyLiveRuntimeBridge bridge_rand(backend_rand);
+    bridge_rand.initialize(cfg_rand, man);
+    S4_CHECK(bridge_rand.on_new_game(0.0), "S4-13 rand on_new_game failed");
+    bridge_rand.set_patron_synthetic_now_for_testing(tp0);
+
+    bridge_rand.pump_main_thread();
+    S4_CHECK(!bridge_rand.patron_state().initialized, "Random lock-in must wait for Wintersun grace window");
+    bridge_rand.advance_patron_test_clock_seconds(19);
+    bridge_rand.pump_main_thread();
+    S4_CHECK(!bridge_rand.patron_state().initialized, "Random lock-in must NOT fire at 19s (< 20s grace)");
+    bridge_rand.advance_patron_test_clock_seconds(1);
+    bridge_rand.pump_main_thread();
+
+    const auto ps_rand = bridge_rand.patron_state();
+    S4_CHECK(ps_rand.initialized, "Expected random patron lock-in at 20s grace");
+    S4_CHECK(ps_rand.origin == static_cast<uint8_t>(PatronOrigin::RandomUnaligned),
+             "Expected RandomUnaligned origin");
+    S4_CHECK(ps_rand.faith_state == static_cast<uint8_t>(PatronFaithState::Unaligned),
+             "Expected Unaligned faith_state");
+    S4_CHECK(!ps_rand.patron_deity_key.empty() && !is_rare_wintersun_deity_key(ps_rand.patron_deity_key),
+             "Random patron must be selected from the 31 base goddesses");
+
+    fs::remove_all(tmp_dir, ec);
+    std::cout << "[PASS] S4-13: LAL prison/RaceMenu wait, Wintersun vs random grace lock-in, and PTRN cosave verified\n";
+}
+
+void test_s4_14_patron_permanence_betrayal_and_events(const std::filesystem::path& root) {
+    namespace fs = std::filesystem;
+    using namespace skylive::skse;
+
+    const fs::path tmp_dir = fs::temp_directory_path() / "skylive_s4_14_test";
+    std::error_code ec;
+    fs::remove_all(tmp_dir, ec);
+    fs::create_directories(tmp_dir, ec);
+
+    const fs::path game_root = root.parent_path().parent_path();
+    auto cfg = load_bridge_config_ini((root / "output/stage4/SkyLiveSKSE.ini").string());
+    make_abs_paths(cfg, root);
+    cfg.skyrimnet_entities_dir = (game_root / "Data/SKSE/Plugins/SkyrimNet/overlay/entities").string();
+    cfg.runtime_event_log_path = (tmp_dir / "runtime_events.jsonl").string();
+    cfg.patron_wintersun_grace_seconds = 20;
+    auto man = load_sandbox_manifest_json((root / "output/stage3/skylive_sandbox_manifest.json").string());
+
+    // 1. Faithful -> favor tier updates -> Apostate (rival recorded, ever_betrayed=true) -> Abandoned -> Faithful (ever_betrayed still true)
+    MockEngineBackend backend;
+    backend.player_context = make_wilderness_player_ctx();
+    backend.wintersun_state = {true, false, true, "Mara", 10.0};
+    backend.skyrimnet_speech = make_quiet_speech_snap();
+    SkyLiveRuntimeBridge bridge(backend);
+    bridge.initialize(cfg, man);
+    S4_CHECK(bridge.on_new_game(0.0), "S4-14 on_new_game failed");
+    bridge.set_patron_synthetic_now_for_testing(std::chrono::steady_clock::time_point(std::chrono::seconds(2000)));
+    bridge.pump_main_thread();
+
+    S4_CHECK(bridge.patron_state().initialized && bridge.patron_state().patron_deity_key == "mara",
+             "Expected initial patron mara");
+
+    // Cross favor tier < 25 -> 25..99 -> >= 100
+    backend.wintersun_state.favor_pct = 35.0;
+    bridge.pump_main_thread();
+    backend.wintersun_state.favor_pct = 110.0;
+    bridge.pump_main_thread();
+
+    // Switch deity to Azura -> patron MUST remain mara, faith -> apostate, ever_betrayed -> true
+    backend.wintersun_state.current_deity_key = "Azura";
+    backend.wintersun_state.favor_pct = 50.0;
+    bridge.pump_main_thread();
+    {
+        const auto ps = bridge.patron_state();
+        S4_CHECK(ps.patron_deity_key == "mara", "Patron deity must NEVER be overwritten on Wintersun change");
+        S4_CHECK(ps.faith_state == static_cast<uint8_t>(PatronFaithState::Apostate),
+                 "Switching to rival deity must transition faith_state to Apostate");
+        S4_CHECK(ps.ever_betrayed, "ever_betrayed must become true on betrayal");
+        S4_CHECK(ps.rival_deity_key == "azura", "rival_deity_key must record azura");
+    }
+
+    // Abandon Azura -> faith -> abandoned, ever_betrayed still true
+    backend.wintersun_state.is_committed = false;
+    backend.wintersun_state.current_deity_key.clear();
+    backend.wintersun_state.favor_pct = 0.0;
+    bridge.pump_main_thread();
+    {
+        const auto ps = bridge.patron_state();
+        S4_CHECK(ps.patron_deity_key == "mara", "Patron must stay mara when abandoned");
+        S4_CHECK(ps.faith_state == static_cast<uint8_t>(PatronFaithState::Abandoned),
+                 "Uncommitted after commitment must transition to Abandoned");
+        S4_CHECK(ps.ever_betrayed && ps.rival_deity_key.empty(),
+                 "Abandoned must preserve ever_betrayed=true and clear current rival");
+    }
+
+    // Return to Mara -> faithful again, ever_betrayed STILL true forever
+    backend.wintersun_state.is_committed = true;
+    backend.wintersun_state.current_deity_key = "Mara";
+    backend.wintersun_state.favor_pct = 15.0;
+    bridge.pump_main_thread();
+    {
+        const auto ps = bridge.patron_state();
+        S4_CHECK(ps.patron_deity_key == "mara", "Patron must stay mara on return");
+        S4_CHECK(ps.faith_state == static_cast<uint8_t>(PatronFaithState::Faithful),
+                 "Returning to patron must restore Faithful state");
+        S4_CHECK(ps.ever_betrayed, "ever_betrayed must remain permanently true after returning to patron");
+    }
+
+    std::vector<skylive::JsonValue> updates;
+    for (const auto& ev : read_jsonl_events(cfg.runtime_event_log_path)) {
+        if (ev.get_string("event") == "patron_state_update") {
+            updates.push_back(ev);
+        }
+    }
+    S4_CHECK(updates.size() == 5U,
+             std::format("Expected 5 patron_state_update events (2 favor tiers + apostate + abandoned + faithful), got {}",
+                         updates.size()));
+    S4_CHECK(updates[2].get_string("faith_state") == "apostate" &&
+                 updates[2].get_string("rival_deity_key") == "azura" &&
+                 updates[2].get_bool("ever_betrayed", false),
+             "Apostate JSONL event fields mismatch");
+    S4_CHECK(updates[3].get_string("faith_state") == "abandoned" &&
+                 updates[3].get_bool("ever_betrayed", false),
+             "Abandoned JSONL event fields mismatch");
+    S4_CHECK(updates[4].get_string("faith_state") == "faithful" &&
+                 updates[4].get_bool("ever_betrayed", false),
+             "Returned faithful JSONL event must retain ever_betrayed=true");
+
+    // 2. Random unaligned -> worshiping a different Wintersun deity -> apostate
+    auto cfg_rand = cfg;
+    cfg_rand.runtime_event_log_path = (tmp_dir / "rand_apostate_events.jsonl").string();
+    MockEngineBackend backend_rand;
+    backend_rand.player_context = make_wilderness_player_ctx();
+    backend_rand.wintersun_state = {true, false, false, "", 0.0};
+    SkyLiveRuntimeBridge bridge_rand(backend_rand);
+    bridge_rand.initialize(cfg_rand, man);
+    S4_CHECK(bridge_rand.on_new_game(0.0), "S4-14 rand on_new_game failed");
+    bridge_rand.set_patron_synthetic_now_for_testing(std::chrono::steady_clock::time_point(std::chrono::seconds(3000)));
+    bridge_rand.pump_main_thread();
+    bridge_rand.advance_patron_test_clock_seconds(20);
+    bridge_rand.pump_main_thread();
+
+    const std::string rand_patron = bridge_rand.patron_state().patron_deity_key;
+    S4_CHECK(!rand_patron.empty() &&
+                 bridge_rand.patron_state().faith_state == static_cast<uint8_t>(PatronFaithState::Unaligned),
+             "Expected random unaligned patron");
+
+    const std::string rival = (rand_patron == "talos") ? "Dibella" : "Talos";
+    const std::string rival_norm = normalize_deity_key(rival);
+    backend_rand.wintersun_state.is_committed = true;
+    backend_rand.wintersun_state.current_deity_key = rival;
+    backend_rand.wintersun_state.favor_pct = 20.0;
+    bridge_rand.pump_main_thread();
+
+    const auto ps_ra = bridge_rand.patron_state();
+    S4_CHECK(ps_ra.patron_deity_key == rand_patron,
+             "Random patron deity must stay immutable when player chooses a rival");
+    S4_CHECK(ps_ra.faith_state == static_cast<uint8_t>(PatronFaithState::Apostate) &&
+                 ps_ra.ever_betrayed &&
+                 ps_ra.rival_deity_key == rival_norm,
+             "Worshiping another deity as unaligned must transition to Apostate");
+
+    fs::remove_all(tmp_dir, ec);
+    std::cout << "[PASS] S4-14: Permanent patron, faithful/apostate/abandoned/return transitions & JSONL verified\n";
+}
+
+void test_s4_15_patron_solitude_gating_triggers_window_and_hold(const std::filesystem::path& root) {
+    namespace fs = std::filesystem;
+    using namespace skylive::skse;
+
+    const fs::path tmp_dir = fs::temp_directory_path() / "skylive_s4_15_test";
+    std::error_code ec;
+    fs::remove_all(tmp_dir, ec);
+    fs::create_directories(tmp_dir, ec);
+
+    const fs::path game_root = root.parent_path().parent_path();
+    auto cfg = load_bridge_config_ini((root / "output/stage4/SkyLiveSKSE.ini").string());
+    make_abs_paths(cfg, root);
+    cfg.skyrimnet_entities_dir = (game_root / "Data/SKSE/Plugins/SkyrimNet/overlay/entities").string();
+    cfg.runtime_event_log_path = (tmp_dir / "runtime_events.jsonl").string();
+    cfg.patron_whisper_min_minutes = 25;
+    cfg.patron_whisper_max_minutes = 45;
+    cfg.patron_anchor_cooldown_minutes = 12;
+    cfg.patron_dialog_window_seconds = 90;
+    auto man = load_sandbox_manifest_json((root / "output/stage3/skylive_sandbox_manifest.json").string());
+
+    MockEngineBackend backend;
+    backend.player_context = make_wilderness_player_ctx();
+    backend.wintersun_state = {true, false, true, "Mara", 40.0};
+    backend.skyrimnet_speech = make_quiet_speech_snap();
+    SkyLiveRuntimeBridge bridge(backend);
+    bridge.initialize(cfg, man);
+    S4_CHECK(bridge.on_new_game(0.0), "S4-15 on_new_game failed");
+    bridge.set_patron_synthetic_now_for_testing(std::chrono::steady_clock::time_point(std::chrono::seconds(5000)));
+    bridge.pump_main_thread();
+    S4_CHECK(bridge.patron_state().patron_deity_key == "mara", "Expected mara patron");
+
+    write_patron_hints_file(
+        cfg.effective_patron_hints_json_path(),
+        bridge.patron_state().destiny_save_id,
+        "mara",
+        "Mara",
+        "BleakFallsBarrowLocation",
+        "Шёпот Мары из подсказки.",
+        "Отказ Мары из подсказки."
+    );
+
+    backend.virtual_npc_toggles.clear();
+    backend.patron_narrations.clear();
+
+    // 1. Solitude gating: advance 50 min (> max 45 min), verify every blocker suppresses wake
+    bridge.advance_patron_test_clock_seconds(50U * 60U);
+
+    backend.player_context.nearby_npcs_solitude = 1;
+    bridge.pump_main_thread();
+    backend.player_context.nearby_npcs_solitude = 0;
+
+    backend.player_context.in_combat = true;
+    bridge.pump_main_thread();
+    backend.player_context.in_combat = false;
+
+    backend.player_context.blocking_menu_open = true;
+    bridge.pump_main_thread();
+    backend.player_context.blocking_menu_open = false;
+
+    backend.skyrimnet_speech.speech_queue_size = 1;
+    bridge.pump_main_thread();
+    backend.skyrimnet_speech.speech_queue_size = 0;
+
+    backend.skyrimnet_speech.ms_since_last_audio_ended = 24999ULL;
+    bridge.pump_main_thread();
+    backend.skyrimnet_speech.ms_since_last_audio_ended = 30000ULL;
+
+    backend.skyrimnet_speech.is_recording_input = true;
+    bridge.pump_main_thread();
+    // Reset recording flag while still blocked by nearby NPC so edge transition doesn't carry over
+    backend.player_context.nearby_npcs_solitude = 1;
+    backend.skyrimnet_speech.is_recording_input = false;
+    bridge.pump_main_thread();
+    backend.player_context.nearby_npcs_solitude = 0;
+
+    // Also test speech.valid == false
+    backend.skyrimnet_speech.valid = false;
+    bridge.pump_main_thread();
+
+    S4_CHECK(backend.patron_narrations.empty() && !bridge.is_patron_dialog_window_open(),
+             "All solitude blockers must prevent patron narration & dialog window open");
+
+    // 2. Clear blockers -> ambient wake fires, holds Mara, enables ONLY Mara, keeps other 30 disabled
+    backend.skyrimnet_speech = make_quiet_speech_snap();
+    bridge.pump_main_thread();
+    S4_CHECK(backend.patron_narrations.size() == 1U, "Expected ambient narration once solitude clears");
+    S4_CHECK(backend.patron_narrations[0].entity_name == "Mara", "Ambient narration entity mismatch");
+    S4_CHECK(bridge.is_patron_dialog_window_open(), "Dialog window must open on wake");
+    S4_CHECK(bridge.is_deity_externally_held("mara"), "Mara must be externally held while window is open");
+    S4_CHECK(backend.virtual_npc_toggles.size() == 1U &&
+                 backend.virtual_npc_toggles[0].first == "Mara" &&
+                 backend.virtual_npc_toggles[0].second == true,
+             "Only patron Mara may be enabled on wake while other 30 remain disabled");
+
+    // Verify hold prevents StatueProximityTracker from disabling Mara at +60s, and speech activity resets 90s timer
+    backend.virtual_npc_toggles.clear();
+    bridge.advance_patron_test_clock_seconds(60);
+    bridge.pump_main_thread();
+    S4_CHECK(bridge.is_patron_dialog_window_open() && backend.virtual_npc_toggles.empty(),
+             "Window must stay open and held at 60s with zero disable toggles");
+
+    // Player speaks at +60s -> resets 90s activity window
+    backend.skyrimnet_speech.is_recording_input = true;
+    bridge.pump_main_thread();
+    backend.skyrimnet_speech.is_recording_input = false;
+    bridge.pump_main_thread();
+    bridge.advance_patron_test_clock_seconds(60);  // 120s total, 60s since speech activity
+    bridge.pump_main_thread();
+    S4_CHECK(bridge.is_patron_dialog_window_open(),
+             "Activity inside window must reset 90s dialog countdown");
+
+    // Advance 30s more (90s since last activity) -> closes & releases hold -> disables Mara cleanly
+    bridge.advance_patron_test_clock_seconds(30);
+    bridge.pump_main_thread();
+    S4_CHECK(!bridge.is_patron_dialog_window_open(), "Dialog window must close after 90s inactivity");
+    S4_CHECK(!bridge.is_deity_externally_held("mara"), "Hold must release on dialog window close");
+    S4_CHECK(backend.virtual_npc_toggles.size() == 1U &&
+                 backend.virtual_npc_toggles[0].first == "Mara" &&
+                 backend.virtual_npc_toggles[0].second == false,
+             "Patron must disable after hold release when away from statue");
+
+    // 3. Dungeon/anchor hint trigger + early close on combat
+    backend.virtual_npc_toggles.clear();
+    backend.player_context = make_wilderness_player_ctx(
+        "BleakFallsBarrow01",
+        "BleakFallsBarrowLocation",
+        "Ветреный пик"
+    );
+    backend.player_context.in_interior = true;
+    backend.player_context.in_dungeon = true;
+    bridge.pump_main_thread();
+    S4_CHECK(backend.patron_narrations.size() == 2U, "Expected anchor/dungeon wake on entering Bleak Falls Barrow");
+    S4_CHECK(bridge.is_patron_dialog_window_open() && bridge.is_deity_externally_held("mara"),
+             "Anchor wake must open dialog window and hold Mara");
+
+    backend.virtual_npc_toggles.clear();
+    backend.player_context.in_combat = true;
+    bridge.pump_main_thread();
+    S4_CHECK(!bridge.is_patron_dialog_window_open() && !bridge.is_deity_externally_held("mara"),
+             "Combat must close dialog window immediately and release hold");
+    S4_CHECK(backend.virtual_npc_toggles.size() == 1U &&
+                 backend.virtual_npc_toggles[0].first == "Mara" &&
+                 backend.virtual_npc_toggles[0].second == false,
+             "Combat close must disable Mara cleanly");
+
+    // 4. Solitude speech trigger + early close on nearby NPC interrupt
+    backend.player_context = make_wilderness_player_ctx();
+    backend.player_context.in_combat = false;
+    backend.skyrimnet_speech.is_recording_input = true;
+    bridge.pump_main_thread();
+    backend.skyrimnet_speech.is_recording_input = false;
+    bridge.pump_main_thread();
+    S4_CHECK(backend.patron_narrations.size() == 3U, "Expected solitude_speech wake after mic release in solitude");
+    S4_CHECK(bridge.is_patron_dialog_window_open(), "Solitude speech wake must open dialog window");
+
+    backend.virtual_npc_toggles.clear();
+    backend.player_context.nearby_npcs_interrupt = 1;
+    bridge.pump_main_thread();
+    S4_CHECK(!bridge.is_patron_dialog_window_open() && !bridge.is_deity_externally_held("mara"),
+             "Nearby NPC inside interrupt radius must close dialog window immediately");
+    S4_CHECK(backend.virtual_npc_toggles.size() == 1U &&
+                 backend.virtual_npc_toggles[0].first == "Mara" &&
+                 backend.virtual_npc_toggles[0].second == false,
+             "Interrupt close must disable Mara cleanly");
+
+    // Verify player_location_probe & patron_whisper_fired trigger kinds in JSONL
+    bool saw_probe = false;
+    std::vector<std::string> whisper_triggers;
+    for (const auto& ev : read_jsonl_events(cfg.runtime_event_log_path)) {
+        const std::string etype = ev.get_string("event");
+        if (etype == "player_location_probe" && ev.get_bool("is_dungeon", false)) {
+            saw_probe = true;
+        } else if (etype == "patron_whisper_fired") {
+            whisper_triggers.push_back(ev.get_string("trigger_kind"));
+        }
+    }
+    S4_CHECK(saw_probe, "Expected player_location_probe with is_dungeon=true");
+    S4_CHECK(whisper_triggers.size() == 3U &&
+                 whisper_triggers[0] == "ambient" &&
+                 whisper_triggers[1] == "anchor" &&
+                 whisper_triggers[2] == "solitude_speech",
+             "Expected ambient, anchor, and solitude_speech trigger_kind sequence");
+
+    fs::remove_all(tmp_dir, ec);
+    std::cout << "[PASS] S4-15: Solitude gates, ambient/anchor/speech triggers, 90s window, interrupt close & statue hold verified\n";
+}
+
+void test_s4_16_voice_effect_apostate_refusal_hints_reload_and_rare_reg(const std::filesystem::path& root) {
+    namespace fs = std::filesystem;
+    using namespace skylive::skse;
+
+    const fs::path tmp_dir = fs::temp_directory_path() / "skylive_s4_16_test";
+    std::error_code ec;
+    fs::remove_all(tmp_dir, ec);
+    fs::create_directories(tmp_dir, ec);
+
+    const fs::path game_root = root.parent_path().parent_path();
+    auto cfg = load_bridge_config_ini((root / "output/stage4/SkyLiveSKSE.ini").string());
+    make_abs_paths(cfg, root);
+    cfg.skyrimnet_entities_dir = (game_root / "Data/SKSE/Plugins/SkyrimNet/overlay/entities").string();
+    cfg.runtime_event_log_path = (tmp_dir / "runtime_events.jsonl").string();
+    cfg.patron_whisper_min_minutes = 25;
+    cfg.patron_whisper_max_minutes = 45;
+    cfg.patron_dialog_window_seconds = 90;
+    auto man = load_sandbox_manifest_json((root / "output/stage3/skylive_sandbox_manifest.json").string());
+
+    // 1. Rare Wintersun deity ("Z'en" -> "zen") auto-registration + normal voice effect
+    MockEngineBackend backend;
+    backend.player_context = make_wilderness_player_ctx();
+    backend.wintersun_state = {true, false, true, "Z'en", 55.0};
+    backend.skyrimnet_speech = make_quiet_speech_snap();
+    SkyLiveRuntimeBridge bridge(backend);
+    bridge.initialize(cfg, man);
+    S4_CHECK(bridge.on_new_game(0.0), "S4-16 on_new_game failed");
+    bridge.set_patron_synthetic_now_for_testing(std::chrono::steady_clock::time_point(std::chrono::seconds(8000)));
+    bridge.pump_main_thread();
+
+    const auto ps0 = bridge.patron_state();
+    S4_CHECK(ps0.initialized && ps0.patron_deity_key == "zen" && ps0.patron_entity_name == "Z'en",
+             "Expected rare Wintersun deity Z'en mapped to zen");
+    S4_CHECK(backend.registered_virtual_npcs.empty(),
+             "Rare deity should register on wake (not before wake)");
+
+    backend.virtual_npc_toggles.clear();
+    bridge.advance_patron_test_clock_seconds(46U * 60U);
+    bridge.pump_main_thread();
+
+    S4_CHECK(backend.registered_virtual_npcs.size() == 1U, "Expected rare deity auto-registration on first wake");
+    S4_CHECK(backend.registered_virtual_npcs[0].name == "Z'en" &&
+                 backend.registered_virtual_npcs[0].display_name == "З'ен" &&
+                 backend.registered_virtual_npcs[0].conversation_mode == "private" &&
+                 backend.registered_virtual_npcs[0].language == "ru" &&
+                 !backend.registered_virtual_npcs[0].voice_id.empty(),
+             "Rare VirtualNpcRegisterSpec fields mismatch");
+    S4_CHECK(backend.patron_narrations.size() == 1U &&
+                 backend.patron_narrations[0].entity_name == "Z'en" &&
+                 backend.patron_narrations[0].voice_effect_id == "player_thought_effect",
+             "Expected normal voice effect player_thought_effect for faithful rare patron");
+    S4_CHECK(backend.virtual_npc_toggles.size() == 1U &&
+                 backend.virtual_npc_toggles[0].first == "Z'en" &&
+                 backend.virtual_npc_toggles[0].second == true,
+             "Expected Z'en enabled via ensure_entity_mapping + hold");
+
+    // Close window cleanly
+    bridge.advance_patron_test_clock_seconds(95);
+    bridge.pump_main_thread();
+    S4_CHECK(!bridge.is_patron_dialog_window_open(), "Window must close after timeout");
+
+    // 2. Write patron_runtime_hints.json and verify dynamic reload + custom faithful cue
+    const fs::path hints_path = cfg.effective_patron_hints_json_path();
+    const std::string custom_faithful_cue = "З'ен шепчет сквозь ветер полей: твои руки ещё помнят старую клятву.";
+    write_patron_hints_file(
+        hints_path,
+        ps0.destiny_save_id,
+        "zen",
+        "Z'en",
+        "BleakFallsBarrowLocation",
+        custom_faithful_cue,
+        ""  // empty apostate cue first to test built-in strict refusal fallback
+    );
+
+    bridge.advance_patron_test_clock_seconds(46U * 60U);
+    bridge.pump_main_thread();
+    S4_CHECK(bridge.patron_hints().loaded && bridge.patron_hints().patron_deity_key == "zen",
+             "Expected patron_runtime_hints.json dynamically reloaded");
+    S4_CHECK(backend.registered_virtual_npcs.size() == 1U,
+             "Rare deity must not be re-registered on subsequent wakes");
+    S4_CHECK(backend.patron_narrations.size() == 2U &&
+                 backend.patron_narrations[1].cue_ru == custom_faithful_cue &&
+                 backend.patron_narrations[1].voice_effect_id == "player_thought_effect",
+             "Expected dynamically reloaded cue_faithful_ru and normal voice effect");
+
+    bridge.advance_patron_test_clock_seconds(95);
+    bridge.pump_main_thread();
+
+    // 3. Switch Wintersun deity -> apostate ghost voice effect + built-in strict refusal cue
+    backend.wintersun_state.current_deity_key = "Molag Bal";
+    bridge.advance_patron_test_clock_seconds(46U * 60U);
+    bridge.pump_main_thread();
+
+    S4_CHECK(bridge.patron_state().faith_state == static_cast<uint8_t>(PatronFaithState::Apostate),
+             "Expected Apostate after switching to Molag Bal");
+    S4_CHECK(backend.patron_narrations.size() == 3U &&
+                 backend.patron_narrations[2].voice_effect_id == "ghost",
+             "Expected apostate voice effect 'ghost'");
+    const std::string& fallback_refusal = backend.patron_narrations[2].cue_ru;
+    S4_CHECK(fallback_refusal.find("отказывает тебе в любой помощи") != std::string::npos &&
+                 fallback_refusal.find("Молаг Бал") != std::string::npos,
+             "Built-in apostate fallback cue must strictly refuse help and name rival");
+
+    bridge.advance_patron_test_clock_seconds(95);
+    bridge.pump_main_thread();
+
+    // 4. Reload hints JSON with custom apostate cue (bump mtime + size) and verify new cue picked up
+    const std::string custom_apostate_cue =
+        "З'ен отворачивается ледяной стеной: пока ты служишь Молагу Балу, никакой подсказки не будет.";
+    write_patron_hints_file(
+        hints_path,
+        ps0.destiny_save_id,
+        "zen",
+        "Z'en",
+        "BleakFallsBarrowLocation",
+        custom_faithful_cue,
+        custom_apostate_cue
+    );
+    const auto old_mtime = fs::last_write_time(hints_path, ec);
+    fs::last_write_time(hints_path, old_mtime + std::chrono::seconds(2), ec);
+
+    bridge.advance_patron_test_clock_seconds(46U * 60U);
+    bridge.pump_main_thread();
+    S4_CHECK(backend.patron_narrations.size() == 4U &&
+                 backend.patron_narrations[3].voice_effect_id == "ghost" &&
+                 backend.patron_narrations[3].cue_ru == custom_apostate_cue,
+             "Updated hints JSON must reload and supply custom apostate refusal cue");
+
+    fs::remove_all(tmp_dir, ec);
+    std::cout << "[PASS] S4-16: Voice effect switching, apostate refusal cues, hints JSON reload, and rare deity registration verified\n";
+}
+
+void test_s4_17_npc_perspective_sight() {
+    using namespace skylive::skse;
+
+    // 1. Species & relative direction classification
+    S4_CHECK(classify_russian_species("DogRace", "Dog", "Puppy", false, true, false) == "собака/пёс",
+             "Dog must classify as собака/пёс");
+    S4_CHECK(classify_russian_species("NordRace", "Nord", "Халльдис Ледяная Река", true, false, false).empty(),
+             "Human NPC without animal/creature keywords must classify empty");
+    S4_CHECK(units_to_meters_int(140.0) == 2, "140 units must be 2 m");
+
+    // 2. NPC perspective: Халльдис at (0, 200) facing North (0 rad); Puppy sits 2m (140u) to her right (+X = 140, 200)
+    WorldSightSnapshot snap{};
+    snap.player_form_id = 0x14U;
+    snap.player_pos = SightVec3{0.0f, 0.0f, 0.0f};
+    snap.player_angle_z_rad = 0.0f;
+
+    SightActor halldis{};
+    halldis.form_id = 0x32002022U;
+    halldis.display_name = "Халльдис Ледяная Река";
+    halldis.race_editor_id = "NordRace";
+    halldis.race_name = "Nord";
+    halldis.pos = SightVec3{0.0f, 200.0f, 0.0f};
+    halldis.angle_z_rad = 0.0f;
+    halldis.is_npc_race = true;
+
+    SightActor puppy{};
+    puppy.form_id = 0x00000DD4U;
+    puppy.display_name = "Puppy";
+    puppy.race_editor_id = "DogRace";
+    puppy.race_name = "Dog";
+    puppy.pos = SightVec3{140.0f, 200.0f, 0.0f};
+    puppy.is_npc_race = false;
+    puppy.is_animal = true;
+    puppy.is_sitting = true;
+    puppy.player_los = false;  // player doesn't even have LOS, but Халльдис does!
+
+    SightActor occluded_npc{};
+    occluded_npc.form_id = 0x00054731U;
+    occluded_npc.display_name = "Невидимый Стражник";
+    occluded_npc.race_editor_id = "NordRace";
+    occluded_npc.pos = SightVec3{-210.0f, 200.0f, 0.0f};
+    occluded_npc.is_npc_race = true;
+
+    SightActor visible_npc{};
+    visible_npc.form_id = 0x00054732U;
+    visible_npc.display_name = "Талмир Древний Свиток";
+    visible_npc.race_editor_id = "HighElfRace";
+    visible_npc.pos = SightVec3{0.0f, 410.0f, 0.0f};  // 3m straight ahead of Halldis
+    visible_npc.is_npc_race = true;
+
+    SightLandmark door_lm{};
+    door_lm.form_id = 0x00040001U;
+    door_lm.name = "Дверь";
+    door_lm.category = "вход";
+    door_lm.destination_cell = "Синий дворец";
+    door_lm.pos = SightVec3{-210.0f, 200.0f, 0.0f};  // 3m left of Halldis
+
+    snap.actors = {halldis, puppy, occluded_npc, visible_npc};
+    snap.landmarks = {door_lm};
+
+    snap.crosshair.valid = true;
+    snap.crosshair.form_id = puppy.form_id;
+    snap.crosshair.name = "Puppy";
+    snap.crosshair.species_ru = "собака/пёс";
+    snap.crosshair.pos = puppy.pos;
+    snap.crosshair.is_actor = true;
+    snap.crosshair.is_animal_or_creature = true;
+
+    snap.observers_with_los.insert(halldis.form_id);
+    snap.visible_pairs.insert(pack_los_key(halldis.form_id, puppy.form_id));
+    snap.visible_pairs.insert(pack_los_key(halldis.form_id, visible_npc.form_id));
+    snap.visible_pairs.insert(pack_los_key(halldis.form_id, door_lm.form_id));
+    // Note: occluded_npc is NOT in visible_pairs for halldis!
+
+    const std::string npc_view = format_npc_sight_russian(snap, halldis.form_id);
+    S4_CHECK(npc_view.find("Puppy (собака/пёс)") != std::string::npos, npc_view);
+    S4_CHECK(npc_view.find("2 м справа от тебя, сидит") != std::string::npos, npc_view);
+    S4_CHECK(npc_view.find("На что сейчас смотрит собеседник (игрок): Puppy (собака/пёс)") != std::string::npos,
+             npc_view);
+    S4_CHECK(npc_view.find("Талмир Древний Свиток — в 3 м прямо перед тобой") != std::string::npos, npc_view);
+    S4_CHECK(npc_view.find("Вход (Синий дворец) — в 3 м слева от тебя") != std::string::npos, npc_view);
+    S4_CHECK(npc_view.find("Невидимый Стражник") == std::string::npos,
+             "Occluded actor must not appear in NPC sight");
+    S4_CHECK(npc_view.size() <= 750U, "NPC sight output must stay concise");
+
+    // If player looks directly at Halldis herself, crosshair line must be omitted from Halldis's perspective
+    WorldSightSnapshot snap_self_cross = snap;
+    snap_self_cross.crosshair.form_id = halldis.form_id;
+    snap_self_cross.crosshair.name = halldis.display_name;
+    snap_self_cross.crosshair.species_ru.clear();
+    const std::string npc_view_self = format_npc_sight_russian(snap_self_cross, halldis.form_id);
+    S4_CHECK(npc_view_self.find("На что сейчас смотрит") == std::string::npos, npc_view_self);
+
+    // 3. Player perspective (for omnisight_scene): includes Puppy & crosshair, excludes human NPCs
+    snap.observers_with_los.insert(snap.player_form_id);
+    snap.visible_pairs.insert(pack_los_key(snap.player_form_id, puppy.form_id));
+    snap.visible_pairs.insert(pack_los_key(snap.player_form_id, visible_npc.form_id));
+    const std::string player_view = format_npc_sight_russian(snap, 0U);
+    S4_CHECK(player_view.find("Puppy (собака/пёс)") != std::string::npos, player_view);
+    S4_CHECK(player_view.find("Цель прямо под прицелом игрока: Puppy") != std::string::npos, player_view);
+    S4_CHECK(player_view.find("Талмир") == std::string::npos && player_view.find("Халльдис") == std::string::npos,
+             "Player omnisight helper must not duplicate human NPCs");
+
+    // 4. Landmark filters
+    S4_CHECK(is_notable_furniture_landmark("Кузница", "CraftingBlacksmithForge"), "Forge must be notable");
+    S4_CHECK(!is_notable_furniture_landmark("Стул", "CommonChair01"), "Ordinary chair must be ignored");
+    S4_CHECK(is_ignored_activator_landmark("Вода", "WaterPlane"), "Water must be ignored");
+
+    std::cout << "[PASS] S4-17: Real-time NPC-perspective sight formatting, LOS occlusion, crosshair, and landmark filters verified\n";
+}
+
+void test_s4_18_migrant_reload_and_world_sanitization(const std::filesystem::path& root) {
+    using namespace skylive::skse;
+
+    auto cfg = load_bridge_config_ini((root / "output/stage4/SkyLiveSKSE.ini").string());
+    make_abs_paths(cfg, root);
+    cfg.enable_statue_proximity = false;
+    cfg.enable_patron_voice = false;
+    auto man = load_sandbox_manifest_json((root / "output/stage3/skylive_sandbox_manifest.json").string());
+
+    MockEngineBackend backend;
+    SkyLiveRuntimeBridge bridge(backend);
+    bridge.initialize(cfg, man);
+    S4_CHECK(bridge.on_new_game(15.0), "S4-18 on_new_game failed");
+    S4_CHECK(backend.sanitize_calls == 1U && backend.last_sanitize_full_sweep,
+             "Expected on_new_game to trigger full-sweep sanitize_world_and_holding_actors");
+
+    // Pick Solitude (or Whiterun) coords so online squads + migrants materialize
+    double target_x = 0.0;
+    double target_y = 0.0;
+    bridge.with_world_read([&](const skylive::SkyLiveWorld& w) {
+        int32_t idx = w.find_terrain_index("SolitudeLocation");
+        if (idx < 0) {
+            idx = w.find_terrain_index("WhiterunLocation");
+        }
+        S4_CHECK(idx >= 0, "Expected SolitudeLocation or WhiterunLocation in world");
+        target_x = w.terrains()[static_cast<size_t>(idx)].x;
+        target_y = w.terrains()[static_cast<size_t>(idx)].y;
+    });
+
+    backend.player_focus = {target_x, target_y, 0.0, false, 15.02, true};
+    for (int i = 0; i < 80; ++i) {
+        bridge.pump_main_thread();
+        if (bridge.telemetry().pending_materializations == 0 && bridge.telemetry().online_npcs > 0) {
+            break;
+        }
+    }
+    const auto pre_save_tel = bridge.telemetry();
+    S4_CHECK(pre_save_tel.online_squads > 0 && pre_save_tel.online_npcs > 0,
+             "Expected online squads and materialized NPCs before save");
+
+    bool saw_migrant = false;
+    for (const auto& mc : backend.materialized_history) {
+        if (mc.is_migrant) {
+            saw_migrant = true;
+            break;
+        }
+    }
+    S4_CHECK(saw_migrant, "Expected materialized migrant before save in S4-18");
+
+    MemoryCosaveStream cosave;
+    S4_CHECK(bridge.on_save(cosave).ok, "S4-18 on_save failed");
+
+    MockEngineBackend backend2;
+    backend2.player_focus = {target_x, target_y, 0.0, false, 15.02, true};
+    SkyLiveRuntimeBridge bridge2(backend2);
+    bridge2.initialize(cfg, man);
+    cosave.reset_read();
+    S4_CHECK(bridge2.on_load(cosave).ok, "S4-18 on_load failed");
+
+    const auto post_load_tel = bridge2.telemetry();
+    S4_CHECK(post_load_tel.online_squads == pre_save_tel.online_squads,
+             std::format("Expected restored online_squads {}, got {}", pre_save_tel.online_squads, post_load_tel.online_squads));
+    S4_CHECK(post_load_tel.online_npcs > 0,
+             "Expected online_npcs > 0 immediately after on_load (no orphaned online migrants)");
+    S4_CHECK(backend2.sanitize_calls == 1U && backend2.last_sanitize_full_sweep,
+             "Expected first post-load sync to invoke sanitize_world_and_holding_actors with force_full_sweep=true");
+    S4_CHECK(!backend2.last_sanitize_migrants.empty(),
+             "Expected non-empty active_migrant_refs passed to sanitize_world_and_holding_actors after on_load");
+
+    bridge2.sync_loaded_resident_replacements();
+    S4_CHECK(backend2.sanitize_calls == 2U && !backend2.last_sanitize_full_sweep,
+             "Expected subsequent sync_loaded_resident_replacements to pass force_full_sweep=false");
+
+    std::cout << "[PASS] S4-18: Online migrant reload restoration & full-sweep/incremental actor sanitization verified ("
+              << backend2.last_sanitize_migrants.size() << " active migrant refs)\n";
+}
+
+void test_s4_19_bugfixes_and_pointable_json(const std::filesystem::path& root) {
+    using namespace skylive::skse;
+    namespace fs = std::filesystem;
+
+    // 1. ESL 0xFE FormKey local mask & Werewolf race classification & pointable entities JSON
+    const auto esl_fk = EngineFormKey::parse("TestMod.esl:FE001805");
+    S4_CHECK(esl_fk.local_id == 0x805U, "ESL 0xFE local FormID must mask to 12 bits");
+    S4_CHECK(classify_russian_species("WerewolfBeastRace", "Werewolf", "Оборотень", false, false, true) == "оборотень",
+             "WerewolfBeastRace must classify as оборотень, not волк");
+
+    WorldSightSnapshot ws_snap{};
+    ws_snap.player_form_id = 0x14U;
+    ws_snap.player_pos = {0.0f, 0.0f, 0.0f};
+    ws_snap.crosshair = SightCrosshair{true, 0x101U, "Собака Полли", "собака/пёс", {120.0f, 0.0f, 0.0f}, true, true};
+    SightActor dog{};
+    dog.form_id = 0x101U;
+    dog.display_name = "Собака Полли";
+    dog.race_editor_id = "DogRace";
+    dog.is_animal = true;
+    dog.pos = {120.0f, 0.0f, 0.0f};
+    dog.player_los = true;
+    ws_snap.actors.push_back(dog);
+    SightLandmark door{};
+    door.form_id = 0x202U;
+    door.name = "Дверь";
+    door.category = "вход";
+    door.destination_cell = "Синий дворец";
+    door.pos = {400.0f, 200.0f, 0.0f};
+    door.player_los = true;
+    ws_snap.landmarks.push_back(door);
+    const std::string pt_json = format_pointable_entities_json(ws_snap);
+    S4_CHECK(pt_json.find("Собака Полли") != std::string::npos &&
+             pt_json.find("Синий дворец") != std::string::npos,
+             "format_pointable_entities_json must expose visible actor and entrance landmarks");
+
+    // 2. Seq continuity across on_revert + JSONL recovery + settings.yaml hot-reload + pause-safe persistent timer + voice clear + live event
+    std::error_code ec;
+    const fs::path tmp_dir = fs::temp_directory_path() / "skylive_s4_19_test";
+    fs::remove_all(tmp_dir, ec);
+    fs::create_directories(tmp_dir / "config" / "plugins" / "SkyLive", ec);
+    fs::create_directories(tmp_dir / "overlay" / "entities", ec);
+
+    {
+        std::ofstream ef(tmp_dir / "overlay" / "entities" / "mara_virtual.entity.yaml");
+        ef << "entityName: Mara\nconversationMode: private\n";
+    }
+    const fs::path settings_yaml = tmp_dir / "config" / "plugins" / "SkyLive" / "settings.yaml";
+    {
+        std::ofstream yf(settings_yaml);
+        yf << "patron_voice:\n"
+              "  enabled: true\n"
+              "  answer_solitude_speech: true\n"
+              "  whisper_min_minutes: 25\n"
+              "  whisper_max_minutes: 45\n"
+              "  dialog_window_seconds: 90\n";
+    }
+
+    BridgeConfig cfg{};
+    cfg.data_dir = (root / "data").string();
+    cfg.config_dir = (root / "configs").string();
+    cfg.worldgen_sklv_path = (root / "output/worldgen_state.sklv").string();
+    cfg.runtime_event_log_path = (tmp_dir / "runtime_events.jsonl").string();
+    cfg.live_state_json_path = (tmp_dir / "live_world_state.json").string();
+    cfg.skyrimnet_entities_dir = (tmp_dir / "overlay" / "entities").string();
+    cfg.patron_hints_json_path = (tmp_dir / "hints.json").string();
+    cfg.patron_whisper_min_minutes = 25;
+    cfg.patron_whisper_max_minutes = 45;
+    cfg.patron_wintersun_grace_seconds = 0;
+
+    MockEngineBackend backend;
+    backend.player_focus = {0.0, 0.0, 0.0, false, 1.0, true};
+    backend.player_context.valid = true;
+    backend.player_context.player_name = "Тест";
+    backend.player_context.cell_edid = "SolitudeBluePalace";
+    backend.player_context.location_ru = "Синий дворец";
+    backend.player_context.in_interior = true;
+    backend.wintersun_state.mod_loaded = true;
+    backend.wintersun_state.is_committed = true;
+    backend.wintersun_state.current_deity_key = "Mara";
+    backend.skyrimnet_speech.valid = true;
+    backend.skyrimnet_speech.ms_since_last_audio_ended = 30000ULL;
+
+    SkyLiveRuntimeBridge bridge(backend);
+    bridge.initialize(cfg, {});
+    S4_CHECK(bridge.on_new_game(1.0), "S4-19 on_new_game failed");
+    // Init patron + emit initial events
+    bridge.pump_main_thread();
+    const uint64_t seq_before_revert = bridge.telemetry().runtime_events_emitted;
+    S4_CHECK(seq_before_revert >= 2ULL, "Expected initial journal events before revert");
+
+    // Advance 30 min during pause -> must NOT fire yet (even though next delay <= 45 min, pause timer skips pause dt)
+    backend.player_context.blocking_menu_open = true;
+    bridge.pump_main_thread(); // enter pause
+    bridge.advance_patron_test_clock_seconds(30U * 60U);
+    bridge.pump_main_thread(); // still paused
+    backend.player_context.blocking_menu_open = false;
+    bridge.pump_main_thread(); // exit pause -> 30m paused duration ignored
+    S4_CHECK(backend.patron_narrations.empty(), "Pause menu duration must not advance ambient whisper timer");
+
+    // Advance 20 min unpaused -> still below 25m min; save cosave -> reload -> advance 30 min -> must fire!
+    bridge.advance_patron_test_clock_seconds(20U * 60U);
+    bridge.pump_main_thread();
+    S4_CHECK(backend.patron_narrations.empty() && bridge.patron_state().whisper_elapsed_sec >= 1200.0,
+             "Expected partial whisper_elapsed_sec >= 1200s tracked while unpaused");
+
+    MemoryCosaveStream cosave;
+    S4_CHECK(bridge.on_save(cosave).ok, "S4-19 on_save failed");
+
+    // Corrupt PTRN chunk test -> load must still succeed gracefully with world intact!
+    MemoryCosaveStream corrupt_ptrn = cosave;
+    corrupt_ptrn.chunks[2].data.back() ^= 0xAAU;
+    corrupt_ptrn.reset_read();
+    MockEngineBackend backend_corrupt;
+    SkyLiveRuntimeBridge bridge_corrupt(backend_corrupt);
+    bridge_corrupt.initialize(cfg, {});
+    S4_CHECK(bridge_corrupt.on_load(corrupt_ptrn).ok,
+             "Corrupt optional PTRN chunk must degrade gracefully without failing WRLD load");
+
+    // Reload intact cosave in fresh bridge -> seq must continue above JSONL max_seq (and never reset on on_revert)
+    MockEngineBackend backend2;
+    backend2.player_focus = backend.player_focus;
+    backend2.player_context = backend.player_context;
+    backend2.wintersun_state = backend.wintersun_state;
+    backend2.skyrimnet_speech = backend.skyrimnet_speech;
+    SkyLiveRuntimeBridge bridge2(backend2);
+    bridge2.initialize(cfg, {});
+    cosave.reset_read();
+    S4_CHECK(bridge2.on_load(cosave).ok, "S4-19 intact load failed");
+    S4_CHECK(bridge2.patron_state().whisper_elapsed_sec >= 1200.0,
+             "Reloaded PTRN must preserve whisper_elapsed_sec");
+    bridge2.pump_main_thread();  // First unpaused post-load frame establishes clock baseline
+
+    // Inject a synthetic post-boot chronicle entry to verify live event weaving
+    bridge2.with_world_write([](skylive::SkyLiveWorld& w) {
+        for (int i = 0; i < 96; ++i) {
+            w.step_tick();
+        }
+    });
+    bridge2.advance_patron_test_clock_seconds(26U * 60U);
+    bridge2.pump_main_thread();
+    S4_CHECK(backend2.patron_narrations.size() == 1U, "Restored elapsed timer should fire ambient whisper after remaining minutes");
+
+    // Trigger DialogueMenu close -> must call clear_virtual_npc_voice_effect("Mara")
+    backend2.player_context.dialogue_menu_open = true;
+    bridge2.pump_main_thread();
+    S4_CHECK(!bridge2.is_patron_dialog_window_open() &&
+                 backend2.cleared_voice_effects.size() == 1U &&
+                 backend2.cleared_voice_effects[0] == "Mara",
+             "DialogueMenu open must close patron window and clear voice effect");
+
+    // Verify hot-reload disabling patron_voice via SkyrimNet settings.yaml
+    {
+        std::ofstream yf(settings_yaml);
+        yf << "patron_voice:\n  enabled: false\n  answer_solitude_speech: false\n  whisper_min_minutes: 10\n  whisper_max_minutes: 15\n  dialog_window_seconds: 60\n";
+    }
+    const auto old_ym = fs::last_write_time(settings_yaml, ec);
+    fs::last_write_time(settings_yaml, old_ym + std::chrono::seconds(2), ec);
+    backend2.player_context.dialogue_menu_open = false;
+    bridge2.advance_patron_test_clock_seconds(20U * 60U);
+    bridge2.pump_main_thread();
+    S4_CHECK(backend2.patron_narrations.size() == 1U, "Hot-reloading enabled=false in settings.yaml must stop new whispers");
+
+    // Verify on_revert does not reset seq to 1
+    bridge2.on_revert();
+    S4_CHECK(bridge2.on_new_game(2.0), "Post-revert new game failed");
+    bridge2.flush_live_exports();
+    std::ifstream ifs(cfg.runtime_event_log_path);
+    std::string line;
+    uint64_t prev_s = 0;
+    while (std::getline(ifs, line)) {
+        const size_t sp = line.find("\"seq\":");
+        if (sp != std::string::npos) {
+            const uint64_t cur_s = std::stoull(line.substr(sp + 6U));
+            S4_CHECK(cur_s > prev_s, "runtime_events.jsonl seq must stay strictly increasing across loads and on_revert");
+            prev_s = cur_s;
+        }
+    }
+
+    fs::remove_all(tmp_dir, ec);
+    std::cout << "[PASS] S4-19: Seq persistence, settings.yaml hot-reload, pause-safe timer, voice clear, corrupt PTRN degradation & pointable JSON verified\n";
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -1470,7 +2632,14 @@ int main(int argc, char** argv) {
         test_s4_10_resident_replacements_and_cosave_roundtrip(root);
         test_s4_11_statue_startup_disable_and_retry(root);
         test_s4_12_statue_reconciliation_races_and_registry_sanitize(root);
-        std::cout << "\nALL 12 STAGE 4 SKSE BRIDGE TESTS PASSED!\n";
+        test_s4_13_patron_lal_wait_lockin_and_cosave(root);
+        test_s4_14_patron_permanence_betrayal_and_events(root);
+        test_s4_15_patron_solitude_gating_triggers_window_and_hold(root);
+        test_s4_16_voice_effect_apostate_refusal_hints_reload_and_rare_reg(root);
+        test_s4_17_npc_perspective_sight();
+        test_s4_18_migrant_reload_and_world_sanitization(root);
+        test_s4_19_bugfixes_and_pointable_json(root);
+        std::cout << "\nALL 19 STAGE 4 SKSE BRIDGE TESTS PASSED!\n";
         return 0;
     } catch (const std::exception& ex) {
         std::cerr << "\n[FAIL] " << ex.what() << "\n";

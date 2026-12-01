@@ -25,12 +25,16 @@ from skylive_bio_common import (  # noqa: E402
     OVERLAY_PRESERVABLE_BLOCKS,
     PROMPT_BLOCKS,
     build_deterministic_blocks,
+    build_hold_court_lines,
     build_npc_fact_sheet,
     build_snapshot_indexes,
     compute_facts_hash,
     form_hex_suffix,
+    format_canonical_entity_id,
+    format_canonical_npc_id,
     has_cyrillic,
     normalize_name_key,
+    obj_ref,
     parse_prompt_blocks,
     render_prompt_card,
     role_ru,
@@ -270,9 +274,15 @@ def render_world_context_submodule(snapshot: dict[str, Any], idx: dict[str, Any]
     )[:6]
     hero_lines = []
     for h in heroes:
-        home_ru = idx["terrains_by_id"].get(h.get("home_terrain", ""), {}).get("name_ru", h.get("home_terrain", ""))
+        ht_id = str(h.get("home_terrain") or "")
+        home_t = idx["terrains_by_id"].get(ht_id, {})
+        home_ru = home_t.get("name_ru", ht_id)
+        ht_canon = format_canonical_entity_id("loc", str(home_t.get("form_key") or ""), fallback_id=ht_id) if ht_id else ""
+        h_canon = format_canonical_npc_id(str(h.get("form_key") or "")) if h.get("form_key") else ""
         hero_lines.append(
-            f"- {h.get('name_ru')} ({role_ru(h.get('role', 'citizen'))}, ур. {h.get('level')}, известность {h.get('fame')}, база: {home_ru})"
+            f"- {obj_ref(h_canon, fallback_text=str(h.get('name_ru') or ''))} "
+            f"({role_ru(h.get('role', 'citizen'))}, ур. {h.get('level')}, известность {h.get('fame')}, "
+            f"база: {obj_ref(ht_canon, fallback_text=str(home_ru))})"
         )
 
     # Richest settled holds/hubs
@@ -282,8 +292,9 @@ def render_world_context_submodule(snapshot: dict[str, Any], idx: dict[str, Any]
     ]
     top_hubs = sorted(settled, key=lambda t: -int(t.get("treasury_gold", 0)))[:5]
     hub_lines = [
-        f"- {t.get('name_ru')}: казна {t.get('treasury_gold')} зол., процветание {t.get('prosperity')}%, "
-        f"владелец — {fnames.get(t.get('owner_faction_id', ''), t.get('owner_faction_id', ''))}"
+        f"- {obj_ref(format_canonical_entity_id('loc', str(t.get('form_key') or ''), fallback_id=str(t.get('id') or '')), fallback_text=str(t.get('name_ru') or ''))}: "
+        f"казна {t.get('treasury_gold')} зол., процветание {t.get('prosperity')}%, "
+        f"владелец — {obj_ref('fact:skylive:' + str(t.get('owner_faction_id')) if t.get('owner_faction_id') else '', fallback_text=str(fnames.get(t.get('owner_faction_id', ''), t.get('owner_faction_id', ''))))}"
         for t in top_hubs
     ]
 
@@ -310,6 +321,9 @@ def render_world_context_submodule(snapshot: dict[str, Any], idx: dict[str, Any]
         "",
         "### Крупнейшие оплоты экономики:",
         *hub_lines,
+        "",
+        "### Правящие дворы и управители владений (4Э 211):",
+        *build_hold_court_lines(None, detailed=True),
         "",
         "### Последние слухи, дошедшие до таверн:",
         *[f"- {r}" for r in seen_rumors],
@@ -517,7 +531,11 @@ async def run_generation_async(args: argparse.Namespace) -> dict[str, Any]:
             f"SkyLive Character Form={meta['form_key']} NameRU={meta['name_ru']} "
             f"Alive={meta['alive']} Source={meta['prompt_source']}"
         )
-        rendered = render_prompt_card(blocks, header_comment=header)
+        rendered = render_prompt_card(
+            blocks,
+            header_comment=header,
+            lore_owner=format_canonical_npc_id(str(meta["form_key"])),
+        )
         (char_out_dir / pfile).write_text(rendered, encoding="utf-8", newline="\n")
         entries.append(meta)
         source_counts[meta["prompt_source"]] = source_counts.get(meta["prompt_source"], 0) + 1

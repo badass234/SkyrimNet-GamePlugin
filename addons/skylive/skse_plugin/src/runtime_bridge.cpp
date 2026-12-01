@@ -8,6 +8,7 @@
 #include <format>
 #include <fstream>
 #include <unordered_set>
+#include <utility>
 
 namespace skylive::skse {
 
@@ -58,6 +59,62 @@ std::string canonical_form_key_lower(const EngineFormKey& fk) {
     return out;
 }
 
+bool ascii_icase_eq(std::string_view a, std::string_view b) {
+    if (a.size() != b.size()) return false;
+    for (size_t i = 0; i < a.size(); ++i) {
+        if (std::tolower(static_cast<unsigned char>(a[i])) !=
+            std::tolower(static_cast<unsigned char>(b[i]))) {
+            return false;
+        }
+    }
+    return true;
+}
+
+bool ascii_icase_contains(std::string_view hay, std::string_view needle) {
+    if (needle.empty() || hay.size() < needle.size()) return false;
+    for (size_t i = 0; i + needle.size() <= hay.size(); ++i) {
+        bool ok = true;
+        for (size_t j = 0; j < needle.size(); ++j) {
+            if (std::tolower(static_cast<unsigned char>(hay[i + j])) !=
+                std::tolower(static_cast<unsigned char>(needle[j]))) {
+                ok = false;
+                break;
+            }
+        }
+        if (ok) return true;
+    }
+    return false;
+}
+
+uint64_t scan_max_seq_from_jsonl(const std::string& path) {
+    if (path.empty()) return 0;
+    std::error_code ec;
+    if (!std::filesystem::exists(path, ec) || !std::filesystem::is_regular_file(path, ec)) {
+        return 0;
+    }
+    std::ifstream ifs(path, std::ios::binary);
+    if (!ifs) return 0;
+    uint64_t max_seq = 0;
+    std::string line;
+    while (std::getline(ifs, line)) {
+        const size_t pos = line.find("\"seq\":");
+        if (pos == std::string::npos) continue;
+        size_t i = pos + 6U;
+        while (i < line.size() && (line[i] == ' ' || line[i] == '\t')) ++i;
+        uint64_t val = 0;
+        bool any = false;
+        while (i < line.size() && line[i] >= '0' && line[i] <= '9') {
+            any = true;
+            val = val * 10ULL + static_cast<uint64_t>(line[i] - '0');
+            ++i;
+        }
+        if (any && val > max_seq) {
+            max_seq = val;
+        }
+    }
+    return max_seq;
+}
+
 }  // namespace
 
 SkyLiveRuntimeBridge::SkyLiveRuntimeBridge(IEngineBackend& backend)
@@ -70,6 +127,24 @@ SkyLiveRuntimeBridge::~SkyLiveRuntimeBridge() {
 void SkyLiveRuntimeBridge::initialize(BridgeConfig cfg, SandboxManifestData manifest) {
     stop_worker();
     cfg.patron_hints_json_path = cfg.effective_patron_hints_json_path();
+    const std::string settings_yaml_path = derive_skyrimnet_skylive_settings_yaml_path(cfg);
+    std::error_code yaml_ec;
+    bool yaml_has_stat = false;
+    std::filesystem::file_time_type yaml_mtime{};
+    std::uintmax_t yaml_size = 0;
+    if (!settings_yaml_path.empty() &&
+        std::filesystem::exists(settings_yaml_path, yaml_ec) &&
+        std::filesystem::is_regular_file(settings_yaml_path, yaml_ec)) {
+        const auto mtime = std::filesystem::last_write_time(settings_yaml_path, yaml_ec);
+        const auto sz = std::filesystem::file_size(settings_yaml_path, yaml_ec);
+        if (!yaml_ec) {
+            yaml_has_stat = true;
+            yaml_mtime = mtime;
+            yaml_size = sz;
+        }
+        (void)apply_skyrimnet_skylive_settings_yaml(settings_yaml_path, cfg);
+    }
+    const uint64_t recovered_seq = scan_max_seq_from_jsonl(cfg.runtime_event_log_path);
     auto entity_map = scan_skyrimnet_virtual_entities(cfg.skyrimnet_entities_dir);
     double solitude_r = 1600.0;
     double interrupt_r = 850.0;
@@ -77,10 +152,24 @@ void SkyLiveRuntimeBridge::initialize(BridgeConfig cfg, SandboxManifestData mani
         std::lock_guard<std::mutex> lk(state_mutex_);
         config_ = std::move(cfg);
         manifest_ = std::move(manifest);
+        event_seq_ = std::max(event_seq_, recovered_seq);
+        skyrimnet_settings_yaml_path_ = settings_yaml_path;
+        settings_yaml_has_stat_ = yaml_has_stat;
+        settings_yaml_last_mtime_ = yaml_mtime;
+        settings_yaml_last_size_ = yaml_size;
+        settings_yaml_missing_logged_ = false;
+        pending_reload_migrant_check_ = false;
+        last_player_in_interior_ = false;
+        last_exterior_terrain_id_.clear();
+        boot_chronicle_id_ = 0;
+        has_pending_rare_deity_enable_ = false;
+        pending_rare_need_enable_ = false;
+        has_pending_rare_narration_ = false;
         solitude_r = config_.patron_solitude_radius;
         interrupt_r = config_.patron_interrupt_npc_radius;
         swapped_resident_set_.clear();
         resident_sync_pump_counter_ = 0;
+        pending_full_actor_sanitize_ = true;
         rebuild_resident_indexes_locked();
         patron_controller_.configure(config_, entity_map, config_.patron_hints_json_path);
         patron_controller_.reset(false);
@@ -215,6 +304,7 @@ bool SkyLiveRuntimeBridge::on_new_game(double current_game_days) {
         }
         swapped_resident_set_.clear();
         resident_sync_pump_counter_ = 0;
+        pending_full_actor_sanitize_ = true;
         telemetry_ = {};
         persist_state_ = {};
 
@@ -227,6 +317,13 @@ bool SkyLiveRuntimeBridge::on_new_game(double current_game_days) {
         (void)world_.consume_materialize_events();
         (void)world_.consume_reincarnation_events();
         last_emitted_chronicle_id_ = world_.chronicle().next_id() > 0 ? (world_.chronicle().next_id() - 1U) : 0U;
+        boot_chronicle_id_ = last_emitted_chronicle_id_;
+        pending_reload_migrant_check_ = false;
+        last_player_in_interior_ = false;
+        last_exterior_terrain_id_.clear();
+        has_pending_rare_deity_enable_ = false;
+        pending_rare_need_enable_ = false;
+        has_pending_rare_narration_ = false;
         last_live_export_tick_ = world_.current_tick();
 
         for (const auto& n : world_.npcs()) {
@@ -418,11 +515,74 @@ CosaveResult SkyLiveRuntimeBridge::on_load(ICosaveReader& reader) {
                 swapped_resident_set_.insert(ridx);
             }
             resident_sync_pump_counter_ = 0;
+            pending_full_actor_sanitize_ = true;
+
+            for (const auto& t : world_.terrains()) {
+                if (t.sim_mode == SimMode::Online) {
+                    online_terrain_indices_.insert(t.index);
+                }
+            }
+            for (const auto& sq : world_.squads()) {
+                if (sq.state == SquadState::Disbanded || sq.sim_mode != SimMode::Online) {
+                    continue;
+                }
+                std::vector<uint32_t> uids;
+                uids.reserve(sq.member_npc_uids.size() + sq.passenger_npc_uids.size());
+                for (uint32_t u : sq.member_npc_uids) uids.push_back(u);
+                for (uint32_t u : sq.passenger_npc_uids) {
+                    if (std::find(uids.begin(), uids.end(), u) == uids.end()) uids.push_back(u);
+                }
+                for (uint32_t uid : uids) {
+                    const NpcRecord* n = world_.find_npc_by_uid(uid);
+                    if (!n || !n->alive) continue;
+                    EngineFormKey actor_key = EngineFormKey::parse(n->form_key, manifest_.plugin_name);
+                    EngineFormKey ref_key = n->is_migrant ? resolve_migrant_ref_key(n->migrant_slot_id) : EngineFormKey{};
+                    if (!n->is_migrant) {
+                        if (auto it = stock_npc_to_resident_idx_.find(canonical_form_key_lower(actor_key));
+                            it != stock_npc_to_resident_idx_.end()) {
+                            const auto& spec = manifest_.resident_replacements[it->second];
+                            if (swapped_resident_set_.contains(spec.resident_index)) {
+                                actor_key = spec.new_npc;
+                                ref_key = spec.new_achr;
+                            }
+                        }
+                    }
+                    materialized_actors_[uid] = TrackedOnlineActor{
+                        uid,
+                        sq.id,
+                        std::move(actor_key),
+                        std::move(ref_key),
+                        n->is_migrant,
+                        n->gold,
+                    };
+                }
+            }
+            for (const auto& n : world_.npcs()) {
+                if (!n.alive || !n.is_migrant || n.squad_id != 0) continue;
+                if (!online_terrain_indices_.contains(n.current_terrain_idx)) continue;
+                if (materialized_actors_.contains(n.uid)) continue;
+                materialized_actors_[n.uid] = TrackedOnlineActor{
+                    n.uid,
+                    0U,
+                    EngineFormKey::parse(n.form_key, manifest_.plugin_name),
+                    resolve_migrant_ref_key(n.migrant_slot_id),
+                    true,
+                    n.gold,
+                };
+            }
+
             telemetry_.cosave_bytes_last = res.bytes_read;
             telemetry_.residents_swapped = static_cast<uint32_t>(swapped_resident_set_.size());
             (void)world_.consume_materialize_events();
             (void)world_.consume_reincarnation_events();
             last_emitted_chronicle_id_ = world_.chronicle().next_id() > 0 ? (world_.chronicle().next_id() - 1U) : 0U;
+            boot_chronicle_id_ = last_emitted_chronicle_id_;
+            pending_reload_migrant_check_ = true;
+            last_player_in_interior_ = false;
+            last_exterior_terrain_id_.clear();
+            has_pending_rare_deity_enable_ = false;
+            pending_rare_need_enable_ = false;
+            has_pending_rare_narration_ = false;
             last_live_export_tick_ = world_.current_tick();
             focus_dirty_ = true;
             pending_time_scale_apply_ = (config_.time_scale > 0.0);
@@ -502,7 +662,13 @@ void SkyLiveRuntimeBridge::on_revert() {
         online_terrain_indices_.clear();
         pending_journal_lines_.clear();
         pending_sim_ticks_ = 0;
-        event_seq_ = 0;
+        pending_reload_migrant_check_ = false;
+        last_player_in_interior_ = false;
+        last_exterior_terrain_id_.clear();
+        has_pending_rare_deity_enable_ = false;
+        pending_rare_need_enable_ = false;
+        has_pending_rare_narration_ = false;
+        boot_chronicle_id_ = 0;
         last_emitted_chronicle_id_ = 0;
         last_live_export_tick_ = 0;
         focus_dirty_ = false;
@@ -518,6 +684,7 @@ void SkyLiveRuntimeBridge::on_revert() {
         statue_startup_probe_wait_pumps_ = 0;
         swapped_resident_set_.clear();
         resident_sync_pump_counter_ = 0;
+        pending_full_actor_sanitize_ = true;
         telemetry_ = {};
         persist_state_ = {};
         world_ = SkyLiveWorld{};
@@ -770,12 +937,98 @@ std::string SkyLiveRuntimeBridge::resolve_player_terrain_id_locked(
     const PlayerContextSnapshot& player_ctx,
     const PlayerFocusState& focus
 ) const {
+    if (ascii_icase_contains(player_ctx.cell_edid, "SkyLive_HoldingCell")) {
+        if (!last_exterior_terrain_id_.empty()) {
+            return last_exterior_terrain_id_;
+        }
+        return {};
+    }
     if (!player_ctx.location_edid.empty()) {
         const int32_t idx = world_.find_terrain_index(player_ctx.location_edid);
         if (idx >= 0 && static_cast<size_t>(idx) < world_.terrains().size()) {
             return world_.terrains()[static_cast<size_t>(idx)].id;
         }
     }
+
+    // AE 1.6.1170 fallback when BGSLocation::GetFormEditorID() is empty: match cell/worldspace/location_ru
+    auto match_terrain_hint = [&](std::string_view needle) -> std::string {
+        if (needle.empty()) return {};
+        for (const auto& t : world_.terrains()) {
+            if (!t.name_ru.empty() && ascii_icase_eq(t.name_ru, needle)) {
+                return t.id;
+            }
+            if (!t.id.empty() && ascii_icase_eq(t.id, needle)) {
+                return t.id;
+            }
+        }
+        for (const auto& t : world_.terrains()) {
+            if (!t.name_ru.empty() && needle.size() >= 6U && ascii_icase_contains(t.name_ru, needle)) {
+                return t.id;
+            }
+            if (!t.id.empty() && needle.size() >= 6U && ascii_icase_contains(t.id, needle)) {
+                return t.id;
+            }
+        }
+        return {};
+    };
+
+    if (!player_ctx.location_ru.empty()) {
+        if (auto matched = match_terrain_hint(player_ctx.location_ru); !matched.empty()) {
+            return matched;
+        }
+    }
+
+    struct CityHint {
+        std::string_view pat;
+        std::string_view terrain_pat;
+    };
+    static constexpr CityHint kCityHints[] = {
+        {"Solitude", "Solitude"},
+        {"BluePalace", "Solitude"},
+        {"Dour", "Solitude"},
+        {"Солитьюд", "Solitude"},
+        {"Синий дворец", "Solitude"},
+        {"Whiterun", "Whiterun"},
+        {"Dragonsreach", "Whiterun"},
+        {"Вайтран", "Whiterun"},
+        {"Драконий Предел", "Whiterun"},
+        {"Windhelm", "Windhelm"},
+        {"Виндхельм", "Windhelm"},
+        {"Riften", "Riften"},
+        {"Mistveil", "Riften"},
+        {"Рифтен", "Riften"},
+        {"Markarth", "Markarth"},
+        {"Understone", "Markarth"},
+        {"Маркарт", "Markarth"},
+        {"Falkreath", "Falkreath"},
+        {"Фолкрит", "Falkreath"},
+        {"Morthal", "Morthal"},
+        {"Морфал", "Morthal"},
+        {"Dawnstar", "Dawnstar"},
+        {"Данстар", "Dawnstar"},
+        {"Winterhold", "Winterhold"},
+        {"Винтерхолд", "Winterhold"},
+        {"RavenRock", "RavenRock"},
+        {"Solstheim", "RavenRock"},
+        {"Воронья Скала", "RavenRock"},
+        {"Солстхейм", "RavenRock"},
+    };
+    for (const auto& ch : kCityHints) {
+        if (ascii_icase_contains(player_ctx.cell_edid, ch.pat) ||
+            ascii_icase_contains(player_ctx.worldspace_edid, ch.pat) ||
+            ascii_icase_contains(player_ctx.location_ru, ch.pat)) {
+            for (const auto& t : world_.terrains()) {
+                if (ascii_icase_contains(t.id, ch.terrain_pat)) {
+                    return t.id;
+                }
+            }
+        }
+    }
+
+    if (player_ctx.in_interior && !last_exterior_terrain_id_.empty()) {
+        return last_exterior_terrain_id_;
+    }
+
     if (focus.valid && !world_.terrains().empty()) {
         const uint32_t nidx = world_.nearest_terrain_index(focus.x, focus.y, focus.on_solstheim);
         if (nidx < world_.terrains().size()) {
@@ -1012,12 +1265,28 @@ void SkyLiveRuntimeBridge::flush_journal_buffer() {
         std::filesystem::create_directories(p.parent_path(), ec);
     }
     std::ofstream ofs(p, std::ios::app | std::ios::binary);
-    if (!ofs) return;
+    if (!ofs) {
+        std::lock_guard<std::mutex> lk(state_mutex_);
+        pending_journal_lines_.insert(
+            pending_journal_lines_.begin(),
+            std::make_move_iterator(lines.begin()),
+            std::make_move_iterator(lines.end())
+        );
+        return;
+    }
     for (const auto& ln : lines) {
         ofs.write(ln.data(), static_cast<std::streamsize>(ln.size()));
         ofs.put('\n');
     }
     ofs.flush();
+    if (!ofs) {
+        std::lock_guard<std::mutex> lk(state_mutex_);
+        pending_journal_lines_.insert(
+            pending_journal_lines_.begin(),
+            std::make_move_iterator(lines.begin()),
+            std::make_move_iterator(lines.end())
+        );
+    }
 }
 
 std::string SkyLiveRuntimeBridge::build_live_world_state_json_locked() const {
@@ -1272,6 +1541,13 @@ void SkyLiveRuntimeBridge::write_live_world_state_if_due(bool force) {
     }
     std::error_code ec;
     std::filesystem::rename(tmp, dst, ec);
+    if (ec) {
+        std::error_code copy_ec;
+        std::filesystem::copy_file(
+            tmp, dst, std::filesystem::copy_options::overwrite_existing, copy_ec);
+        std::error_code rm_ec;
+        std::filesystem::remove(tmp, rm_ec);
+    }
 }
 
 void SkyLiveRuntimeBridge::flush_live_exports() {
@@ -1405,6 +1681,9 @@ void SkyLiveRuntimeBridge::step_simulation_ticks(uint32_t ticks) {
 }
 
 void SkyLiveRuntimeBridge::pump_main_thread() {
+    (void)backend_.rescue_player_from_holding_cell();
+    (void)backend_.process_deferred_pre_deceased();
+
     const PlayerFocusState focus = backend_.query_player_focus();
 
     std::vector<MigrantReincarnationCommand> reinc_batch;
@@ -1415,16 +1694,62 @@ void SkyLiveRuntimeBridge::pump_main_thread() {
     bool statue_enabled = false;
     bool patron_enabled = false;
     bool run_resident_sync = false;
+    bool reload_migrant_check = false;
     double statue_search_radius = 0.0;
     double time_scale_to_apply = 0.0;
+
+    bool dispatch_deferred_rare_enable = false;
+    std::string deferred_rare_enable_key;
+    std::string deferred_rare_enable_entity;
+    bool deferred_rare_need_enable = false;
+    bool dispatch_deferred_rare_narr = false;
+    std::string deferred_rare_narr_entity;
+    std::string deferred_rare_narr_effect;
+    std::string deferred_rare_narr_cue;
 
     {
         std::lock_guard<std::mutex> lk(state_mutex_);
         if (!persist_state_.world_initialized) return;
+
+        // Hot-reload SkyrimNet plugin settings YAML if present and modified
+        if (!skyrimnet_settings_yaml_path_.empty()) {
+            std::error_code yec;
+            if (std::filesystem::exists(skyrimnet_settings_yaml_path_, yec) &&
+                std::filesystem::is_regular_file(skyrimnet_settings_yaml_path_, yec)) {
+                const auto ymtime = std::filesystem::last_write_time(skyrimnet_settings_yaml_path_, yec);
+                const auto ysize = std::filesystem::file_size(skyrimnet_settings_yaml_path_, yec);
+                if (!yec && (!settings_yaml_has_stat_ || ymtime != settings_yaml_last_mtime_ ||
+                             ysize != settings_yaml_last_size_)) {
+                    if (apply_skyrimnet_skylive_settings_yaml(skyrimnet_settings_yaml_path_, config_)) {
+                        patron_controller_.update_config(config_);
+                    }
+                    settings_yaml_has_stat_ = true;
+                    settings_yaml_last_mtime_ = ymtime;
+                    settings_yaml_last_size_ = ysize;
+                }
+            }
+        }
+
         hud_enabled = config_.enable_hud_notifications;
         statue_enabled = config_.enable_statue_proximity;
         patron_enabled = config_.enable_patron_voice;
         statue_search_radius = config_.statue_exit_radius + 140.0;
+        reload_migrant_check = std::exchange(pending_reload_migrant_check_, false);
+        if (has_pending_rare_deity_enable_) {
+            dispatch_deferred_rare_enable = true;
+            deferred_rare_enable_key = std::move(pending_rare_enable_deity_key_);
+            deferred_rare_enable_entity = std::move(pending_rare_enable_entity_name_);
+            deferred_rare_need_enable = pending_rare_need_enable_;
+            has_pending_rare_deity_enable_ = false;
+            pending_rare_need_enable_ = false;
+        }
+        if (has_pending_rare_narration_) {
+            dispatch_deferred_rare_narr = true;
+            deferred_rare_narr_entity = std::move(pending_rare_narr_entity_name_);
+            deferred_rare_narr_effect = std::move(pending_rare_narr_voice_effect_id_);
+            deferred_rare_narr_cue = std::move(pending_rare_narr_cue_ru_);
+            has_pending_rare_narration_ = false;
+        }
         if (!manifest_.resident_replacements.empty() || !manifest_.banish_stock_refs.empty()) {
             run_resident_sync = ((resident_sync_pump_counter_++ % 4U) == 0U);
         }
@@ -1505,10 +1830,34 @@ void SkyLiveRuntimeBridge::pump_main_thread() {
         }
     }
 
+    if (dispatch_deferred_rare_enable && deferred_rare_need_enable && !deferred_rare_enable_entity.empty()) {
+        const bool en_ok = backend_.set_virtual_npc_enabled(deferred_rare_enable_entity, true);
+        if (statue_enabled && (backend_.has_async_virtual_npc_toggle_outcomes() || !en_ok)) {
+            std::lock_guard<std::mutex> lk(state_mutex_);
+            if (!en_ok) {
+                statue_tracker_.mark_toggle_failed(deferred_rare_enable_key, true);
+            } else {
+                statue_tracker_.mark_toggle_dispatched(deferred_rare_enable_key, true);
+            }
+        }
+    }
+    if (dispatch_deferred_rare_narr && !deferred_rare_narr_entity.empty()) {
+        (void)backend_.trigger_patron_narration(
+            deferred_rare_narr_entity,
+            deferred_rare_narr_effect,
+            deferred_rare_narr_cue
+        );
+    }
+
     std::vector<MaterializeNpcCommand> mat_ok;
+    std::vector<MaterializeNpcCommand> mat_retry;
     for (const auto& mc : mat_batch) {
         if (backend_.materialize_npc(mc)) {
             mat_ok.push_back(mc);
+        } else if (mc.retry_count < 30U) {
+            MaterializeNpcCommand next_mc = mc;
+            ++next_mc.retry_count;
+            mat_retry.push_back(std::move(next_mc));
         }
     }
 
@@ -1608,6 +1957,35 @@ void SkyLiveRuntimeBridge::pump_main_thread() {
             pin.wintersun = wintersun_state;
             pin.speech = speech_state;
             pin.resolved_terrain_id = resolve_player_terrain_id_locked(player_ctx, focus);
+            if (!player_ctx.in_interior &&
+                !ascii_icase_contains(player_ctx.cell_edid, "SkyLive_HoldingCell") &&
+                !pin.resolved_terrain_id.empty()) {
+                last_exterior_terrain_id_ = pin.resolved_terrain_id;
+            }
+            last_player_in_interior_ = player_ctx.in_interior;
+
+            // Find newest live SkyLive event after boot, preferring the player's current terrain
+            const auto& chron = world_.chronicle().entries();
+            const int32_t cur_tidx = pin.resolved_terrain_id.empty()
+                ? -1
+                : world_.find_terrain_index(pin.resolved_terrain_id);
+            std::string fallback_live_event;
+            for (auto it = chron.rbegin(); it != chron.rend(); ++it) {
+                if (it->id <= boot_chronicle_id_ || it->summary_ru.empty()) {
+                    continue;
+                }
+                if (fallback_live_event.empty()) {
+                    fallback_live_event = it->summary_ru;
+                }
+                if (cur_tidx >= 0 && it->terrain_idx == static_cast<uint32_t>(cur_tidx)) {
+                    pin.nearest_live_event_ru = it->summary_ru;
+                    break;
+                }
+            }
+            if (pin.nearest_live_event_ru.empty()) {
+                pin.nearest_live_event_ru = std::move(fallback_live_event);
+            }
+
             pin.current_game_days = focus.valid ? focus.game_days_passed : persist_state_.last_game_days_passed;
             pin.worldgen_seed = persist_state_.worldgen_seed;
             pin.allow_init = !patron_controller_.is_loaded_save() || config_.allow_init_on_existing_save;
@@ -1633,6 +2011,12 @@ void SkyLiveRuntimeBridge::pump_main_thread() {
 
         if (statue_enabled && !statue_startup_probe_pending_) {
             const size_t disable_cap = async_statue_toggles ? kMaxAsyncStatueDisablesPerPump : 0U;
+            if (!patron_enabled) {
+                player_ctx = backend_.query_player_context();
+            }
+            if (player_ctx.valid && (player_ctx.in_combat || player_ctx.dialogue_menu_open)) {
+                nearby_statues.clear();
+            }
             statue_toggles = statue_tracker_.update(nearby_statues, disable_cap);
         }
         if (time_scale_applied) {
@@ -1658,6 +2042,52 @@ void SkyLiveRuntimeBridge::pump_main_thread() {
                 start_gold,
             };
             ++telemetry_.materialized_total;
+        }
+        if (!mat_retry.empty()) {
+            std::unordered_set<uint32_t> queued_uids;
+            for (const auto& q : pending_materializations_) {
+                queued_uids.insert(q.npc_uid);
+            }
+            for (auto& rc : mat_retry) {
+                if (queued_uids.insert(rc.npc_uid).second) {
+                    pending_materializations_.push_back(std::move(rc));
+                }
+            }
+        }
+        if (reload_migrant_check) {
+            std::unordered_set<uint32_t> queued_uids;
+            for (const auto& q : pending_materializations_) {
+                queued_uids.insert(q.npc_uid);
+            }
+            for (const auto& smp : samples) {
+                if (!smp.tracked.is_migrant || !smp.state.alive || smp.state.enabled) {
+                    continue;
+                }
+                if (queued_uids.contains(smp.tracked.uid)) {
+                    continue;
+                }
+                if (const NpcRecord* n = world_.find_npc_by_uid(smp.tracked.uid)) {
+                    if (n->current_terrain_idx < world_.terrains().size()) {
+                        const auto& trn = world_.terrains()[n->current_terrain_idx];
+                        MaterializeNpcCommand cmd;
+                        cmd.squad_id = smp.tracked.squad_id;
+                        cmd.npc_uid = smp.tracked.uid;
+                        cmd.actor_key = smp.tracked.actor_key;
+                        cmd.ref_key = smp.tracked.ref_key;
+                        cmd.is_migrant = true;
+                        cmd.slot_id = n->migrant_slot_id;
+                        cmd.display_name_ru = n->name_ru;
+                        cmd.level = n->level;
+                        cmd.initial_gold = n->gold;
+                        cmd.package_local_id = manifest_.package_for(PackageKind::Work);
+                        cmd.x = trn.x;
+                        cmd.y = trn.y;
+                        cmd.on_solstheim = trn.is_solstheim;
+                        pending_materializations_.push_back(std::move(cmd));
+                        queued_uids.insert(smp.tracked.uid);
+                    }
+                }
+            }
         }
 
         bool saw_online_death = false;
@@ -1741,32 +2171,54 @@ void SkyLiveRuntimeBridge::pump_main_thread() {
             statue_tracker_.mark_toggle_failed(cmd.deity_key, cmd.enable);
         }
     }
+    bool rare_reg_ok = false;
     if (patron_out.need_register_rare_npc) {
-        if (!backend_.register_virtual_npc(patron_out.register_spec)) {
+        rare_reg_ok = backend_.register_virtual_npc(patron_out.register_spec);
+        if (!rare_reg_ok) {
             std::lock_guard<std::mutex> lk(state_mutex_);
             patron_controller_.mark_rare_npc_registered(false);
         }
     }
-    if (patron_out.need_enable_patron_entity) {
-        const bool en_ok = backend_.set_virtual_npc_enabled(patron_out.enable_entity_name, true);
-        if (statue_enabled && (async_statue_toggles || !en_ok)) {
-            std::lock_guard<std::mutex> lk(state_mutex_);
-            if (!en_ok) {
-                statue_tracker_.mark_toggle_failed(patron_out.hold_deity_key, true);
-            } else if (async_statue_toggles) {
-                statue_tracker_.mark_toggle_dispatched(patron_out.hold_deity_key, true);
+    const bool defer_rare_actions = patron_out.need_register_rare_npc && rare_reg_ok && async_statue_toggles;
+    if (defer_rare_actions) {
+        std::lock_guard<std::mutex> lk(state_mutex_);
+        if (patron_out.need_enable_patron_entity) {
+            has_pending_rare_deity_enable_ = true;
+            pending_rare_enable_deity_key_ = patron_out.hold_deity_key;
+            pending_rare_enable_entity_name_ = patron_out.enable_entity_name;
+            pending_rare_need_enable_ = true;
+        }
+        if (patron_out.fire_narration) {
+            has_pending_rare_narration_ = true;
+            pending_rare_narr_entity_name_ = patron_out.narration_entity_name;
+            pending_rare_narr_voice_effect_id_ = patron_out.narration_voice_effect_id;
+            pending_rare_narr_cue_ru_ = patron_out.narration_cue_ru;
+        }
+    } else {
+        if (patron_out.need_enable_patron_entity) {
+            const bool en_ok = backend_.set_virtual_npc_enabled(patron_out.enable_entity_name, true);
+            if (statue_enabled && (async_statue_toggles || !en_ok)) {
+                std::lock_guard<std::mutex> lk(state_mutex_);
+                if (!en_ok) {
+                    statue_tracker_.mark_toggle_failed(patron_out.hold_deity_key, true);
+                } else if (async_statue_toggles) {
+                    statue_tracker_.mark_toggle_dispatched(patron_out.hold_deity_key, true);
+                }
             }
+        }
+        if (patron_out.fire_narration) {
+            (void)backend_.trigger_patron_narration(
+                patron_out.narration_entity_name,
+                patron_out.narration_voice_effect_id,
+                patron_out.narration_cue_ru
+            );
         }
     }
     if (!statue_enabled && patron_out.need_disable_patron_entity) {
         (void)backend_.set_virtual_npc_enabled(patron_out.disable_entity_name, false);
     }
-    if (patron_out.fire_narration) {
-        (void)backend_.trigger_patron_narration(
-            patron_out.narration_entity_name,
-            patron_out.narration_voice_effect_id,
-            patron_out.narration_cue_ru
-        );
+    if (patron_out.need_clear_voice_effect && !patron_out.clear_voice_effect_entity_name.empty()) {
+        (void)backend_.clear_virtual_npc_voice_effect(patron_out.clear_voice_effect_entity_name);
     }
     if (run_resident_sync) {
         (void)sync_loaded_resident_replacements();
@@ -1776,19 +2228,28 @@ void SkyLiveRuntimeBridge::pump_main_thread() {
 }
 
 uint32_t SkyLiveRuntimeBridge::sync_loaded_resident_replacements() {
+    std::vector<ResidentSwapCommand> pending_swaps;
+    std::vector<ResidentSwapCommand> active_swapped_cmds;
+    std::vector<EngineFormKey> rebanish_refs;
+    std::vector<EngineFormKey> active_migrant_refs;
+    bool full_sweep = false;
     {
         std::lock_guard<std::mutex> lk(state_mutex_);
-        if (!persist_state_.world_initialized ||
-            (manifest_.resident_replacements.empty() && manifest_.banish_stock_refs.empty())) {
+        if (!persist_state_.world_initialized) {
             return 0;
+        }
+        full_sweep = std::exchange(pending_full_actor_sanitize_, false);
+        active_migrant_refs.reserve(materialized_actors_.size());
+        for (const auto& [uid, tr] : materialized_actors_) {
+            (void)uid;
+            if (tr.is_migrant && !tr.ref_key.empty()) {
+                active_migrant_refs.push_back(tr.ref_key);
+            }
         }
     }
 
     const std::vector<EngineFormKey> loaded_refs = backend_.query_loaded_stock_actors();
 
-    std::vector<ResidentSwapCommand> pending_swaps;
-    std::vector<ResidentSwapCommand> active_swapped_cmds;
-    std::vector<EngineFormKey> rebanish_refs;
     {
         std::lock_guard<std::mutex> lk(state_mutex_);
         if (!swapped_resident_set_.empty()) {
@@ -1805,6 +2266,7 @@ uint32_t SkyLiveRuntimeBridge::sync_loaded_resident_replacements() {
             }
         }
 
+        constexpr size_t kMaxSwapsPerPump = 8U;
         std::unordered_set<uint32_t> seen_resident_indices;
         for (const auto& rk : loaded_refs) {
             const std::string key_low = canonical_form_key_lower(rk);
@@ -1815,7 +2277,8 @@ uint32_t SkyLiveRuntimeBridge::sync_loaded_resident_replacements() {
                 const auto& spec = manifest_.resident_replacements[it->second];
                 if (swapped_resident_set_.contains(spec.resident_index)) {
                     rebanish_refs.push_back(spec.stock_achr);
-                } else if (seen_resident_indices.insert(spec.resident_index).second) {
+                } else if (pending_swaps.size() < kMaxSwapsPerPump &&
+                           seen_resident_indices.insert(spec.resident_index).second) {
                     ResidentSwapCommand cmd;
                     cmd.resident_index = spec.resident_index;
                     cmd.stock_achr = spec.stock_achr;
@@ -1829,21 +2292,29 @@ uint32_t SkyLiveRuntimeBridge::sync_loaded_resident_replacements() {
         }
     }
 
-    if (pending_swaps.empty() && rebanish_refs.empty() && active_swapped_cmds.empty()) {
+    if (pending_swaps.empty() && rebanish_refs.empty() && active_swapped_cmds.empty() &&
+        active_migrant_refs.empty() && !full_sweep) {
         return 0;
     }
 
     std::vector<uint32_t> newly_swapped;
     newly_swapped.reserve(pending_swaps.size());
+    std::vector<ResidentSwapCommand> newly_swapped_cmds;
+    newly_swapped_cmds.reserve(pending_swaps.size());
     for (const auto& cmd : pending_swaps) {
         if (backend_.swap_stock_resident(cmd)) {
             newly_swapped.push_back(cmd.resident_index);
+            newly_swapped_cmds.push_back(cmd);
         }
     }
     for (const auto& rk : rebanish_refs) {
         (void)backend_.banish_stock_actor(rk);
     }
     (void)backend_.repair_loaded_swapped_actors(active_swapped_cmds);
+    for (auto& cmd : newly_swapped_cmds) {
+        active_swapped_cmds.push_back(std::move(cmd));
+    }
+    (void)backend_.sanitize_world_and_holding_actors(active_swapped_cmds, active_migrant_refs, full_sweep);
 
     if (!newly_swapped.empty()) {
         std::lock_guard<std::mutex> lk(state_mutex_);

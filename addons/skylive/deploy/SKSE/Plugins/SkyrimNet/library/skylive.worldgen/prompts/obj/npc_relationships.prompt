@@ -1,0 +1,17 @@
+{%- if exists("id") and isString(id) and id != "" -%}
+{%- set _dyn = read_json("SkyLive/world/dynamic.json") -%}
+{%- set _npcs = read_json("SkyLive/world/npcs.json") -%}
+{%- set _found = false -%}
+{%- set _o = {} -%}
+{%- if isObject(_dyn) and existsIn(_dyn, id) -%}
+  {%- set _o = at(_dyn, id) -%}{%- set _found = true -%}
+{%- elif isObject(_npcs) and existsIn(_npcs, id) -%}
+  {%- set _o = at(_npcs, id) -%}{%- set _found = true -%}
+{%- endif -%}
+{%- if _found and isObject(_o) and existsIn(_o, "relationships") and isArray(_o.relationships) and length(_o.relationships) > 0 -%}
+{%- for _r in _o.relationships -%}{{ render_template("obj\\rel", {"to": _r.target_id, "relation": _r.relation}) }}{%- if not loop.is_last %}
+{% endif -%}{%- endfor -%}
+{%- elif _found and isObject(_o) -%}
+  {%- if existsIn(_o, "location_id") and isString(_o.location_id) and _o.location_id != "" -%}- Жители {{ render_template("obj\\ref", {"id": _o.location_id}) }}{%- if existsIn(_o, "faction_id") and isString(_o.faction_id) and _o.faction_id != "" %} и община {{ render_template("obj\\ref", {"id": _o.faction_id}) }}{%- endif %}: деловые и соседские связи{%- endif -%}
+{%- endif -%}
+{%- endif -%}

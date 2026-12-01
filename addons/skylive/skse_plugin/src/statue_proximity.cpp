@@ -99,7 +99,7 @@ constexpr std::array<SubstringMapping, 4> kExtraExactMappings = {{
     {"clavicusvileshrine", "clavicus_vile"},
 }};
 
-constexpr std::array<SubstringMapping, 33> kGenericDeityKeywords = {{
+constexpr std::array<SubstringMapping, 34> kGenericDeityKeywords = {{
     {"akatosh", "akatosh"},
     {"arkay", "arkay"},
     {"dibella", "dibella"},
@@ -133,6 +133,7 @@ constexpr std::array<SubstringMapping, 33> kGenericDeityKeywords = {{
     {"sithis", "sithis"},
     {"magnus", "magnus"},
     {"yffre", "yffre"},
+    {"jephre", "yffre"},
 }};
 
 }  // namespace
@@ -232,6 +233,21 @@ std::string classify_statue_deity_key(std::string_view model_path, std::string_v
     }
 
     for (const auto& kw : kGenericDeityKeywords) {
+        if (std::string_view(kw.pattern) == "shor") {
+            size_t pos = 0;
+            while ((pos = combined.find("shor", pos)) != std::string::npos) {
+                const bool left_ok = (pos == 0) ||
+                    !std::isalnum(static_cast<unsigned char>(combined[pos - 1]));
+                const size_t end_pos = pos + 4U;
+                const bool right_ok = (end_pos >= combined.size()) ||
+                    !std::isalnum(static_cast<unsigned char>(combined[end_pos]));
+                if (left_ok && right_ok) {
+                    return kw.deity_key;
+                }
+                pos += 4U;
+            }
+            continue;
+        }
         if (combined.find(kw.pattern) != std::string::npos) {
             return kw.deity_key;
         }
@@ -248,14 +264,20 @@ struct ScannedEntityYaml {
 };
 
 std::string strip_yaml_inline_comment(std::string raw_val) {
-    const size_t hash_pos = raw_val.find('#');
-    if (hash_pos != std::string::npos) {
-        const std::string before_hash = trim_copy(std::string_view(raw_val).substr(0, hash_pos));
-        if (!before_hash.empty() && before_hash.front() != '"' && before_hash.front() != '\'') {
-            return before_hash;
+    bool in_sq = false;
+    bool in_dq = false;
+    for (size_t i = 0; i < raw_val.size(); ++i) {
+        const char ch = raw_val[i];
+        if (ch == '\'' && !in_dq) {
+            in_sq = !in_sq;
+        } else if (ch == '"' && !in_sq) {
+            in_dq = !in_dq;
+        } else if (ch == '#' && !in_sq && !in_dq &&
+                   (i == 0 || std::isspace(static_cast<unsigned char>(raw_val[i - 1])))) {
+            return trim_copy(std::string_view(raw_val).substr(0, i));
         }
     }
-    return raw_val;
+    return trim_copy(raw_val);
 }
 
 bool is_system_deity_key(std::string_view deity_key) {
@@ -313,8 +335,10 @@ std::vector<ScannedEntityYaml> scan_skyrimnet_virtual_entities_detailed(const st
                 static_cast<unsigned char>(line[2]) == 0xBF) {
                 line.erase(0, 3);
             }
+            const bool is_top_level = !line.empty() && line[0] != ' ' && line[0] != '\t';
             const std::string trimmed = trim_copy(line);
             if (trimmed.empty() || trimmed[0] == '#') continue;
+            if (!is_top_level) continue;
 
             constexpr std::string_view kEntityNameKey = "entityName:";
             constexpr std::string_view kConvModeKey = "conversationMode:";
@@ -531,6 +555,7 @@ void StatueProximityTracker::configure(
     pending_disable_keys_.clear();
     pending_enable_keys_.clear();
     enable_exhausted_keys_.clear();
+    disable_backoff_pumps_.clear();
     in_flight_.clear();
     retry_counts_.clear();
 }
@@ -732,13 +757,24 @@ std::vector<VirtualNpcToggleCommand> StatueProximityTracker::update(
         }
     }
 
-    // Emit disables deterministically, skipping any deity with an in-flight toggle or external hold
+    // Tick disable retry backoff counters
+    for (auto it = disable_backoff_pumps_.begin(); it != disable_backoff_pumps_.end(); ) {
+        if (it->second <= 1U) {
+            it = disable_backoff_pumps_.erase(it);
+        } else {
+            --(it->second);
+            ++it;
+        }
+    }
+
+    // Emit disables deterministically, skipping any deity with an in-flight toggle, external hold, or backoff
     std::vector<std::string> disable_candidates;
     disable_candidates.reserve(pending_disable_keys_.size());
     for (const auto& key : pending_disable_keys_) {
         if (active_deity_keys_.contains(key) ||
             held_deity_keys_.contains(key) ||
-            in_flight_.contains(key)) {
+            in_flight_.contains(key) ||
+            disable_backoff_pumps_.contains(key)) {
             continue;
         }
         disable_candidates.push_back(key);
@@ -780,6 +816,7 @@ std::vector<VirtualNpcToggleCommand> StatueProximityTracker::reset() {
     pending_disable_keys_.clear();
     pending_enable_keys_.clear();
     enable_exhausted_keys_.clear();
+    disable_backoff_pumps_.clear();
     in_flight_.clear();
     retry_counts_.clear();
     if (active_deity_keys_.empty()) {
@@ -805,6 +842,7 @@ std::vector<VirtualNpcToggleCommand> StatueProximityTracker::disable_all_known()
     pending_disable_keys_.clear();
     pending_enable_keys_.clear();
     enable_exhausted_keys_.clear();
+    disable_backoff_pumps_.clear();
     in_flight_.clear();
     retry_counts_.clear();
     if (deity_to_entity_.empty()) {
@@ -854,6 +892,7 @@ void StatueProximityTracker::record_toggle_outcome(
     if (outcome.succeeded) {
         retry_counts_.erase(key);
         enable_exhausted_keys_.erase(key);
+        disable_backoff_pumps_.erase(key);
         // Reconcile the actually applied state against our current desired state:
         // if an out-of-order or pre-transition callback left SkyrimNet in the wrong
         // state (e.g. Enable finished after the player already walked away), schedule
@@ -899,8 +938,11 @@ void StatueProximityTracker::mark_toggle_failed(
             enable_exhausted_keys_.insert(deity_key);
         }
     } else {
-        if (count <= max_retries && !active_deity_keys_.contains(deity_key) && !held_deity_keys_.contains(deity_key)) {
+        if (!active_deity_keys_.contains(deity_key) && !held_deity_keys_.contains(deity_key)) {
             pending_disable_keys_.insert(deity_key);
+            if (count > max_retries) {
+                disable_backoff_pumps_[deity_key] = 32U;
+            }
         }
     }
 }

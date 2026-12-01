@@ -1,0 +1,27 @@
+{#- SkyLive LoreObject Owner=npc:skyrim.esm:0x0136C6 Gen=0 -#}
+
+{% block summary %}{{ render_template("obj\\npc_summary", {"id":"npc:skyrim.esm:0x0136C6"}) }}{% endblock %}
+
+{% block interject_summary %}{{ render_template("obj\\ref", {"id":"npc:skyrim.esm:0x0136C6","tense":"past"}) }} охотно вступает в разговор, когда речь заходит о событиях в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A4C"}) }}», делах фракции «{{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Rift"}) }}», ценах, поставках и дорогах, новостях от путников и караванов, а также о заметных переменах последних лет в Скайриме.{% endblock %}
+
+{% block background %}За минувшее десятилетие (до 17 Последнего зерна, 4Э 211, 08:00) {{ render_template("obj\\ref", {"id":"npc:skyrim.esm:0x0136C6","tense":"past"}) }} прожил неспокойные годы гражданских перемен и нападений чудовищ, закрепившись за локацией «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A4C"}) }}» ({{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Rift"}) }}). Ключевые вехи биографии по хроникам: [15 Восхода солнца, 4Э 206] Отточил(а) мастерство боёв на дорогах.{% endblock %}
+
+{% block personality %}Практичный, осмотрительный и наблюдательный нрав, сформированный жизнью в приграничном крае. {{ render_template("obj\\ref", {"id":"npc:skyrim.esm:0x0136C6","tense":"past"}) }} уважает тех, кто держит слово в трудный час. Ценит твёрдый расчёт и приберегает заработанное (143 зол. в кошеле). В разговоре опирается на собственный опыт жизни в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A4C"}) }}».{% endblock %}
+
+{% block appearance %}{{ render_template("obj\\ref", {"id":"npc:skyrim.esm:0x0136C6","tense":"past"}) }} выглядит как типичный орсимер зрелого склада, со следами жизни под северным небом Скайрима; одет в добротное укреплённое снаряжение, удобное для дальних переходов. Во взгляде читается привычка внимательно оценивать собеседника.{% endblock %}
+
+{% block aspirations %}- Упрочить своё положение в локации «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A4C"}) }}» и пережить неспокойные времена в Скайриме
+- Поддерживать порядок и достаток среди жителей «{{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Rift"}) }}»
+- Заслужить доброе имя среди горожан и путников{% endblock %}
+
+{% block relationships %}
+{{ render_template("obj\\rel", {"relation":"близкий друг","tense":"past","to":"npc:skyrim.esm:0x0136C3"}) }}
+{% endblock %}
+
+{% block occupation %}{{ render_template("obj\\npc_occupation", {"id":"npc:skyrim.esm:0x0136C6"}) }}{% endblock %}
+
+{% block skills %}- Мастерство в деле «шахтёр» (общий уровень подготовки: 13, снаряжение ранга 2)
+- Выживание в суровом климате Скайрима и знание местных обычаев
+- Осведомлённость о свежих слухах: «{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x000815"}) }} завершил(а) контракт «Торговая доставка: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A58"}) }} — {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A53"}) }}» (награда 95 зол.)»{% endblock %}
+
+{% block speech_style %}Говорит глухо и коротко, привыкнув перекрикивать кирку и обвал. В речи — орочья прямота: сила, клан и немногословность. В разговоре опирается на дела «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A4C"}) }}» и то, что слышал на дорогах. Пример реплики: «Жила есть. Только крепь ставить не на что — хозяин опять сэкономил».{% endblock %}

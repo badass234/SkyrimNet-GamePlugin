@@ -120,6 +120,7 @@ def sync_entity_graph(
     out_dir: Path,
     allow_live_data: bool = False,
     in_place: bool = False,
+    sandbox_manifest_path: Path | None = None,
 ) -> dict[str, Any]:
     t0 = time.perf_counter()
     if is_inside_live_data_dir(target_db, source_db) and not allow_live_data:
@@ -179,8 +180,8 @@ def sync_entity_graph(
                 except json.JSONDecodeError:
                     factions = []
             if is_migrant:
-                # Clear stale non-skylive factions only if migrating fresh; keep role tag clean
-                factions = [f for f in factions if not f.startswith("role:")]
+                # Clear stale non-skylive factions and old hold memberships on reincarnation
+                factions = [f for f in factions if not f.startswith("role:") and not f.startswith("Hold_")]
             for tag in (npc.get("faction_id", ""), f"role:{npc.get('role', 'citizen')}"):
                 if tag and tag not in factions:
                     factions.append(tag)
@@ -448,6 +449,52 @@ def sync_entity_graph(
             """,
             list(edges_by_id.values()),
         )
+        # Optional sandbox manifest purge: banish replaced stock NPCs & suppressed quests, collapse 000Axx dups
+        if sandbox_manifest_path and sandbox_manifest_path.is_file():
+            try:
+                sm = json.loads(sandbox_manifest_path.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                sm = {}
+            banished_fks: set[str] = set()
+            for rr in sm.get("resident_replacements") or []:
+                sn = rr.get("stock_npc") if isinstance(rr, dict) else None
+                if isinstance(sn, dict) and sn.get("form_key"):
+                    banished_fks.add(str(sn["form_key"]).strip().lower())
+            for b in sm.get("banish_stock_refs") or []:
+                bfk = str(b.get("form_key") if isinstance(b, dict) else b or "").strip().lower()
+                if bfk:
+                    banished_fks.add(bfk)
+            suppressed_q: set[str] = {"MS01", "MG01", "CWSiege"}
+            for sq in sm.get("suppressed_skyrim_quests") or []:
+                if isinstance(sq, dict) and sq.get("edid"):
+                    suppressed_q.add(str(sq["edid"]))
+
+            # Mark banished nodes dead & prune edges referencing them or suppressed quests
+            all_node_rows = con.execute("SELECT node_id, metadata_json FROM nodes").fetchall()
+            banished_nids: list[str] = []
+            for nid_raw, m_raw in all_node_rows:
+                nid_low = str(nid_raw).lower()
+                if nid_low in banished_fks:
+                    banished_nids.append(str(nid_raw))
+                    try:
+                        mobj = json.loads(m_raw or "{}")
+                        if not isinstance(mobj, dict):
+                            mobj = {}
+                    except json.JSONDecodeError:
+                        mobj = {}
+                    mobj["banished_by_skylive"] = True
+                    con.execute(
+                        "UPDATE nodes SET is_alive = 0, metadata_json = ? WHERE node_id = ?",
+                        (json.dumps(mobj, ensure_ascii=False), nid_raw),
+                    )
+                elif nid_low.startswith(("skylive_sandbox.esp:000a", "skylivesandbox.esp:000a")):
+                    con.execute("DELETE FROM edges WHERE src = ? OR dst = ?", (nid_raw, nid_raw))
+                    con.execute("DELETE FROM nodes WHERE node_id = ?", (nid_raw,))
+            for bnid in banished_nids:
+                con.execute("DELETE FROM edges WHERE src = ? OR dst = ?", (bnid, bnid))
+            for sq_edid in suppressed_q:
+                con.execute("DELETE FROM edges WHERE source = 'esm_qust' AND quest_id = ?", (sq_edid,))
+
         con.commit()
         con.execute("PRAGMA wal_checkpoint(TRUNCATE);")
         con.execute("PRAGMA journal_mode=DELETE;")
@@ -494,6 +541,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--out-dir", default="src/skylive/output/stage2")
     p.add_argument("--allow-live-data", action="store_true")
     p.add_argument("--in-place", action="store_true")
+    p.add_argument("--sandbox-manifest", default="")
     ns = p.parse_args(argv)
     if not ns.target_db:
         ns.target_db = str(Path(ns.out_dir) / "entity_graph_skylive.db")
@@ -509,6 +557,7 @@ def main(argv: list[str] | None = None) -> int:
         out_dir=Path(args.out_dir),
         allow_live_data=args.allow_live_data,
         in_place=args.in_place,
+        sandbox_manifest_path=Path(args.sandbox_manifest) if args.sandbox_manifest else None,
     )
     print(
         f"entity_graph synced ({rep['elapsed_ms']}ms): nodes={rep['nodes_total']} (upserted={rep['nodes_upserted']}, "

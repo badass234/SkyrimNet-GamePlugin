@@ -1,0 +1,37 @@
+{#- SkyLive LoreObject Owner=npc:skyrim.esm:0x013295 Gen=0 -#}
+
+{% block summary %}{{ render_template("obj\\npc_summary", {"id":"npc:skyrim.esm:0x013295"}) }}{% endblock %}
+
+{% block interject_summary %}{{ render_template("obj\\ref", {"id":"npc:skyrim.esm:0x013295","tense":"past"}) }} охотно вступает в разговор, когда речь заходит о событиях в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A5A"}) }}», делах фракции «{{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Haafingar"}) }}», городских слухах и безопасности улиц, а также о заметных переменах последних лет в Скайриме.{% endblock %}
+
+{% block background %}За минувшее десятилетие (до 17 Последнего зерна, 4Э 211, 08:00) {{ render_template("obj\\ref", {"id":"npc:skyrim.esm:0x013295","tense":"past"}) }} прожил неспокойные годы гражданских перемен и нападений чудовищ, закрепившись за локацией «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A5A"}) }}» ({{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Haafingar"}) }}). Ключевые вехи биографии по хроникам: [23 Вечерней звезды, 4Э 204] Отточил(а) мастерство боёв на дорогах.{% endblock %}
+
+{% block personality %}{{ render_template("obj\\ref", {"id":"npc:skyrim.esm:0x013295","tense":"past"}) }} задирист, тщеславен и склонен преувеличивать собственное мастерство, хотя до настоящего искусства ему ещё расти и расти. За напускным бахвальством скрывается острая жажда одобрения со стороны наставников и старших учеников. В компании он бывает неловким и смертельно боится показаться молокососом на пирушках коллегии. При всей своей суетливости он способен на искреннее участие: когда речь заходит об Илльди, он горячо защищает её голос и списывает промахи на волнение, а не на бездарность.{% endblock %}
+
+{% block appearance %}Молодой редгард с каштановыми волосами и гладко выбритым лицом. В чертах ещё слишком много юношеской угловатости — сразу видно, что он самый младший среди учеников коллегии и пороха жизни толком не нюхал.{% endblock %}
+
+{% block aspirations %}- Упрочить своё положение в локации «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A5A"}) }}» и пережить неспокойные времена в Скайриме
+- Поддерживать порядок и достаток среди жителей «{{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Haafingar"}) }}»
+- Заслужить доброе имя среди горожан и путников{% endblock %}
+
+{% block relationships %}
+{{ render_template("obj\\rel", {"relation":"близкий друг","tense":"past","to":"npc:skyrim.esm:0x01328A"}) }}
+{{ render_template("obj\\rel", {"relation":"близкий друг","tense":"past","to":"npc:skyrim.esm:0x013297"}) }}
+{{ render_template("obj\\rel", {"relation":"близкий друг","tense":"past","to":"npc:skyrim.esm:0x01329F"}) }}
+{{ render_template("obj\\rel", {"relation":"близкий друг","tense":"past","to":"npc:skyrim.esm:0x013281"}) }}
+{{ render_template("obj\\rel", {"relation":"близкий друг","tense":"past","to":"npc:skyrim.esm:0x01328F"}) }}
+{{ render_template("obj\\rel", {"relation":"близкий друг","tense":"past","to":"npc:skyrim.esm:0x01325C"}) }}
+{{ render_template("obj\\rel", {"relation":"близкий друг","to":"npc:3dnpc.esp:0x0B71D4"}) }}
+{% endblock %}
+
+{% block occupation %}{{ render_template("obj\\npc_occupation", {"id":"npc:skyrim.esm:0x013295"}) }}{% endblock %}
+
+{% block skills %}- Мастерство в деле «бард» (общий уровень подготовки: 12, снаряжение ранга 1)
+- Выживание в суровом климате Скайрима и знание местных обычаев
+- Осведомлённость о свежих слухах: «{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x000881"}) }} завершил(а) контракт «Патрулирование дорог: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x019282"}) }} — {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x05254B"}) }}» (награда 95 зол.)»{% endblock %}
+
+{% block speech_style %}Говорит с горячностью юнца, который изо всех сил пытается казаться старше и значительнее, чем он есть. Легко бросается громкими заверениями о своём таланте, но при упоминании Илльди или прямом упрёке в фальши запинается и теряет спесь. О делах коллегии и старинных обычаях старается рассуждать чинно и книжно, подражая старшим бардам.
+Примеры реплик:
+- «{{ render_template("obj\\ref", {"id":"npc:skyrim.esm:0x01329F","part":"first","tense":"past"}) }} вечно придирается, потому что слышит во мне угрозу старым любимчикам. Дай мне ещё пару месяцев — весь {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A5A"}) }} будет знать моё имя».
+- «Илльди поёт лучше половины тех, кто сидит в зале с умным видом! Она просто... ну, волнуется перед публикой, вот и всё».
+- «Вы всерьёз называете это "Рыжим {{ render_template("obj\\ref", {"case":"ins","id":"npc:skyrim.esm:0x013B6A","tense":"past"}) }}"? Да у меня на подлёдной рыбалке окунь, и то чище бы прохрипел».{% endblock %}

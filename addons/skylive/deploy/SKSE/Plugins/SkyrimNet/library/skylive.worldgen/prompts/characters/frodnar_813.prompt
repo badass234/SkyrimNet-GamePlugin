@@ -1,0 +1,27 @@
+{#- SkyLive Migrant Slot=18 Gen=1 Form=skylive_sandbox.esp:000813 -#}
+{#- SkyLive LoreObject Owner=npc:skylivesandbox.esp:0x000813 Gen=1 -#}
+
+{% block summary %}{{ render_template("obj\\npc_summary", {"id":"npc:skylivesandbox.esp:0x000813"}) }} Переселенец из региона «Брума, Сиродил» (паломник к северным святыням), прибыл в Скайрим и обосновался в локации «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018E3A"}) }}».{% endblock %}
+
+{% block interject_summary %}{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x000813"}) }} охотно вступает в разговор, когда речь заходит о событиях в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018E3A"}) }}», делах фракции «{{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Reach"}) }}», опасностях на дорогах, контрактах и наградах, а также о заметных переменах последних лет в Скайриме.{% endblock %}
+
+{% block background %}За минувшее десятилетие (до 17 Последнего зерна, 4Э 211, 08:00) {{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x000813"}) }} прожил неспокойные годы гражданских перемен и нападений чудовищ, закрепившись за локацией «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018E3A"}) }}» ({{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Reach"}) }}). Родом не из Скайрима: путь привёл его из региона «Брума, Сиродил» (паломник к северным святыням; слот мигранта #18, поколение 1). Ключевые вехи биографии по хроникам: [1 Начала морозов, 4Э 201] Прибыл(а) в Скайрим через «{{ render_template("obj\\ref", {"id":"loc:skylive:Border_PalePass"}) }}» из региона «Брума, Сиродил» (паломник к северным святыням); [2 Начала морозов, 4Э 201] Добрался(лась) до места «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018E3A"}) }}» и обосновался(лась) там как стражник; [2 Первого зерна, 4Э 202] Достиг(а/ла) 5-го уровня мастерства; [27 Огня очага, 4Э 205] Достиг(а/ла) 10-го уровня мастерства; [17 Утренней звезды, 4Э 211] Заслужил(а) уважение бывалых наёмников.{% endblock %}
+
+{% block personality %}Практичный, осмотрительный и наблюдательный нрав, сформированный жизнью в приграничном крае. {{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x000813"}) }} уважает тех, кто держит слово в трудный час. Ценит твёрдый расчёт и приберегает заработанное (137 зол. в кошеле). В разговоре опирается на собственный опыт жизни в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018E3A"}) }}».{% endblock %}
+
+{% block appearance %}{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x000813"}) }} выглядит как типичный норд зрелого склада, со следами жизни под северным небом Скайрима; одет в добротное укреплённое снаряжение, удобное для дальних переходов. Во взгляде читается привычка внимательно оценивать собеседника.{% endblock %}
+
+{% block aspirations %}- Упрочить своё положение в локации «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018E3A"}) }}» и пережить неспокойные времена в Скайриме
+- Поддерживать порядок и достаток среди жителей «{{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Reach"}) }}»
+- Преумножить уже заработанную славу (текущая известность: 264){% endblock %}
+
+{% block relationships %}
+- Жители «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018E3A"}) }}» и община «{{ render_template("obj\\ref", {"id":"fact:skylive:Hold_Reach"}) }}»: деловые и соседские связи
+{% endblock %}
+
+{% block occupation %}{{ render_template("obj\\npc_occupation", {"id":"npc:skylivesandbox.esp:0x000813"}) }}{% endblock %}
+
+{% block skills %}- Мастерство в деле «стражник» (общий уровень подготовки: 15, снаряжение ранга 2)
+- Тактический бой на трактах, владение оружием и оценка угроз в развалинах{% endblock %}
+
+{% block speech_style %}Говорит уставно и устало: короткие приказы, подозрение к чужакам, презрение к пьяным и начальству. В речи — нордская прямота, упрямство и вера в старые обычаи. В разговоре опирается на дела «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018E3A"}) }}» и то, что слышал на дорогах. Пример реплики: «Стой. Кто таков, зачем в город и что в мешке? Шутки оставь на потом».{% endblock %}

@@ -7,6 +7,9 @@
 
 #include <RE/Skyrim.h>
 
+#include <mutex>
+#include <unordered_set>
+
 namespace skylive::skse {
 
 class CommonLibBackend final : public IEngineBackend {
@@ -39,6 +42,24 @@ public:
     bool banish_stock_actor(const EngineFormKey& stock_achr) override;
     std::vector<EngineFormKey> query_loaded_stock_actors() override;
     uint32_t repair_loaded_swapped_actors(const std::vector<ResidentSwapCommand>& active_swaps) override;
+    uint32_t sanitize_world_and_holding_actors(
+        const std::vector<ResidentSwapCommand>& active_swaps,
+        const std::vector<EngineFormKey>& active_migrant_refs,
+        bool force_full_sweep
+    ) override;
+    void configure_patron_radii(double solitude_radius, double interrupt_radius) override;
+    PlayerContextSnapshot query_player_context() override;
+    WintersunStateSnapshot query_wintersun_state() override;
+    SkyrimNetSpeechSnapshot poll_skyrimnet_speech_state() override;
+    bool register_virtual_npc(const VirtualNpcRegisterSpec& spec) override;
+    bool trigger_patron_narration(
+        const std::string& entity_name,
+        const std::string& voice_effect_id,
+        const std::string& cue_ru
+    ) override;
+    bool rescue_player_from_holding_cell() override;
+    bool clear_virtual_npc_voice_effect(const std::string& entity_name) override;
+    uint32_t process_deferred_pre_deceased() override;
 
 private:
     const SandboxManifestData& manifest_;
@@ -47,8 +68,14 @@ private:
     double last_ext_y_ = 0.0;
     double last_ext_z_ = 0.0;
     bool last_ext_solstheim_ = false;
+    double patron_solitude_radius_ = 1600.0;
+    double patron_interrupt_radius_ = 850.0;
+    bool initial_holding_sweep_done_ = false;
+    mutable std::mutex deferred_mtx_;
+    std::unordered_set<RE::FormID> deferred_pre_deceased_base_fids_;
 
     static RE::TESForm* lookup_form(const EngineFormKey& key);
+    static RE::Actor* find_placed_actor_for_base(RE::TESNPC* base_npc);
     static RE::Actor* resolve_actor(const EngineFormKey& actor_key, const EngineFormKey& ref_key, bool is_migrant);
     RE::TESObjectCELL* holding_cell() const;
     RE::TESObjectREFR* holding_marker() const;

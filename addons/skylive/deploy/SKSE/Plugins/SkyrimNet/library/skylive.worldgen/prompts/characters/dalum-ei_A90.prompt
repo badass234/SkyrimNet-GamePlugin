@@ -1,0 +1,29 @@
+{#- SkyLive LoreObject Owner=npc:3dnpc.esp:0x142A8E Gen=0 -#}
+
+{% block summary %}{{ render_template("obj\\npc_summary", {"id":"npc:3dnpc.esp:0x142A8E"}) }} На 17 Последнего зерна, 4Э 211, 08:00 числится погибшим: пал 20 Высокого солнца, 4Э 202 (причина: {{ render_template("obj\\ref", {"id":"npc:dawnguard.esm:0x01541E","tense":"past"}) }} (Гарнизон: {{ render_template("obj\\ref", {"id":"loc:dawnguard.esm:0x004C1F"}) }})).{% endblock %}
+
+{% block interject_summary %}{{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x142A8E","tense":"past"}) }} охотно вступает в разговор, когда речь заходит о событиях в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A56"}) }}», делах фракции «{{ render_template("obj\\ref", {"id":"fact:skylive:Mercenaries"}) }}», опасностях на дорогах, контрактах и наградах, а также о заметных переменах последних лет в Скайриме.{% endblock %}
+
+{% block background %}За минувшее десятилетие (до 17 Последнего зерна, 4Э 211, 08:00) {{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x142A8E","tense":"past"}) }} прожил неспокойные годы гражданских перемен и нападений чудовищ, закрепившись за локацией «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A56"}) }}» ({{ render_template("obj\\ref", {"id":"fact:skylive:Mercenaries"}) }}). Ключевые вехи биографии по хроникам: [1 Высокого солнца, 4Э 202] Выполнил(а) контракт «Зачистка логова: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x0D5665"}) }}» и получил(а) 180 зол.; [9 Высокого солнца, 4Э 202] Исследовал(а) урочище «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x0D567E"}) }}» и собрал(а) находки; [10 Высокого солнца, 4Э 202] Продал(а) трофеи из экспедиции в «{{ render_template("obj\\ref", {"id":"loc:skylive:Port_SolitudeDocks"}) }}» на 27 зол.; [14 Высокого солнца, 4Э 202] Выполнил(а) контракт «{{ render_template("obj\\ref", {"id":"dyn:quest:wt_22394"}) }}» и получил(а) 180 зол.; [15 Высокого солнца, 4Э 202] Исследовал(а) урочище «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x0F5BA2"}) }}» и собрал(а) находки; [15 Высокого солнца, 4Э 202] Продал(а) трофеи из экспедиции в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A49"}) }}» на 45 зол.; [17 Высокого солнца, 4Э 202] Исследовал(а) урочище «{{ render_template("obj\\ref", {"id":"loc:hearthfires.esm:0x00308A"}) }}» и собрал(а) находки; [17 Высокого солнца, 4Э 202] Продал(а) трофеи из экспедиции в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A49"}) }}» на 90 зол.. На счету {{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x142A8E","tense":"past"}) }}: выполненных мировых контрактов — 5, автономных экспедиций — 64, подтверждённых побед в боях — 0. Жизненный путь оборвался 20 Высокого солнца, 4Э 202: {{ render_template("obj\\ref", {"id":"npc:dawnguard.esm:0x01541E","tense":"past"}) }} (Гарнизон: {{ render_template("obj\\ref", {"id":"loc:dawnguard.esm:0x004C1F"}) }}).{% endblock %}
+
+{% block personality %}Закалённый, решительный и привыкший рассчитывать на сталь и выдержку характер. {{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x142A8E","tense":"past"}) }} уважает тех, кто держит слово в трудный час. Ценит твёрдый расчёт и приберегает заработанное (175 зол. в кошеле). В разговоре опирается на собственный опыт жизни в «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A56"}) }}».{% endblock %}
+
+{% block appearance %}{{ render_template("obj\\ref", {"id":"npc:3dnpc.esp:0x142A8E","tense":"past"}) }} выглядит как типичный аргонианин зрелого склада, со следами жизни под северным небом Скайрима; выделяется качественной сталью и добротной бронёй опытного мастера. Во взгляде читается привычка внимательно оценивать собеседника.{% endblock %}
+
+{% block aspirations %}- Упрочить своё положение в локации «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A56"}) }}» и пережить неспокойные времена в Скайриме
+- Браться за прибыльные контракты владения и исследовать опасные руины без напрасного риска
+- Преумножить уже заработанную славу (текущая известность: 516){% endblock %}
+
+{% block relationships %}
+{{ render_template("obj\\rel", {"relation":"должник","tense":"past","to":"npc:skyrim.esm:0x013627"}) }}
+{{ render_template("obj\\rel", {"relation":"должник","tense":"past","to":"npc:skyrim.esm:0x0136B6"}) }}
+{{ render_template("obj\\rel", {"relation":"должник","tense":"past","to":"npc:skyrim.esm:0x01412A"}) }}
+{% endblock %}
+
+{% block occupation %}{{ render_template("obj\\npc_occupation", {"id":"npc:3dnpc.esp:0x142A8E"}) }}{% endblock %}
+
+{% block skills %}- Мастерство в деле «авантюрист» (общий уровень подготовки: 23, снаряжение ранга 3)
+- Тактический бой на трактах, владение оружием и оценка угроз в развалинах
+- Осведомлённость о свежих слухах: «{{ render_template("obj\\ref", {"id":"npc:skylivesandbox.esp:0x0008AB"}) }} завершил(а) контракт «Торговая доставка: {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x019282"}) }} — {{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A58"}) }}» (награда 95 зол.)»{% endblock %}
+
+{% block speech_style %}Держится уверенно и веско, как человек, видевший немало схваток и дальних дорог. Говорит живо и хвастливо, но за байками прячется трезвый расчёт и память о паре смертельных ошибок. В речи — аргонианская ровность: ирония, привычка к чужой холодности и тяжёлому труду. В разговоре опирается на дела «{{ render_template("obj\\ref", {"id":"loc:skyrim.esm:0x018A56"}) }}» и то, что слышал на дорогах. Пример реплики: «Руины? Плата вперёд. И если я не вернусь к закату — считай, что тебе повезло».{% endblock %}

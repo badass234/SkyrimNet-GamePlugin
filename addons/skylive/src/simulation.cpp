@@ -1889,6 +1889,7 @@ void SkyLiveWorld::run_task_generation() {
         if (r < 0.55 && !camp_targets.empty()) {
             uint32_t tgt_idx = rng_.pick(camp_targets);
             const auto& tgt = terrains_[tgt_idx];
+            if (iss.is_solstheim != tgt.is_solstheim) continue;
             TaskType tt = (tgt.type == TerrainType::Fort) ? TaskType::RetakeFort : TaskType::ClearCamp;
             int32_t rew = (tt == TaskType::RetakeFort) ? 300 : ((tgt.type == TerrainType::DwarvenRuin) ? 220 : 180);
             double diff = 1.15;
@@ -1898,11 +1899,13 @@ void SkyLiveWorld::run_task_generation() {
         } else if (r < 0.65 && !dragon_targets.empty()) {
             uint32_t tgt_idx = rng_.pick(dragon_targets);
             const auto& tgt = terrains_[tgt_idx];
+            if (iss.is_solstheim != tgt.is_solstheim) continue;
             try_fund_and_issue(iss_idx, TaskType::DragonHunt, tgt_idx, 850, 4.0,
                                std::format("Охота на дракона у «{}»", tgt.name_ru));
         } else {
             uint32_t dst_idx = rng_.pick(issuers);
             if (dst_idx == iss_idx) continue;
+            if (iss.is_solstheim != terrains_[dst_idx].is_solstheim) continue;
             TaskType tt = rng_.chance(0.5) ? TaskType::TradeDelivery : TaskType::PatrolRoad;
             try_fund_and_issue(iss_idx, tt, dst_idx, 95, 0.75,
                                std::format("{}: {} — {}", to_ru_string(tt), iss.name_ru, terrains_[dst_idx].name_ru));
@@ -1932,7 +1935,7 @@ void SkyLiveWorld::run_ecology_and_raids() {
         if (!producers.empty() && !markets.empty() && rng_.chance(0.45)) {
             uint32_t src_idx = rng_.pick(producers);
             uint32_t dst_idx = rng_.pick(markets);
-            if (src_idx != dst_idx) {
+            if (src_idx != dst_idx && terrains_[src_idx].is_solstheim == terrains_[dst_idx].is_solstheim) {
                 const auto& src = terrains_[src_idx];
                 uint16_t glvl = static_cast<uint16_t>(rng_.range_int(config_.guard_level_min, 20));
                 uint32_t cid = spawn_squad(

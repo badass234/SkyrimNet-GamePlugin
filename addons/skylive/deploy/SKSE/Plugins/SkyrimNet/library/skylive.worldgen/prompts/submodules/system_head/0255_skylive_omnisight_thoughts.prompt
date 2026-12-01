@@ -1,0 +1,19 @@
+{% if render_mode == "thoughts" or render_mode == "transform" %}
+{% set _omni_uid = 0 %}
+{% if exists("npc") and npc and npc.UUID %}{% set _omni_uid = npc.UUID %}{% else if exists("actorUUID") and actorUUID and actorUUID != 0 %}{% set _omni_uid = actorUUID %}{% endif %}
+{% if _omni_uid != 0 and not is_player(_omni_uid) and not actor_has_keyword(_omni_uid, "ActorTypeAnimal") and not actor_has_keyword(_omni_uid, "ActorTypeCreature") %}
+{% set _omni_coords = dq_actor_coords(_omni_uid) %}
+{% if _omni_coords and length(_omni_coords) > 0 %}[OMNISIGHT_COORDS: {{ _omni_coords }}]
+{% endif %}
+{% set _omni_cam = get_actor_position_relative_to_camera(_omni_uid) %}
+{% if _omni_cam and _omni_cam.direction %}[OMNISIGHT_CAM: {{ _omni_cam.meters }}m {{ _omni_cam.cardinalDirection }} ({{ _omni_cam.direction }})]
+{% endif %}
+{% set _omni_thought_sight = dq_real_entities(_omni_uid) %}
+{% if _omni_thought_sight and length(_omni_thought_sight) > 0 %}
+## Что ты реально видишь рядом со своего места
+{{ _omni_thought_sight }}
+
+*(Живые наблюдения с твоей позиции прямо сейчас: животные, существа, люди, заметные ориентиры и объект внимания.)*
+{% endif %}
+{% endif %}
+{% endif %}

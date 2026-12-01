@@ -33,28 +33,28 @@
     {% if validation %}
         **Статус валидации:**
         - Валиден: {{ validation.isValid }}
-        {% if validation.errors and validation.errors|length > 0 %}
-            - Ошибки: {{ validation.errors|length }}
+        {% if validation.errors and length(validation.errors) > 0 %}
+            - Ошибки: {{ length(validation.errors) }}
         {% endif %}
-        {% if validation.warnings and validation.warnings|length > 0 %}
-            - Предупреждения: {{ validation.warnings|length }}
+        {% if validation.warnings and length(validation.warnings) > 0 %}
+            - Предупреждения: {{ length(validation.warnings) }}
         {% endif %}
         {% if validation.variables %}
-            - Используемых переменных: {{ validation.variables|length }}
+            - Используемых переменных: {{ length(validation.variables) }}
         {% endif %}
     {% endif %}
 
     ## Справочник системы шаблонов
 
-    {% if documentationDecorators and documentationDecorators|length > 0 %}
-        **Доступные декораторы/функции (всего {{ documentationDecorators|length }}):**
+    {% if documentationDecorators and length(documentationDecorators) > 0 %}
+        **Доступные декораторы/функции (всего {{ length(documentationDecorators) }}):**
 
         {% for decorator in documentationDecorators %}
             ### `{{ decorator.name }}`
             **Category:** {{ decorator.category }}
             **Описание:** {{ decorator.description }}
             **Параметры:**
-            {% if decorator.arguments and decorator.arguments|length > 0 %}
+            {% if decorator.arguments and length(decorator.arguments) > 0 %}
                 {% for arg in decorator.arguments %}
                     - `{{ arg.name }}` ({{ arg.type }}){% if arg.required %} *обязательный*{% else %} *необязательный*{% endif %}: {{ arg.description }}{% if arg.defaultValue %} (по умолчанию: {{ arg.defaultValue }}){% endif %}
                 {% endfor %}
